@@ -1,0 +1,241 @@
+import 'dart:io';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as path;
+
+// Import all table definitions
+import '../models/user.dart';
+import '../models/user_preferences.dart';
+import '../models/exercise.dart';
+import '../models/workout.dart';
+import '../models/exercise_entry.dart';
+import '../models/workout_set.dart';
+import '../models/feedback.dart';
+
+part 'app_database.g.dart';
+part 'daos.g.dart';
+
+/// Main application database class
+///
+/// Manages all data persistence using Drift (SQLite)
+/// Supports offline-first architecture with local storage
+@DriftDatabase(
+  tables: [
+    UsersTable,
+    UserPreferencesTable,
+    ExercisesTable,
+    WorkoutsTable,
+    ExerciseEntriesTable,
+    WorkoutSetsTable,
+    FeedbackTable,
+  ],
+  daos: [
+    UserDao,
+    UserPreferencesDao,
+    ExerciseDao,
+    WorkoutDao,
+    ExerciseEntryDao,
+    WorkoutSetDao,
+    FeedbackDao,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(_openConnection());
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration {
+    return MigrationStrategy(
+      onCreate: (Migrator m) async {
+        // Create all tables
+        await m.createAll();
+
+        // Insert initial exercise library data
+        await _seedExerciseLibrary();
+      },
+      onUpgrade: (Migrator m, int from, int to) async {
+        // Handle future migrations here
+        switch (from) {
+          case 1:
+            // Migration from version 1 to future versions
+            break;
+        }
+      },
+      beforeOpen: (OpeningDetails details) async {
+        // Enable foreign key constraints
+        await customStatement('PRAGMA foreign_keys = ON');
+
+        // Set SQLite settings for performance
+        await customStatement('PRAGMA journal_mode = WAL');
+        await customStatement('PRAGMA synchronous = NORMAL');
+        await customStatement('PRAGMA cache_size = 10000');
+        await customStatement('PRAGMA temp_store = MEMORY');
+      },
+    );
+  }
+
+  /// Seed the exercise library with initial data
+  Future<void> _seedExerciseLibrary() async {
+    final exercises = [
+      ExercisesTableCompanion.insert(
+        id: 'bench_press',
+        name: 'Bench Press',
+        category: ExerciseCategory.strength.name,
+        description: 'Compound exercise for chest, shoulders, and triceps',
+        instructions: '["Lie on your back on a flat bench", "Grip the barbell with hands slightly wider than shoulder-width", "Lower the bar to your chest", "Press the bar back up to starting position"]',
+        equipment: '["barbell", "bench"]',
+        muscleGroups: '["chest", "shoulders", "triceps"]',
+        images: '[]',
+        createdAt: DateTime.now(),
+      ),
+      ExercisesTableCompanion.insert(
+        id: 'squat',
+        name: 'Squat',
+        category: ExerciseCategory.strength.name,
+        description: 'Compound exercise for legs and glutes',
+        instructions: '["Stand with feet shoulder-width apart", "Lower your body as if sitting in a chair", "Keep your back straight and chest up", "Return to starting position"]',
+        equipment: '["barbell", "squat_rack"]',
+        muscleGroups: '["quadriceps", "glutes", "hamstrings"]',
+        images: '[]',
+        createdAt: DateTime.now(),
+      ),
+      ExercisesTableCompanion.insert(
+        id: 'deadlift',
+        name: 'Deadlift',
+        category: ExerciseCategory.strength.name,
+        description: 'Full-body compound exercise for posterior chain',
+        instructions: '["Stand with feet hip-width apart", "Bend at hips and knees to grip bar", "Keep back straight, lift by extending hips and knees", "Lower bar with control"]',
+        equipment: '["barbell"]',
+        muscleGroups: '["glutes", "hamstrings", "back", "core"]',
+        images: '[]',
+        createdAt: DateTime.now(),
+      ),
+      ExercisesTableCompanion.insert(
+        id: 'running',
+        name: 'Running',
+        category: ExerciseCategory.cardio.name,
+        description: 'Cardiovascular exercise for endurance',
+        instructions: '["Start with a warm-up walk", "Gradually increase pace to comfortable jog", "Maintain steady breathing", "Cool down with walking"]',
+        equipment: '["none"]',
+        muscleGroups: '["legs", "cardio"]',
+        images: '[]',
+        createdAt: DateTime.now(),
+      ),
+      ExercisesTableCompanion.insert(
+        id: 'cycling',
+        name: 'Cycling',
+        category: ExerciseCategory.cardio.name,
+        description: 'Low-impact cardio exercise',
+        instructions: '["Adjust seat to proper height", "Start with easy resistance", "Maintain steady cadence", "Cool down with reduced resistance"]',
+        equipment: '["stationary_bike", "outdoor_bike"]',
+        muscleGroups: '["legs", "cardio"]',
+        images: '[]',
+        createdAt: DateTime.now(),
+      ),
+      ExercisesTableCompanion.insert(
+        id: 'push_ups',
+        name: 'Push-ups',
+        category: ExerciseCategory.bodyweight.name,
+        description: 'Bodyweight exercise for upper body strength',
+        instructions: '["Start in plank position", "Lower your body until chest nearly touches floor", "Push back up to starting position", "Keep core engaged throughout"]',
+        equipment: '["none"]',
+        muscleGroups: '["chest", "shoulders", "triceps", "core"]',
+        images: '[]',
+        createdAt: DateTime.now(),
+      ),
+      ExercisesTableCompanion.insert(
+        id: 'pull_ups',
+        name: 'Pull-ups',
+        category: ExerciseCategory.bodyweight.name,
+        description: 'Bodyweight exercise for back and arms',
+        instructions: '["Grip bar with hands slightly wider than shoulders", "Pull body up until chin is over bar", "Lower body with control", "Maintain straight body line"]',
+        equipment: '["pull_up_bar"]',
+        muscleGroups: '["back", "biceps", "shoulders"]',
+        images: '[]',
+        createdAt: DateTime.now(),
+      ),
+      ExercisesTableCompanion.insert(
+        id: 'plank',
+        name: 'Plank',
+        category: ExerciseCategory.flexibility.name,
+        description: 'Core strengthening and stability exercise',
+        instructions: '["Start in push-up position", "Hold body in straight line from head to heels", "Engage core muscles", "Hold for specified duration"]',
+        equipment: '["none"]',
+        muscleGroups: '["core", "shoulders"]',
+        images: '[]',
+        createdAt: DateTime.now(),
+      ),
+      ExercisesTableCompanion.insert(
+        id: 'yoga_stretch',
+        name: 'Yoga Stretch',
+        category: ExerciseCategory.flexibility.name,
+        description: 'Flexibility and mobility exercise',
+        instructions: '["Start in comfortable position", "Hold each stretch for 15-30 seconds", "Breathe deeply and relax", "Avoid bouncing or forcing movements"]',
+        equipment: '["yoga_mat"]',
+        muscleGroups: '["full_body"]',
+        images: '[]',
+        createdAt: DateTime.now(),
+      ),
+      ExercisesTableCompanion.insert(
+        id: 'hiit_workout',
+        name: 'HIIT Workout',
+        category: ExerciseCategory.timeBased.name,
+        description: 'High-intensity interval training',
+        instructions: '["Warm up for 5 minutes", "Alternate high-intensity work with rest periods", "Monitor exertion level", "Cool down and stretch"]',
+        equipment: '["none", "timer"]',
+        muscleGroups: '["full_body", "cardio"]',
+        images: '[]',
+        createdAt: DateTime.now(),
+      ),
+    ];
+
+    for (final exercise in exercises) {
+      await into(exercises).insert(exercise);
+    }
+  }
+
+  /// Open database connection
+  static QueryExecutor _openConnection() {
+    if (Platform.isIOS || Platform.isAndroid) {
+      // Use file-based database on mobile
+      return LazyDatabase(() async {
+        final dbFolder = await getApplicationDocumentsDirectory();
+        final file = File(path.join(dbFolder.path, 'workout_tracker.sqlite'));
+        return NativeDatabase(file);
+      });
+    } else {
+      // Use memory database for testing
+      return DatabaseConnection(NativeDatabase.memory());
+    }
+  }
+
+  /// Clean up database connection
+  Future<void> close() async {
+    await executor.close();
+  }
+
+  /// Clear all data (for testing/debugging)
+  Future<void> clearAllData() async {
+    // Delete in order of dependencies
+    await delete(workoutSets).go();
+    await delete(exerciseEntries).go();
+    await delete(workouts).go();
+    await delete(feedback).go();
+    await delete(userPreferences).go();
+    await delete(users).go();
+    // Don't delete exercises - they are master data
+  }
+
+  /// Vacuum database to optimize size
+  Future<void> vacuum() async {
+    await customStatement('VACUUM');
+  }
+
+  /// Analyze database to update query planner statistics
+  Future<void> analyze() async {
+    await customStatement('ANALYZE');
+  }
+}

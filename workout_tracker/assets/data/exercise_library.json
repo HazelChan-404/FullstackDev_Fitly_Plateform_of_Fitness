@@ -1,0 +1,79 @@
+{
+  "exercises": [
+    {
+      "id": "bench_press",
+      "name": "Bench Press",
+      "category": "strength",
+      "description": "Compound exercise for chest, shoulders, and triceps",
+      "instructions": [
+        "Lie on your back on a flat bench",
+        "Grip the barbell with hands slightly wider than shoulder-width",
+        "Lower the bar to your chest",
+        "Press the bar back up to starting position"
+      ],
+      "equipment": ["barbell", "bench"],
+      "muscleGroups": ["chest", "shoulders", "triceps"],
+      "images": []
+    },
+    {
+      "id": "squat",
+      "name": "Squat",
+      "category": "strength",
+      "description": "Compound exercise for legs and glutes",
+      "instructions": [
+        "Stand with feet shoulder-width apart",
+        "Lower your body as if sitting in a chair",
+        "Keep your back straight and chest up",
+        "Return to starting position"
+      ],
+      "equipment": ["barbell", "squat_rack"],
+      "muscleGroups": ["quadriceps", "glutes", "hamstrings"],
+      "images": []
+    },
+    {
+      "id": "running",
+      "name": "Running",
+      "category": "cardio",
+      "description": "Cardiovascular exercise for endurance",
+      "instructions": [
+        "Start with a warm-up walk",
+        "Gradually increase pace to comfortable jog",
+        "Maintain steady breathing",
+        "Cool down with walking"
+      ],
+      "equipment": ["none"],
+      "muscleGroups": ["legs", "cardio"],
+      "images": []
+    },
+    {
+      "id": "push_ups",
+      "name": "Push-ups",
+      "category": "bodyweight",
+      "description": "Bodyweight exercise for upper body strength",
+      "instructions": [
+        "Start in plank position",
+        "Lower your body until chest nearly touches floor",
+        "Push back up to starting position",
+        "Keep core engaged throughout"
+      ],
+      "equipment": ["none"],
+      "muscleGroups": ["chest", "shoulders", "triceps", "core"],
+      "images": []
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "category": "flexibility",
+      "description": "Core strengthening and stability exercise",
+      "instructions": [
+        "Start in push-up position",
+        "Hold body in straight line from head to heels",
+        "Engage core muscles",
+        "Hold for specified duration"
+      ],
+      "equipment": ["none"],
+      "muscleGroups": ["core", "shoulders"],
+      "images": []
+    }
+  ]
+}

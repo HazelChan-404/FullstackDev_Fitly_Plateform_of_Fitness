@@ -1,0 +1,212 @@
+openapi: 3.0.0
+info:
+  title: Workout Tracker Feedback API
+  description: Serverless API for handling user feedback submission and management
+  version: 1.0.0
+
+servers:
+  - url: https://api.workouttracker.com/v1
+    description: Production API
+
+paths:
+  /feedback:
+    post:
+      summary: Submit user feedback
+      description: Submit feedback with optional screenshot attachment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackSubmission'
+      responses:
+        '201':
+          description: Feedback submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackResponse'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        - BearerAuth: []
+
+  /feedback/{id}:
+    get:
+      summary: Get feedback status
+      description: Check the status of submitted feedback
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Feedback status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackStatus'
+        '404':
+          description: Feedback not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        - BearerAuth: []
+
+components:
+  schemas:
+    FeedbackSubmission:
+      type: object
+      required:
+        - userId
+        - content
+        - type
+        - deviceInfo
+        - appVersion
+      properties:
+        userId:
+          type: string
+          description: Firebase Auth user ID
+          example: "abc123def456"
+        content:
+          type: string
+          maxLength: 1000
+          description: Feedback content
+          example: "The exercise timer doesn't work properly when the app is in background."
+        type:
+          $ref: '#/components/schemas/FeedbackType'
+        screenshotUrl:
+          type: string
+          format: uri
+          description: S3 URL for uploaded screenshot
+          example: "https://s3.amazonaws.com/feedback/screenshots/abc123.jpg"
+        deviceInfo:
+          $ref: '#/components/schemas/DeviceInfo'
+        appVersion:
+          type: string
+          description: App version
+          example: "1.0.0"
+
+    FeedbackType:
+      type: string
+      enum:
+        - bugReport
+        - featureRequest
+        - general
+        - uiUx
+      example: "bugReport"
+
+    DeviceInfo:
+      type: object
+      required:
+        - deviceModel
+        - operatingSystem
+        - osVersion
+        - appVersion
+      properties:
+        deviceModel:
+          type: string
+          example: "iPhone 14 Pro"
+        operatingSystem:
+          type: string
+          example: "iOS"
+        osVersion:
+          type: string
+          example: "16.1"
+        appVersion:
+          type: string
+          example: "1.0.0"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2023-10-04T12:00:00Z"
+
+    FeedbackResponse:
+      type: object
+      required:
+        - id
+        - status
+        - submittedAt
+      properties:
+        id:
+          type: string
+          description: Feedback ID
+          example: "feedback_abc123"
+        status:
+          $ref: '#/components/schemas/FeedbackStatusEnum'
+        submittedAt:
+          type: string
+          format: date-time
+          example: "2023-10-04T12:00:00Z"
+
+    FeedbackStatus:
+      type: object
+      required:
+        - id
+        - status
+        - submittedAt
+        - reviewedAt
+      properties:
+        id:
+          type: string
+          example: "feedback_abc123"
+        status:
+          $ref: '#/components/schemas/FeedbackStatusEnum'
+        submittedAt:
+          type: string
+          format: date-time
+          example: "2023-10-04T12:00:00Z"
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2023-10-04T14:00:00Z"
+
+    FeedbackStatusEnum:
+      type: string
+      enum:
+        - pending
+        - submitted
+        - reviewed
+      example: "pending"
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          example: "VALIDATION_ERROR"
+        message:
+          type: string
+          example: "Feedback content exceeds maximum length of 1000 characters"
+        details:
+          type: object
+          additionalProperties: true
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Firebase Auth ID token
+
+tags:
+  - name: Feedback
+    description: User feedback management operations

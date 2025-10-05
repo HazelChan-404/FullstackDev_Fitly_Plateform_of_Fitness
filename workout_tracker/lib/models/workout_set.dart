@@ -1,0 +1,112 @@
+import 'package:drift/drift.dart';
+
+/// Set types enum
+enum SetType {
+  strength,
+  cardio,
+  bodyweight,
+  flexibility,
+  timeBased;
+
+  static SetType fromString(String value) {
+    return SetType.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => SetType.strength,
+    );
+  }
+
+  String get displayName {
+    switch (this) {
+      case SetType.strength:
+        return 'Strength';
+      case SetType.cardio:
+        return 'Cardio';
+      case SetType.bodyweight:
+        return 'Bodyweight';
+      case SetType.flexibility:
+        return 'Flexibility';
+      case SetType.timeBased:
+        return 'Time Based';
+    }
+  }
+}
+
+/// Workout sets table definition
+///
+/// Stores individual set data for exercise entries
+/// Each set represents one completion of an exercise
+class WorkoutSetsTable extends Table {
+  /// Unique set identifier
+  TextColumn get id => text()();
+
+  /// Foreign key to ExerciseEntriesTable.id
+  TextColumn get exerciseEntryId => text()();
+
+  /// Set type based on exercise category
+  TextColumn get type => text()(); // SetType enum as string
+
+  /// Weight lifted (kg or lbs, for strength exercises)
+  RealColumn get weight => real().nullable()();
+
+  /// Number of repetitions (for strength/bodyweight exercises)
+  IntColumn get reps => integer().nullable()();
+
+  /// Duration in seconds (for cardio/time-based exercises)
+  IntColumn get duration => integer().nullable()();
+
+  /// Distance covered (for cardio exercises, km or miles)
+  RealColumn get distance => real().nullable()();
+
+  /// Work time in seconds (for interval training)
+  IntColumn get workTime => integer().nullable()();
+
+  /// Rest time in seconds (for interval training)
+  IntColumn get restTime => integer().nullable()();
+
+  /// Perceived exertion rating (1-10 scale)
+  RealColumn get perceivedExertion => real().nullable()();
+
+  /// Whether this set was completed successfully
+  BoolColumn get completed => boolean().withDefault(const Constant(false))();
+
+  /// Set order within the exercise entry
+  IntColumn get order => integer()();
+
+  /// When this set was performed
+  DateTimeColumn get timestamp => dateTime()();
+
+  /// Additional notes about this specific set
+  TextColumn get notes => text().nullable()();
+
+  /// When this set record was created
+  DateTimeColumn get createdAt => dateTime()();
+
+  /// When this set record was last updated
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Column> get indexes => [
+    // Index for exercise entry set queries
+    Index([exerciseEntryId]),
+    // Index for set type filtering
+    Index([type]),
+    // Index for timestamp-based queries
+    Index([timestamp]),
+    // Composite index for set order within exercise
+    Index([exerciseEntryId, order]),
+  ];
+
+  @override
+  List<ForeignKey> get foreignKeys => [
+    ForeignKey(
+      childColumn: exerciseEntryId,
+      parentTable: ExerciseEntriesTable,
+      parentColumn: id,
+      onUpdate: KeyAction.cascade,
+      onDelete: KeyAction.cascade,
+    ),
+  ];
+}

@@ -1,0 +1,147 @@
+openapi: 3.0.0
+info:
+  title: Workout Tracker Data Export API
+  description: API for exporting workout data in various formats
+  version: 1.0.0
+
+servers:
+  - url: https://api.workouttracker.com/v1
+    description: Production API
+
+paths:
+  /export/workouts:
+    post:
+      summary: Export workout data
+      description: Export user workout data in specified format
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportRequest'
+      responses:
+        '200':
+          description: Data exported successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportResponse'
+        '400':
+          description: Invalid export request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        - BearerAuth: []
+
+components:
+  schemas:
+    ExportRequest:
+      type: object
+      required:
+        - userId
+        - format
+        - dateRange
+      properties:
+        userId:
+          type: string
+          description: Firebase Auth user ID
+          example: "abc123def456"
+        format:
+          $ref: '#/components/schemas/ExportFormat'
+        dateRange:
+          $ref: '#/components/schemas/DateRange'
+        includeNotes:
+          type: boolean
+          default: true
+          description: Include exercise and workout notes
+        includeStats:
+          type: boolean
+          default: true
+          description: Include calculated statistics
+
+    ExportFormat:
+      type: string
+      enum:
+        - json
+        - csv
+        - pdf
+      example: "json"
+
+    DateRange:
+      type: object
+      required:
+        - startDate
+        - endDate
+      properties:
+        startDate:
+          type: string
+          format: date
+          example: "2023-01-01"
+        endDate:
+          type: string
+          format: date
+          example: "2023-12-31"
+
+    ExportResponse:
+      type: object
+      required:
+        - exportId
+        - format
+        - downloadUrl
+        - expiresAt
+      properties:
+        exportId:
+          type: string
+          description: Unique export identifier
+          example: "export_abc123"
+        format:
+          $ref: '#/components/schemas/ExportFormat'
+        downloadUrl:
+          type: string
+          format: uri
+          description: Presigned URL for downloading exported data
+          example: "https://s3.amazonaws.com/exports/workouts_abc123.json"
+        expiresAt:
+          type: string
+          format: date-time
+          description: When the download URL expires
+          example: "2023-10-04T14:00:00Z"
+        size:
+          type: integer
+          description: Export file size in bytes
+          example: 524288
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          example: "EXPORT_ERROR"
+        message:
+          type: string
+          example: "Failed to generate export due to server error"
+        details:
+          type: object
+          additionalProperties: true
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Firebase Auth ID token
+
+tags:
+  - name: Export
+    description: Data export operations

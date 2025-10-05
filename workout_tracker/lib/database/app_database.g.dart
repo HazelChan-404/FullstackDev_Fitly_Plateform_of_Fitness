@@ -1,0 +1,5873 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_database.dart';
+
+// ignore_for_file: type=lint
+class $UsersTableTable extends UsersTable
+    with TableInfo<$UsersTableTable, UsersTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UsersTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+      'email', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _avatarMeta = const VerificationMeta('avatar');
+  @override
+  late final GeneratedColumn<String> avatar = GeneratedColumn<String>(
+      'avatar', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _lastLoginMeta =
+      const VerificationMeta('lastLogin');
+  @override
+  late final GeneratedColumn<DateTime> lastLogin = GeneratedColumn<DateTime>(
+      'last_login', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, email, name, avatar, createdAt, lastLogin];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'users_table';
+  @override
+  VerificationContext validateIntegrity(Insertable<UsersTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+          _emailMeta, email.isAcceptableOrUnknown(data['email']!, _emailMeta));
+    } else if (isInserting) {
+      context.missing(_emailMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('avatar')) {
+      context.handle(_avatarMeta,
+          avatar.isAcceptableOrUnknown(data['avatar']!, _avatarMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('last_login')) {
+      context.handle(_lastLoginMeta,
+          lastLogin.isAcceptableOrUnknown(data['last_login']!, _lastLoginMeta));
+    } else if (isInserting) {
+      context.missing(_lastLoginMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UsersTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UsersTableData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      email: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}email'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      avatar: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}avatar']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      lastLogin: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}last_login'])!,
+    );
+  }
+
+  @override
+  $UsersTableTable createAlias(String alias) {
+    return $UsersTableTable(attachedDatabase, alias);
+  }
+}
+
+class UsersTableData extends DataClass implements Insertable<UsersTableData> {
+  /// Firebase Auth UID - primary key
+  final String id;
+
+  /// User's email address from Firebase Auth
+  final String email;
+
+  /// User's display name
+  final String name;
+
+  /// Local file path for user avatar (optional)
+  final String? avatar;
+
+  /// Account creation timestamp
+  final DateTime createdAt;
+
+  /// Last login timestamp
+  final DateTime lastLogin;
+  const UsersTableData(
+      {required this.id,
+      required this.email,
+      required this.name,
+      this.avatar,
+      required this.createdAt,
+      required this.lastLogin});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['email'] = Variable<String>(email);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || avatar != null) {
+      map['avatar'] = Variable<String>(avatar);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['last_login'] = Variable<DateTime>(lastLogin);
+    return map;
+  }
+
+  UsersTableCompanion toCompanion(bool nullToAbsent) {
+    return UsersTableCompanion(
+      id: Value(id),
+      email: Value(email),
+      name: Value(name),
+      avatar:
+          avatar == null && nullToAbsent ? const Value.absent() : Value(avatar),
+      createdAt: Value(createdAt),
+      lastLogin: Value(lastLogin),
+    );
+  }
+
+  factory UsersTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UsersTableData(
+      id: serializer.fromJson<String>(json['id']),
+      email: serializer.fromJson<String>(json['email']),
+      name: serializer.fromJson<String>(json['name']),
+      avatar: serializer.fromJson<String?>(json['avatar']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      lastLogin: serializer.fromJson<DateTime>(json['lastLogin']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'email': serializer.toJson<String>(email),
+      'name': serializer.toJson<String>(name),
+      'avatar': serializer.toJson<String?>(avatar),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'lastLogin': serializer.toJson<DateTime>(lastLogin),
+    };
+  }
+
+  UsersTableData copyWith(
+          {String? id,
+          String? email,
+          String? name,
+          Value<String?> avatar = const Value.absent(),
+          DateTime? createdAt,
+          DateTime? lastLogin}) =>
+      UsersTableData(
+        id: id ?? this.id,
+        email: email ?? this.email,
+        name: name ?? this.name,
+        avatar: avatar.present ? avatar.value : this.avatar,
+        createdAt: createdAt ?? this.createdAt,
+        lastLogin: lastLogin ?? this.lastLogin,
+      );
+  UsersTableData copyWithCompanion(UsersTableCompanion data) {
+    return UsersTableData(
+      id: data.id.present ? data.id.value : this.id,
+      email: data.email.present ? data.email.value : this.email,
+      name: data.name.present ? data.name.value : this.name,
+      avatar: data.avatar.present ? data.avatar.value : this.avatar,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      lastLogin: data.lastLogin.present ? data.lastLogin.value : this.lastLogin,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UsersTableData(')
+          ..write('id: $id, ')
+          ..write('email: $email, ')
+          ..write('name: $name, ')
+          ..write('avatar: $avatar, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('lastLogin: $lastLogin')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, email, name, avatar, createdAt, lastLogin);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UsersTableData &&
+          other.id == this.id &&
+          other.email == this.email &&
+          other.name == this.name &&
+          other.avatar == this.avatar &&
+          other.createdAt == this.createdAt &&
+          other.lastLogin == this.lastLogin);
+}
+
+class UsersTableCompanion extends UpdateCompanion<UsersTableData> {
+  final Value<String> id;
+  final Value<String> email;
+  final Value<String> name;
+  final Value<String?> avatar;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> lastLogin;
+  final Value<int> rowid;
+  const UsersTableCompanion({
+    this.id = const Value.absent(),
+    this.email = const Value.absent(),
+    this.name = const Value.absent(),
+    this.avatar = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.lastLogin = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UsersTableCompanion.insert({
+    required String id,
+    required String email,
+    required String name,
+    this.avatar = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime lastLogin,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        email = Value(email),
+        name = Value(name),
+        createdAt = Value(createdAt),
+        lastLogin = Value(lastLogin);
+  static Insertable<UsersTableData> custom({
+    Expression<String>? id,
+    Expression<String>? email,
+    Expression<String>? name,
+    Expression<String>? avatar,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? lastLogin,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (email != null) 'email': email,
+      if (name != null) 'name': name,
+      if (avatar != null) 'avatar': avatar,
+      if (createdAt != null) 'created_at': createdAt,
+      if (lastLogin != null) 'last_login': lastLogin,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UsersTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? email,
+      Value<String>? name,
+      Value<String?>? avatar,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? lastLogin,
+      Value<int>? rowid}) {
+    return UsersTableCompanion(
+      id: id ?? this.id,
+      email: email ?? this.email,
+      name: name ?? this.name,
+      avatar: avatar ?? this.avatar,
+      createdAt: createdAt ?? this.createdAt,
+      lastLogin: lastLogin ?? this.lastLogin,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (avatar.present) {
+      map['avatar'] = Variable<String>(avatar.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (lastLogin.present) {
+      map['last_login'] = Variable<DateTime>(lastLogin.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UsersTableCompanion(')
+          ..write('id: $id, ')
+          ..write('email: $email, ')
+          ..write('name: $name, ')
+          ..write('avatar: $avatar, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('lastLogin: $lastLogin, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UserPreferencesTableTable extends UserPreferencesTable
+    with TableInfo<$UserPreferencesTableTable, UserPreferencesTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserPreferencesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _unitsMeta = const VerificationMeta('units');
+  @override
+  late final GeneratedColumn<String> units = GeneratedColumn<String>(
+      'units', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _defaultRestTimeMeta =
+      const VerificationMeta('defaultRestTime');
+  @override
+  late final GeneratedColumn<int> defaultRestTime = GeneratedColumn<int>(
+      'default_rest_time', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _showInstructionsMeta =
+      const VerificationMeta('showInstructions');
+  @override
+  late final GeneratedColumn<bool> showInstructions = GeneratedColumn<bool>(
+      'show_instructions', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("show_instructions" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _playTimerSoundsMeta =
+      const VerificationMeta('playTimerSounds');
+  @override
+  late final GeneratedColumn<bool> playTimerSounds = GeneratedColumn<bool>(
+      'play_timer_sounds', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("play_timer_sounds" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _autoSaveIntervalMeta =
+      const VerificationMeta('autoSaveInterval');
+  @override
+  late final GeneratedColumn<int> autoSaveInterval = GeneratedColumn<int>(
+      'auto_save_interval', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(30));
+  static const VerificationMeta _themeMeta = const VerificationMeta('theme');
+  @override
+  late final GeneratedColumn<String> theme = GeneratedColumn<String>(
+      'theme', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('system'));
+  static const VerificationMeta _notificationsMeta =
+      const VerificationMeta('notifications');
+  @override
+  late final GeneratedColumn<String> notifications = GeneratedColumn<String>(
+      'notifications', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('{}'));
+  @override
+  List<GeneratedColumn> get $columns => [
+        userId,
+        units,
+        defaultRestTime,
+        showInstructions,
+        playTimerSounds,
+        autoSaveInterval,
+        theme,
+        notifications
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_preferences_table';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<UserPreferencesTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('units')) {
+      context.handle(
+          _unitsMeta, units.isAcceptableOrUnknown(data['units']!, _unitsMeta));
+    } else if (isInserting) {
+      context.missing(_unitsMeta);
+    }
+    if (data.containsKey('default_rest_time')) {
+      context.handle(
+          _defaultRestTimeMeta,
+          defaultRestTime.isAcceptableOrUnknown(
+              data['default_rest_time']!, _defaultRestTimeMeta));
+    } else if (isInserting) {
+      context.missing(_defaultRestTimeMeta);
+    }
+    if (data.containsKey('show_instructions')) {
+      context.handle(
+          _showInstructionsMeta,
+          showInstructions.isAcceptableOrUnknown(
+              data['show_instructions']!, _showInstructionsMeta));
+    }
+    if (data.containsKey('play_timer_sounds')) {
+      context.handle(
+          _playTimerSoundsMeta,
+          playTimerSounds.isAcceptableOrUnknown(
+              data['play_timer_sounds']!, _playTimerSoundsMeta));
+    }
+    if (data.containsKey('auto_save_interval')) {
+      context.handle(
+          _autoSaveIntervalMeta,
+          autoSaveInterval.isAcceptableOrUnknown(
+              data['auto_save_interval']!, _autoSaveIntervalMeta));
+    }
+    if (data.containsKey('theme')) {
+      context.handle(
+          _themeMeta, theme.isAcceptableOrUnknown(data['theme']!, _themeMeta));
+    }
+    if (data.containsKey('notifications')) {
+      context.handle(
+          _notificationsMeta,
+          notifications.isAcceptableOrUnknown(
+              data['notifications']!, _notificationsMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId};
+  @override
+  UserPreferencesTableData map(Map<String, dynamic> data,
+      {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserPreferencesTableData(
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      units: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}units'])!,
+      defaultRestTime: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}default_rest_time'])!,
+      showInstructions: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}show_instructions'])!,
+      playTimerSounds: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}play_timer_sounds'])!,
+      autoSaveInterval: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}auto_save_interval'])!,
+      theme: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}theme'])!,
+      notifications: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notifications'])!,
+    );
+  }
+
+  @override
+  $UserPreferencesTableTable createAlias(String alias) {
+    return $UserPreferencesTableTable(attachedDatabase, alias);
+  }
+}
+
+class UserPreferencesTableData extends DataClass
+    implements Insertable<UserPreferencesTableData> {
+  /// Foreign key to UsersTable.id
+  final String userId;
+
+  /// Measurement units system
+  final String units;
+
+  /// Default rest time between sets (seconds)
+  final int defaultRestTime;
+
+  /// Whether to show exercise instructions
+  final bool showInstructions;
+
+  /// Whether to play rest timer sounds
+  final bool playTimerSounds;
+
+  /// Auto-save workout interval (seconds)
+  final int autoSaveInterval;
+
+  /// Theme preference
+  final String theme;
+
+  /// Notification preferences (JSON encoded)
+  final String notifications;
+  const UserPreferencesTableData(
+      {required this.userId,
+      required this.units,
+      required this.defaultRestTime,
+      required this.showInstructions,
+      required this.playTimerSounds,
+      required this.autoSaveInterval,
+      required this.theme,
+      required this.notifications});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<String>(userId);
+    map['units'] = Variable<String>(units);
+    map['default_rest_time'] = Variable<int>(defaultRestTime);
+    map['show_instructions'] = Variable<bool>(showInstructions);
+    map['play_timer_sounds'] = Variable<bool>(playTimerSounds);
+    map['auto_save_interval'] = Variable<int>(autoSaveInterval);
+    map['theme'] = Variable<String>(theme);
+    map['notifications'] = Variable<String>(notifications);
+    return map;
+  }
+
+  UserPreferencesTableCompanion toCompanion(bool nullToAbsent) {
+    return UserPreferencesTableCompanion(
+      userId: Value(userId),
+      units: Value(units),
+      defaultRestTime: Value(defaultRestTime),
+      showInstructions: Value(showInstructions),
+      playTimerSounds: Value(playTimerSounds),
+      autoSaveInterval: Value(autoSaveInterval),
+      theme: Value(theme),
+      notifications: Value(notifications),
+    );
+  }
+
+  factory UserPreferencesTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserPreferencesTableData(
+      userId: serializer.fromJson<String>(json['userId']),
+      units: serializer.fromJson<String>(json['units']),
+      defaultRestTime: serializer.fromJson<int>(json['defaultRestTime']),
+      showInstructions: serializer.fromJson<bool>(json['showInstructions']),
+      playTimerSounds: serializer.fromJson<bool>(json['playTimerSounds']),
+      autoSaveInterval: serializer.fromJson<int>(json['autoSaveInterval']),
+      theme: serializer.fromJson<String>(json['theme']),
+      notifications: serializer.fromJson<String>(json['notifications']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<String>(userId),
+      'units': serializer.toJson<String>(units),
+      'defaultRestTime': serializer.toJson<int>(defaultRestTime),
+      'showInstructions': serializer.toJson<bool>(showInstructions),
+      'playTimerSounds': serializer.toJson<bool>(playTimerSounds),
+      'autoSaveInterval': serializer.toJson<int>(autoSaveInterval),
+      'theme': serializer.toJson<String>(theme),
+      'notifications': serializer.toJson<String>(notifications),
+    };
+  }
+
+  UserPreferencesTableData copyWith(
+          {String? userId,
+          String? units,
+          int? defaultRestTime,
+          bool? showInstructions,
+          bool? playTimerSounds,
+          int? autoSaveInterval,
+          String? theme,
+          String? notifications}) =>
+      UserPreferencesTableData(
+        userId: userId ?? this.userId,
+        units: units ?? this.units,
+        defaultRestTime: defaultRestTime ?? this.defaultRestTime,
+        showInstructions: showInstructions ?? this.showInstructions,
+        playTimerSounds: playTimerSounds ?? this.playTimerSounds,
+        autoSaveInterval: autoSaveInterval ?? this.autoSaveInterval,
+        theme: theme ?? this.theme,
+        notifications: notifications ?? this.notifications,
+      );
+  UserPreferencesTableData copyWithCompanion(
+      UserPreferencesTableCompanion data) {
+    return UserPreferencesTableData(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      units: data.units.present ? data.units.value : this.units,
+      defaultRestTime: data.defaultRestTime.present
+          ? data.defaultRestTime.value
+          : this.defaultRestTime,
+      showInstructions: data.showInstructions.present
+          ? data.showInstructions.value
+          : this.showInstructions,
+      playTimerSounds: data.playTimerSounds.present
+          ? data.playTimerSounds.value
+          : this.playTimerSounds,
+      autoSaveInterval: data.autoSaveInterval.present
+          ? data.autoSaveInterval.value
+          : this.autoSaveInterval,
+      theme: data.theme.present ? data.theme.value : this.theme,
+      notifications: data.notifications.present
+          ? data.notifications.value
+          : this.notifications,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserPreferencesTableData(')
+          ..write('userId: $userId, ')
+          ..write('units: $units, ')
+          ..write('defaultRestTime: $defaultRestTime, ')
+          ..write('showInstructions: $showInstructions, ')
+          ..write('playTimerSounds: $playTimerSounds, ')
+          ..write('autoSaveInterval: $autoSaveInterval, ')
+          ..write('theme: $theme, ')
+          ..write('notifications: $notifications')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      userId,
+      units,
+      defaultRestTime,
+      showInstructions,
+      playTimerSounds,
+      autoSaveInterval,
+      theme,
+      notifications);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserPreferencesTableData &&
+          other.userId == this.userId &&
+          other.units == this.units &&
+          other.defaultRestTime == this.defaultRestTime &&
+          other.showInstructions == this.showInstructions &&
+          other.playTimerSounds == this.playTimerSounds &&
+          other.autoSaveInterval == this.autoSaveInterval &&
+          other.theme == this.theme &&
+          other.notifications == this.notifications);
+}
+
+class UserPreferencesTableCompanion
+    extends UpdateCompanion<UserPreferencesTableData> {
+  final Value<String> userId;
+  final Value<String> units;
+  final Value<int> defaultRestTime;
+  final Value<bool> showInstructions;
+  final Value<bool> playTimerSounds;
+  final Value<int> autoSaveInterval;
+  final Value<String> theme;
+  final Value<String> notifications;
+  final Value<int> rowid;
+  const UserPreferencesTableCompanion({
+    this.userId = const Value.absent(),
+    this.units = const Value.absent(),
+    this.defaultRestTime = const Value.absent(),
+    this.showInstructions = const Value.absent(),
+    this.playTimerSounds = const Value.absent(),
+    this.autoSaveInterval = const Value.absent(),
+    this.theme = const Value.absent(),
+    this.notifications = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserPreferencesTableCompanion.insert({
+    required String userId,
+    required String units,
+    required int defaultRestTime,
+    this.showInstructions = const Value.absent(),
+    this.playTimerSounds = const Value.absent(),
+    this.autoSaveInterval = const Value.absent(),
+    this.theme = const Value.absent(),
+    this.notifications = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : userId = Value(userId),
+        units = Value(units),
+        defaultRestTime = Value(defaultRestTime);
+  static Insertable<UserPreferencesTableData> custom({
+    Expression<String>? userId,
+    Expression<String>? units,
+    Expression<int>? defaultRestTime,
+    Expression<bool>? showInstructions,
+    Expression<bool>? playTimerSounds,
+    Expression<int>? autoSaveInterval,
+    Expression<String>? theme,
+    Expression<String>? notifications,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (units != null) 'units': units,
+      if (defaultRestTime != null) 'default_rest_time': defaultRestTime,
+      if (showInstructions != null) 'show_instructions': showInstructions,
+      if (playTimerSounds != null) 'play_timer_sounds': playTimerSounds,
+      if (autoSaveInterval != null) 'auto_save_interval': autoSaveInterval,
+      if (theme != null) 'theme': theme,
+      if (notifications != null) 'notifications': notifications,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserPreferencesTableCompanion copyWith(
+      {Value<String>? userId,
+      Value<String>? units,
+      Value<int>? defaultRestTime,
+      Value<bool>? showInstructions,
+      Value<bool>? playTimerSounds,
+      Value<int>? autoSaveInterval,
+      Value<String>? theme,
+      Value<String>? notifications,
+      Value<int>? rowid}) {
+    return UserPreferencesTableCompanion(
+      userId: userId ?? this.userId,
+      units: units ?? this.units,
+      defaultRestTime: defaultRestTime ?? this.defaultRestTime,
+      showInstructions: showInstructions ?? this.showInstructions,
+      playTimerSounds: playTimerSounds ?? this.playTimerSounds,
+      autoSaveInterval: autoSaveInterval ?? this.autoSaveInterval,
+      theme: theme ?? this.theme,
+      notifications: notifications ?? this.notifications,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (units.present) {
+      map['units'] = Variable<String>(units.value);
+    }
+    if (defaultRestTime.present) {
+      map['default_rest_time'] = Variable<int>(defaultRestTime.value);
+    }
+    if (showInstructions.present) {
+      map['show_instructions'] = Variable<bool>(showInstructions.value);
+    }
+    if (playTimerSounds.present) {
+      map['play_timer_sounds'] = Variable<bool>(playTimerSounds.value);
+    }
+    if (autoSaveInterval.present) {
+      map['auto_save_interval'] = Variable<int>(autoSaveInterval.value);
+    }
+    if (theme.present) {
+      map['theme'] = Variable<String>(theme.value);
+    }
+    if (notifications.present) {
+      map['notifications'] = Variable<String>(notifications.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserPreferencesTableCompanion(')
+          ..write('userId: $userId, ')
+          ..write('units: $units, ')
+          ..write('defaultRestTime: $defaultRestTime, ')
+          ..write('showInstructions: $showInstructions, ')
+          ..write('playTimerSounds: $playTimerSounds, ')
+          ..write('autoSaveInterval: $autoSaveInterval, ')
+          ..write('theme: $theme, ')
+          ..write('notifications: $notifications, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExercisesTableTable extends ExercisesTable
+    with TableInfo<$ExercisesTableTable, ExercisesTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExercisesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _categoryMeta =
+      const VerificationMeta('category');
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+      'category', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _descriptionMeta =
+      const VerificationMeta('description');
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+      'description', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _instructionsMeta =
+      const VerificationMeta('instructions');
+  @override
+  late final GeneratedColumn<String> instructions = GeneratedColumn<String>(
+      'instructions', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _equipmentMeta =
+      const VerificationMeta('equipment');
+  @override
+  late final GeneratedColumn<String> equipment = GeneratedColumn<String>(
+      'equipment', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _muscleGroupsMeta =
+      const VerificationMeta('muscleGroups');
+  @override
+  late final GeneratedColumn<String> muscleGroups = GeneratedColumn<String>(
+      'muscle_groups', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _imagesMeta = const VerificationMeta('images');
+  @override
+  late final GeneratedColumn<String> images = GeneratedColumn<String>(
+      'images', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _userNotesMeta =
+      const VerificationMeta('userNotes');
+  @override
+  late final GeneratedColumn<String> userNotes = GeneratedColumn<String>(
+      'user_notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        name,
+        category,
+        description,
+        instructions,
+        equipment,
+        muscleGroups,
+        images,
+        userNotes,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exercises_table';
+  @override
+  VerificationContext validateIntegrity(Insertable<ExercisesTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(_categoryMeta,
+          category.isAcceptableOrUnknown(data['category']!, _categoryMeta));
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+          _descriptionMeta,
+          description.isAcceptableOrUnknown(
+              data['description']!, _descriptionMeta));
+    } else if (isInserting) {
+      context.missing(_descriptionMeta);
+    }
+    if (data.containsKey('instructions')) {
+      context.handle(
+          _instructionsMeta,
+          instructions.isAcceptableOrUnknown(
+              data['instructions']!, _instructionsMeta));
+    } else if (isInserting) {
+      context.missing(_instructionsMeta);
+    }
+    if (data.containsKey('equipment')) {
+      context.handle(_equipmentMeta,
+          equipment.isAcceptableOrUnknown(data['equipment']!, _equipmentMeta));
+    }
+    if (data.containsKey('muscle_groups')) {
+      context.handle(
+          _muscleGroupsMeta,
+          muscleGroups.isAcceptableOrUnknown(
+              data['muscle_groups']!, _muscleGroupsMeta));
+    } else if (isInserting) {
+      context.missing(_muscleGroupsMeta);
+    }
+    if (data.containsKey('images')) {
+      context.handle(_imagesMeta,
+          images.isAcceptableOrUnknown(data['images']!, _imagesMeta));
+    } else if (isInserting) {
+      context.missing(_imagesMeta);
+    }
+    if (data.containsKey('user_notes')) {
+      context.handle(_userNotesMeta,
+          userNotes.isAcceptableOrUnknown(data['user_notes']!, _userNotesMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExercisesTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExercisesTableData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      category: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}category'])!,
+      description: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}description'])!,
+      instructions: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}instructions'])!,
+      equipment: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}equipment']),
+      muscleGroups: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}muscle_groups'])!,
+      images: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}images'])!,
+      userNotes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_notes']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $ExercisesTableTable createAlias(String alias) {
+    return $ExercisesTableTable(attachedDatabase, alias);
+  }
+}
+
+class ExercisesTableData extends DataClass
+    implements Insertable<ExercisesTableData> {
+  /// Unique exercise identifier
+  final String id;
+
+  /// Exercise name
+  final String name;
+
+  /// Exercise category
+  final String category;
+
+  /// Exercise description
+  final String description;
+
+  /// Step-by-step instructions (JSON array)
+  final String instructions;
+
+  /// Required equipment (JSON array)
+  final String? equipment;
+
+  /// Target muscle groups (JSON array)
+  final String muscleGroups;
+
+  /// Exercise images (JSON array of local paths)
+  final String images;
+
+  /// User's personal notes about this exercise
+  final String? userNotes;
+
+  /// When this exercise was added to the library
+  final DateTime createdAt;
+  const ExercisesTableData(
+      {required this.id,
+      required this.name,
+      required this.category,
+      required this.description,
+      required this.instructions,
+      this.equipment,
+      required this.muscleGroups,
+      required this.images,
+      this.userNotes,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['category'] = Variable<String>(category);
+    map['description'] = Variable<String>(description);
+    map['instructions'] = Variable<String>(instructions);
+    if (!nullToAbsent || equipment != null) {
+      map['equipment'] = Variable<String>(equipment);
+    }
+    map['muscle_groups'] = Variable<String>(muscleGroups);
+    map['images'] = Variable<String>(images);
+    if (!nullToAbsent || userNotes != null) {
+      map['user_notes'] = Variable<String>(userNotes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ExercisesTableCompanion toCompanion(bool nullToAbsent) {
+    return ExercisesTableCompanion(
+      id: Value(id),
+      name: Value(name),
+      category: Value(category),
+      description: Value(description),
+      instructions: Value(instructions),
+      equipment: equipment == null && nullToAbsent
+          ? const Value.absent()
+          : Value(equipment),
+      muscleGroups: Value(muscleGroups),
+      images: Value(images),
+      userNotes: userNotes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userNotes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ExercisesTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExercisesTableData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      category: serializer.fromJson<String>(json['category']),
+      description: serializer.fromJson<String>(json['description']),
+      instructions: serializer.fromJson<String>(json['instructions']),
+      equipment: serializer.fromJson<String?>(json['equipment']),
+      muscleGroups: serializer.fromJson<String>(json['muscleGroups']),
+      images: serializer.fromJson<String>(json['images']),
+      userNotes: serializer.fromJson<String?>(json['userNotes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'category': serializer.toJson<String>(category),
+      'description': serializer.toJson<String>(description),
+      'instructions': serializer.toJson<String>(instructions),
+      'equipment': serializer.toJson<String?>(equipment),
+      'muscleGroups': serializer.toJson<String>(muscleGroups),
+      'images': serializer.toJson<String>(images),
+      'userNotes': serializer.toJson<String?>(userNotes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ExercisesTableData copyWith(
+          {String? id,
+          String? name,
+          String? category,
+          String? description,
+          String? instructions,
+          Value<String?> equipment = const Value.absent(),
+          String? muscleGroups,
+          String? images,
+          Value<String?> userNotes = const Value.absent(),
+          DateTime? createdAt}) =>
+      ExercisesTableData(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        category: category ?? this.category,
+        description: description ?? this.description,
+        instructions: instructions ?? this.instructions,
+        equipment: equipment.present ? equipment.value : this.equipment,
+        muscleGroups: muscleGroups ?? this.muscleGroups,
+        images: images ?? this.images,
+        userNotes: userNotes.present ? userNotes.value : this.userNotes,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  ExercisesTableData copyWithCompanion(ExercisesTableCompanion data) {
+    return ExercisesTableData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      category: data.category.present ? data.category.value : this.category,
+      description:
+          data.description.present ? data.description.value : this.description,
+      instructions: data.instructions.present
+          ? data.instructions.value
+          : this.instructions,
+      equipment: data.equipment.present ? data.equipment.value : this.equipment,
+      muscleGroups: data.muscleGroups.present
+          ? data.muscleGroups.value
+          : this.muscleGroups,
+      images: data.images.present ? data.images.value : this.images,
+      userNotes: data.userNotes.present ? data.userNotes.value : this.userNotes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExercisesTableData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('category: $category, ')
+          ..write('description: $description, ')
+          ..write('instructions: $instructions, ')
+          ..write('equipment: $equipment, ')
+          ..write('muscleGroups: $muscleGroups, ')
+          ..write('images: $images, ')
+          ..write('userNotes: $userNotes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, category, description, instructions,
+      equipment, muscleGroups, images, userNotes, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExercisesTableData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.category == this.category &&
+          other.description == this.description &&
+          other.instructions == this.instructions &&
+          other.equipment == this.equipment &&
+          other.muscleGroups == this.muscleGroups &&
+          other.images == this.images &&
+          other.userNotes == this.userNotes &&
+          other.createdAt == this.createdAt);
+}
+
+class ExercisesTableCompanion extends UpdateCompanion<ExercisesTableData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> category;
+  final Value<String> description;
+  final Value<String> instructions;
+  final Value<String?> equipment;
+  final Value<String> muscleGroups;
+  final Value<String> images;
+  final Value<String?> userNotes;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const ExercisesTableCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.category = const Value.absent(),
+    this.description = const Value.absent(),
+    this.instructions = const Value.absent(),
+    this.equipment = const Value.absent(),
+    this.muscleGroups = const Value.absent(),
+    this.images = const Value.absent(),
+    this.userNotes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExercisesTableCompanion.insert({
+    required String id,
+    required String name,
+    required String category,
+    required String description,
+    required String instructions,
+    this.equipment = const Value.absent(),
+    required String muscleGroups,
+    required String images,
+    this.userNotes = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        name = Value(name),
+        category = Value(category),
+        description = Value(description),
+        instructions = Value(instructions),
+        muscleGroups = Value(muscleGroups),
+        images = Value(images),
+        createdAt = Value(createdAt);
+  static Insertable<ExercisesTableData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? category,
+    Expression<String>? description,
+    Expression<String>? instructions,
+    Expression<String>? equipment,
+    Expression<String>? muscleGroups,
+    Expression<String>? images,
+    Expression<String>? userNotes,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (category != null) 'category': category,
+      if (description != null) 'description': description,
+      if (instructions != null) 'instructions': instructions,
+      if (equipment != null) 'equipment': equipment,
+      if (muscleGroups != null) 'muscle_groups': muscleGroups,
+      if (images != null) 'images': images,
+      if (userNotes != null) 'user_notes': userNotes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExercisesTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? name,
+      Value<String>? category,
+      Value<String>? description,
+      Value<String>? instructions,
+      Value<String?>? equipment,
+      Value<String>? muscleGroups,
+      Value<String>? images,
+      Value<String?>? userNotes,
+      Value<DateTime>? createdAt,
+      Value<int>? rowid}) {
+    return ExercisesTableCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      category: category ?? this.category,
+      description: description ?? this.description,
+      instructions: instructions ?? this.instructions,
+      equipment: equipment ?? this.equipment,
+      muscleGroups: muscleGroups ?? this.muscleGroups,
+      images: images ?? this.images,
+      userNotes: userNotes ?? this.userNotes,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (instructions.present) {
+      map['instructions'] = Variable<String>(instructions.value);
+    }
+    if (equipment.present) {
+      map['equipment'] = Variable<String>(equipment.value);
+    }
+    if (muscleGroups.present) {
+      map['muscle_groups'] = Variable<String>(muscleGroups.value);
+    }
+    if (images.present) {
+      map['images'] = Variable<String>(images.value);
+    }
+    if (userNotes.present) {
+      map['user_notes'] = Variable<String>(userNotes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExercisesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('category: $category, ')
+          ..write('description: $description, ')
+          ..write('instructions: $instructions, ')
+          ..write('equipment: $equipment, ')
+          ..write('muscleGroups: $muscleGroups, ')
+          ..write('images: $images, ')
+          ..write('userNotes: $userNotes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WorkoutsTableTable extends WorkoutsTable
+    with TableInfo<$WorkoutsTableTable, WorkoutsTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WorkoutsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _startTimeMeta =
+      const VerificationMeta('startTime');
+  @override
+  late final GeneratedColumn<DateTime> startTime = GeneratedColumn<DateTime>(
+      'start_time', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _endTimeMeta =
+      const VerificationMeta('endTime');
+  @override
+  late final GeneratedColumn<DateTime> endTime = GeneratedColumn<DateTime>(
+      'end_time', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _totalVolumeMeta =
+      const VerificationMeta('totalVolume');
+  @override
+  late final GeneratedColumn<double> totalVolume = GeneratedColumn<double>(
+      'total_volume', aliasedName, false,
+      type: DriftSqlType.double,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _totalExercisesMeta =
+      const VerificationMeta('totalExercises');
+  @override
+  late final GeneratedColumn<int> totalExercises = GeneratedColumn<int>(
+      'total_exercises', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _totalSetsMeta =
+      const VerificationMeta('totalSets');
+  @override
+  late final GeneratedColumn<int> totalSets = GeneratedColumn<int>(
+      'total_sets', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _durationMeta =
+      const VerificationMeta('duration');
+  @override
+  late final GeneratedColumn<int> duration = GeneratedColumn<int>(
+      'duration', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        userId,
+        name,
+        startTime,
+        endTime,
+        status,
+        notes,
+        totalVolume,
+        totalExercises,
+        totalSets,
+        duration,
+        createdAt,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'workouts_table';
+  @override
+  VerificationContext validateIntegrity(Insertable<WorkoutsTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('start_time')) {
+      context.handle(_startTimeMeta,
+          startTime.isAcceptableOrUnknown(data['start_time']!, _startTimeMeta));
+    } else if (isInserting) {
+      context.missing(_startTimeMeta);
+    }
+    if (data.containsKey('end_time')) {
+      context.handle(_endTimeMeta,
+          endTime.isAcceptableOrUnknown(data['end_time']!, _endTimeMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('total_volume')) {
+      context.handle(
+          _totalVolumeMeta,
+          totalVolume.isAcceptableOrUnknown(
+              data['total_volume']!, _totalVolumeMeta));
+    }
+    if (data.containsKey('total_exercises')) {
+      context.handle(
+          _totalExercisesMeta,
+          totalExercises.isAcceptableOrUnknown(
+              data['total_exercises']!, _totalExercisesMeta));
+    }
+    if (data.containsKey('total_sets')) {
+      context.handle(_totalSetsMeta,
+          totalSets.isAcceptableOrUnknown(data['total_sets']!, _totalSetsMeta));
+    }
+    if (data.containsKey('duration')) {
+      context.handle(_durationMeta,
+          duration.isAcceptableOrUnknown(data['duration']!, _durationMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WorkoutsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorkoutsTableData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      startTime: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}start_time'])!,
+      endTime: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}end_time']),
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      totalVolume: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}total_volume'])!,
+      totalExercises: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}total_exercises'])!,
+      totalSets: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}total_sets'])!,
+      duration: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duration']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $WorkoutsTableTable createAlias(String alias) {
+    return $WorkoutsTableTable(attachedDatabase, alias);
+  }
+}
+
+class WorkoutsTableData extends DataClass
+    implements Insertable<WorkoutsTableData> {
+  /// Unique workout identifier
+  final String id;
+
+  /// Foreign key to UsersTable.id
+  final String userId;
+
+  /// Auto-generated workout name
+  final String name;
+
+  /// Workout start timestamp
+  final DateTime startTime;
+
+  /// Workout end timestamp (null if still active)
+  final DateTime? endTime;
+
+  /// Current workout status
+  final String status;
+
+  /// Session notes entered by user
+  final String? notes;
+
+  /// Total volume lifted (calculated, kg or lbs)
+  final double totalVolume;
+
+  /// Total exercises completed
+  final int totalExercises;
+
+  /// Total sets completed
+  final int totalSets;
+
+  /// Total workout duration in seconds
+  final int? duration;
+
+  /// When this workout record was created
+  final DateTime createdAt;
+
+  /// When this workout record was last updated
+  final DateTime updatedAt;
+  const WorkoutsTableData(
+      {required this.id,
+      required this.userId,
+      required this.name,
+      required this.startTime,
+      this.endTime,
+      required this.status,
+      this.notes,
+      required this.totalVolume,
+      required this.totalExercises,
+      required this.totalSets,
+      this.duration,
+      required this.createdAt,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['name'] = Variable<String>(name);
+    map['start_time'] = Variable<DateTime>(startTime);
+    if (!nullToAbsent || endTime != null) {
+      map['end_time'] = Variable<DateTime>(endTime);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['total_volume'] = Variable<double>(totalVolume);
+    map['total_exercises'] = Variable<int>(totalExercises);
+    map['total_sets'] = Variable<int>(totalSets);
+    if (!nullToAbsent || duration != null) {
+      map['duration'] = Variable<int>(duration);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  WorkoutsTableCompanion toCompanion(bool nullToAbsent) {
+    return WorkoutsTableCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      name: Value(name),
+      startTime: Value(startTime),
+      endTime: endTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endTime),
+      status: Value(status),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      totalVolume: Value(totalVolume),
+      totalExercises: Value(totalExercises),
+      totalSets: Value(totalSets),
+      duration: duration == null && nullToAbsent
+          ? const Value.absent()
+          : Value(duration),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory WorkoutsTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorkoutsTableData(
+      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      name: serializer.fromJson<String>(json['name']),
+      startTime: serializer.fromJson<DateTime>(json['startTime']),
+      endTime: serializer.fromJson<DateTime?>(json['endTime']),
+      status: serializer.fromJson<String>(json['status']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      totalVolume: serializer.fromJson<double>(json['totalVolume']),
+      totalExercises: serializer.fromJson<int>(json['totalExercises']),
+      totalSets: serializer.fromJson<int>(json['totalSets']),
+      duration: serializer.fromJson<int?>(json['duration']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
+      'name': serializer.toJson<String>(name),
+      'startTime': serializer.toJson<DateTime>(startTime),
+      'endTime': serializer.toJson<DateTime?>(endTime),
+      'status': serializer.toJson<String>(status),
+      'notes': serializer.toJson<String?>(notes),
+      'totalVolume': serializer.toJson<double>(totalVolume),
+      'totalExercises': serializer.toJson<int>(totalExercises),
+      'totalSets': serializer.toJson<int>(totalSets),
+      'duration': serializer.toJson<int?>(duration),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  WorkoutsTableData copyWith(
+          {String? id,
+          String? userId,
+          String? name,
+          DateTime? startTime,
+          Value<DateTime?> endTime = const Value.absent(),
+          String? status,
+          Value<String?> notes = const Value.absent(),
+          double? totalVolume,
+          int? totalExercises,
+          int? totalSets,
+          Value<int?> duration = const Value.absent(),
+          DateTime? createdAt,
+          DateTime? updatedAt}) =>
+      WorkoutsTableData(
+        id: id ?? this.id,
+        userId: userId ?? this.userId,
+        name: name ?? this.name,
+        startTime: startTime ?? this.startTime,
+        endTime: endTime.present ? endTime.value : this.endTime,
+        status: status ?? this.status,
+        notes: notes.present ? notes.value : this.notes,
+        totalVolume: totalVolume ?? this.totalVolume,
+        totalExercises: totalExercises ?? this.totalExercises,
+        totalSets: totalSets ?? this.totalSets,
+        duration: duration.present ? duration.value : this.duration,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  WorkoutsTableData copyWithCompanion(WorkoutsTableCompanion data) {
+    return WorkoutsTableData(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      name: data.name.present ? data.name.value : this.name,
+      startTime: data.startTime.present ? data.startTime.value : this.startTime,
+      endTime: data.endTime.present ? data.endTime.value : this.endTime,
+      status: data.status.present ? data.status.value : this.status,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      totalVolume:
+          data.totalVolume.present ? data.totalVolume.value : this.totalVolume,
+      totalExercises: data.totalExercises.present
+          ? data.totalExercises.value
+          : this.totalExercises,
+      totalSets: data.totalSets.present ? data.totalSets.value : this.totalSets,
+      duration: data.duration.present ? data.duration.value : this.duration,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkoutsTableData(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('name: $name, ')
+          ..write('startTime: $startTime, ')
+          ..write('endTime: $endTime, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('totalVolume: $totalVolume, ')
+          ..write('totalExercises: $totalExercises, ')
+          ..write('totalSets: $totalSets, ')
+          ..write('duration: $duration, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      userId,
+      name,
+      startTime,
+      endTime,
+      status,
+      notes,
+      totalVolume,
+      totalExercises,
+      totalSets,
+      duration,
+      createdAt,
+      updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorkoutsTableData &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.name == this.name &&
+          other.startTime == this.startTime &&
+          other.endTime == this.endTime &&
+          other.status == this.status &&
+          other.notes == this.notes &&
+          other.totalVolume == this.totalVolume &&
+          other.totalExercises == this.totalExercises &&
+          other.totalSets == this.totalSets &&
+          other.duration == this.duration &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class WorkoutsTableCompanion extends UpdateCompanion<WorkoutsTableData> {
+  final Value<String> id;
+  final Value<String> userId;
+  final Value<String> name;
+  final Value<DateTime> startTime;
+  final Value<DateTime?> endTime;
+  final Value<String> status;
+  final Value<String?> notes;
+  final Value<double> totalVolume;
+  final Value<int> totalExercises;
+  final Value<int> totalSets;
+  final Value<int?> duration;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const WorkoutsTableCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.startTime = const Value.absent(),
+    this.endTime = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.totalVolume = const Value.absent(),
+    this.totalExercises = const Value.absent(),
+    this.totalSets = const Value.absent(),
+    this.duration = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WorkoutsTableCompanion.insert({
+    required String id,
+    required String userId,
+    required String name,
+    required DateTime startTime,
+    this.endTime = const Value.absent(),
+    required String status,
+    this.notes = const Value.absent(),
+    this.totalVolume = const Value.absent(),
+    this.totalExercises = const Value.absent(),
+    this.totalSets = const Value.absent(),
+    this.duration = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        userId = Value(userId),
+        name = Value(name),
+        startTime = Value(startTime),
+        status = Value(status),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<WorkoutsTableData> custom({
+    Expression<String>? id,
+    Expression<String>? userId,
+    Expression<String>? name,
+    Expression<DateTime>? startTime,
+    Expression<DateTime>? endTime,
+    Expression<String>? status,
+    Expression<String>? notes,
+    Expression<double>? totalVolume,
+    Expression<int>? totalExercises,
+    Expression<int>? totalSets,
+    Expression<int>? duration,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (name != null) 'name': name,
+      if (startTime != null) 'start_time': startTime,
+      if (endTime != null) 'end_time': endTime,
+      if (status != null) 'status': status,
+      if (notes != null) 'notes': notes,
+      if (totalVolume != null) 'total_volume': totalVolume,
+      if (totalExercises != null) 'total_exercises': totalExercises,
+      if (totalSets != null) 'total_sets': totalSets,
+      if (duration != null) 'duration': duration,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WorkoutsTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? userId,
+      Value<String>? name,
+      Value<DateTime>? startTime,
+      Value<DateTime?>? endTime,
+      Value<String>? status,
+      Value<String?>? notes,
+      Value<double>? totalVolume,
+      Value<int>? totalExercises,
+      Value<int>? totalSets,
+      Value<int?>? duration,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return WorkoutsTableCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      name: name ?? this.name,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
+      status: status ?? this.status,
+      notes: notes ?? this.notes,
+      totalVolume: totalVolume ?? this.totalVolume,
+      totalExercises: totalExercises ?? this.totalExercises,
+      totalSets: totalSets ?? this.totalSets,
+      duration: duration ?? this.duration,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (startTime.present) {
+      map['start_time'] = Variable<DateTime>(startTime.value);
+    }
+    if (endTime.present) {
+      map['end_time'] = Variable<DateTime>(endTime.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (totalVolume.present) {
+      map['total_volume'] = Variable<double>(totalVolume.value);
+    }
+    if (totalExercises.present) {
+      map['total_exercises'] = Variable<int>(totalExercises.value);
+    }
+    if (totalSets.present) {
+      map['total_sets'] = Variable<int>(totalSets.value);
+    }
+    if (duration.present) {
+      map['duration'] = Variable<int>(duration.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkoutsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('name: $name, ')
+          ..write('startTime: $startTime, ')
+          ..write('endTime: $endTime, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('totalVolume: $totalVolume, ')
+          ..write('totalExercises: $totalExercises, ')
+          ..write('totalSets: $totalSets, ')
+          ..write('duration: $duration, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExerciseEntriesTableTable extends ExerciseEntriesTable
+    with TableInfo<$ExerciseEntriesTableTable, ExerciseEntriesTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExerciseEntriesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _workoutIdMeta =
+      const VerificationMeta('workoutId');
+  @override
+  late final GeneratedColumn<String> workoutId = GeneratedColumn<String>(
+      'workout_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _exerciseIdMeta =
+      const VerificationMeta('exerciseId');
+  @override
+  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
+      'exercise_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _completedMeta =
+      const VerificationMeta('completed');
+  @override
+  late final GeneratedColumn<bool> completed = GeneratedColumn<bool>(
+      'completed', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("completed" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _orderMeta = const VerificationMeta('order');
+  @override
+  late final GeneratedColumn<int> order = GeneratedColumn<int>(
+      'order', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _totalVolumeMeta =
+      const VerificationMeta('totalVolume');
+  @override
+  late final GeneratedColumn<double> totalVolume = GeneratedColumn<double>(
+      'total_volume', aliasedName, false,
+      type: DriftSqlType.double,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _totalSetsMeta =
+      const VerificationMeta('totalSets');
+  @override
+  late final GeneratedColumn<int> totalSets = GeneratedColumn<int>(
+      'total_sets', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        workoutId,
+        exerciseId,
+        notes,
+        completed,
+        order,
+        totalVolume,
+        totalSets,
+        createdAt,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exercise_entries_table';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<ExerciseEntriesTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('workout_id')) {
+      context.handle(_workoutIdMeta,
+          workoutId.isAcceptableOrUnknown(data['workout_id']!, _workoutIdMeta));
+    } else if (isInserting) {
+      context.missing(_workoutIdMeta);
+    }
+    if (data.containsKey('exercise_id')) {
+      context.handle(
+          _exerciseIdMeta,
+          exerciseId.isAcceptableOrUnknown(
+              data['exercise_id']!, _exerciseIdMeta));
+    } else if (isInserting) {
+      context.missing(_exerciseIdMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('completed')) {
+      context.handle(_completedMeta,
+          completed.isAcceptableOrUnknown(data['completed']!, _completedMeta));
+    }
+    if (data.containsKey('order')) {
+      context.handle(
+          _orderMeta, order.isAcceptableOrUnknown(data['order']!, _orderMeta));
+    } else if (isInserting) {
+      context.missing(_orderMeta);
+    }
+    if (data.containsKey('total_volume')) {
+      context.handle(
+          _totalVolumeMeta,
+          totalVolume.isAcceptableOrUnknown(
+              data['total_volume']!, _totalVolumeMeta));
+    }
+    if (data.containsKey('total_sets')) {
+      context.handle(_totalSetsMeta,
+          totalSets.isAcceptableOrUnknown(data['total_sets']!, _totalSetsMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExerciseEntriesTableData map(Map<String, dynamic> data,
+      {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExerciseEntriesTableData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      workoutId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}workout_id'])!,
+      exerciseId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}exercise_id'])!,
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      completed: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}completed'])!,
+      order: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}order'])!,
+      totalVolume: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}total_volume'])!,
+      totalSets: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}total_sets'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $ExerciseEntriesTableTable createAlias(String alias) {
+    return $ExerciseEntriesTableTable(attachedDatabase, alias);
+  }
+}
+
+class ExerciseEntriesTableData extends DataClass
+    implements Insertable<ExerciseEntriesTableData> {
+  /// Unique entry identifier
+  final String id;
+
+  /// Foreign key to WorkoutsTable.id
+  final String workoutId;
+
+  /// Foreign key to ExercisesTable.id
+  final String exerciseId;
+
+  /// Entry-specific notes
+  final String? notes;
+
+  /// Whether this exercise entry was completed
+  final bool completed;
+
+  /// Order of this exercise in the workout
+  final int order;
+
+  /// Total volume for this exercise (calculated)
+  final double totalVolume;
+
+  /// Total sets completed for this exercise
+  final int totalSets;
+
+  /// When this entry was created
+  final DateTime createdAt;
+
+  /// When this entry was last updated
+  final DateTime updatedAt;
+  const ExerciseEntriesTableData(
+      {required this.id,
+      required this.workoutId,
+      required this.exerciseId,
+      this.notes,
+      required this.completed,
+      required this.order,
+      required this.totalVolume,
+      required this.totalSets,
+      required this.createdAt,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['workout_id'] = Variable<String>(workoutId);
+    map['exercise_id'] = Variable<String>(exerciseId);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['completed'] = Variable<bool>(completed);
+    map['order'] = Variable<int>(order);
+    map['total_volume'] = Variable<double>(totalVolume);
+    map['total_sets'] = Variable<int>(totalSets);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ExerciseEntriesTableCompanion toCompanion(bool nullToAbsent) {
+    return ExerciseEntriesTableCompanion(
+      id: Value(id),
+      workoutId: Value(workoutId),
+      exerciseId: Value(exerciseId),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      completed: Value(completed),
+      order: Value(order),
+      totalVolume: Value(totalVolume),
+      totalSets: Value(totalSets),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ExerciseEntriesTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExerciseEntriesTableData(
+      id: serializer.fromJson<String>(json['id']),
+      workoutId: serializer.fromJson<String>(json['workoutId']),
+      exerciseId: serializer.fromJson<String>(json['exerciseId']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      completed: serializer.fromJson<bool>(json['completed']),
+      order: serializer.fromJson<int>(json['order']),
+      totalVolume: serializer.fromJson<double>(json['totalVolume']),
+      totalSets: serializer.fromJson<int>(json['totalSets']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workoutId': serializer.toJson<String>(workoutId),
+      'exerciseId': serializer.toJson<String>(exerciseId),
+      'notes': serializer.toJson<String?>(notes),
+      'completed': serializer.toJson<bool>(completed),
+      'order': serializer.toJson<int>(order),
+      'totalVolume': serializer.toJson<double>(totalVolume),
+      'totalSets': serializer.toJson<int>(totalSets),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ExerciseEntriesTableData copyWith(
+          {String? id,
+          String? workoutId,
+          String? exerciseId,
+          Value<String?> notes = const Value.absent(),
+          bool? completed,
+          int? order,
+          double? totalVolume,
+          int? totalSets,
+          DateTime? createdAt,
+          DateTime? updatedAt}) =>
+      ExerciseEntriesTableData(
+        id: id ?? this.id,
+        workoutId: workoutId ?? this.workoutId,
+        exerciseId: exerciseId ?? this.exerciseId,
+        notes: notes.present ? notes.value : this.notes,
+        completed: completed ?? this.completed,
+        order: order ?? this.order,
+        totalVolume: totalVolume ?? this.totalVolume,
+        totalSets: totalSets ?? this.totalSets,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  ExerciseEntriesTableData copyWithCompanion(
+      ExerciseEntriesTableCompanion data) {
+    return ExerciseEntriesTableData(
+      id: data.id.present ? data.id.value : this.id,
+      workoutId: data.workoutId.present ? data.workoutId.value : this.workoutId,
+      exerciseId:
+          data.exerciseId.present ? data.exerciseId.value : this.exerciseId,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      completed: data.completed.present ? data.completed.value : this.completed,
+      order: data.order.present ? data.order.value : this.order,
+      totalVolume:
+          data.totalVolume.present ? data.totalVolume.value : this.totalVolume,
+      totalSets: data.totalSets.present ? data.totalSets.value : this.totalSets,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseEntriesTableData(')
+          ..write('id: $id, ')
+          ..write('workoutId: $workoutId, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('notes: $notes, ')
+          ..write('completed: $completed, ')
+          ..write('order: $order, ')
+          ..write('totalVolume: $totalVolume, ')
+          ..write('totalSets: $totalSets, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, workoutId, exerciseId, notes, completed,
+      order, totalVolume, totalSets, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExerciseEntriesTableData &&
+          other.id == this.id &&
+          other.workoutId == this.workoutId &&
+          other.exerciseId == this.exerciseId &&
+          other.notes == this.notes &&
+          other.completed == this.completed &&
+          other.order == this.order &&
+          other.totalVolume == this.totalVolume &&
+          other.totalSets == this.totalSets &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ExerciseEntriesTableCompanion
+    extends UpdateCompanion<ExerciseEntriesTableData> {
+  final Value<String> id;
+  final Value<String> workoutId;
+  final Value<String> exerciseId;
+  final Value<String?> notes;
+  final Value<bool> completed;
+  final Value<int> order;
+  final Value<double> totalVolume;
+  final Value<int> totalSets;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const ExerciseEntriesTableCompanion({
+    this.id = const Value.absent(),
+    this.workoutId = const Value.absent(),
+    this.exerciseId = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.completed = const Value.absent(),
+    this.order = const Value.absent(),
+    this.totalVolume = const Value.absent(),
+    this.totalSets = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExerciseEntriesTableCompanion.insert({
+    required String id,
+    required String workoutId,
+    required String exerciseId,
+    this.notes = const Value.absent(),
+    this.completed = const Value.absent(),
+    required int order,
+    this.totalVolume = const Value.absent(),
+    this.totalSets = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        workoutId = Value(workoutId),
+        exerciseId = Value(exerciseId),
+        order = Value(order),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<ExerciseEntriesTableData> custom({
+    Expression<String>? id,
+    Expression<String>? workoutId,
+    Expression<String>? exerciseId,
+    Expression<String>? notes,
+    Expression<bool>? completed,
+    Expression<int>? order,
+    Expression<double>? totalVolume,
+    Expression<int>? totalSets,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workoutId != null) 'workout_id': workoutId,
+      if (exerciseId != null) 'exercise_id': exerciseId,
+      if (notes != null) 'notes': notes,
+      if (completed != null) 'completed': completed,
+      if (order != null) 'order': order,
+      if (totalVolume != null) 'total_volume': totalVolume,
+      if (totalSets != null) 'total_sets': totalSets,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExerciseEntriesTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? workoutId,
+      Value<String>? exerciseId,
+      Value<String?>? notes,
+      Value<bool>? completed,
+      Value<int>? order,
+      Value<double>? totalVolume,
+      Value<int>? totalSets,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return ExerciseEntriesTableCompanion(
+      id: id ?? this.id,
+      workoutId: workoutId ?? this.workoutId,
+      exerciseId: exerciseId ?? this.exerciseId,
+      notes: notes ?? this.notes,
+      completed: completed ?? this.completed,
+      order: order ?? this.order,
+      totalVolume: totalVolume ?? this.totalVolume,
+      totalSets: totalSets ?? this.totalSets,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workoutId.present) {
+      map['workout_id'] = Variable<String>(workoutId.value);
+    }
+    if (exerciseId.present) {
+      map['exercise_id'] = Variable<String>(exerciseId.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (completed.present) {
+      map['completed'] = Variable<bool>(completed.value);
+    }
+    if (order.present) {
+      map['order'] = Variable<int>(order.value);
+    }
+    if (totalVolume.present) {
+      map['total_volume'] = Variable<double>(totalVolume.value);
+    }
+    if (totalSets.present) {
+      map['total_sets'] = Variable<int>(totalSets.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseEntriesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('workoutId: $workoutId, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('notes: $notes, ')
+          ..write('completed: $completed, ')
+          ..write('order: $order, ')
+          ..write('totalVolume: $totalVolume, ')
+          ..write('totalSets: $totalSets, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WorkoutSetsTableTable extends WorkoutSetsTable
+    with TableInfo<$WorkoutSetsTableTable, WorkoutSetsTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WorkoutSetsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _exerciseEntryIdMeta =
+      const VerificationMeta('exerciseEntryId');
+  @override
+  late final GeneratedColumn<String> exerciseEntryId = GeneratedColumn<String>(
+      'exercise_entry_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+      'type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _weightMeta = const VerificationMeta('weight');
+  @override
+  late final GeneratedColumn<double> weight = GeneratedColumn<double>(
+      'weight', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _repsMeta = const VerificationMeta('reps');
+  @override
+  late final GeneratedColumn<int> reps = GeneratedColumn<int>(
+      'reps', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _durationMeta =
+      const VerificationMeta('duration');
+  @override
+  late final GeneratedColumn<int> duration = GeneratedColumn<int>(
+      'duration', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _distanceMeta =
+      const VerificationMeta('distance');
+  @override
+  late final GeneratedColumn<double> distance = GeneratedColumn<double>(
+      'distance', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _workTimeMeta =
+      const VerificationMeta('workTime');
+  @override
+  late final GeneratedColumn<int> workTime = GeneratedColumn<int>(
+      'work_time', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _restTimeMeta =
+      const VerificationMeta('restTime');
+  @override
+  late final GeneratedColumn<int> restTime = GeneratedColumn<int>(
+      'rest_time', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _perceivedExertionMeta =
+      const VerificationMeta('perceivedExertion');
+  @override
+  late final GeneratedColumn<double> perceivedExertion =
+      GeneratedColumn<double>('perceived_exertion', aliasedName, true,
+          type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _completedMeta =
+      const VerificationMeta('completed');
+  @override
+  late final GeneratedColumn<bool> completed = GeneratedColumn<bool>(
+      'completed', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("completed" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _orderMeta = const VerificationMeta('order');
+  @override
+  late final GeneratedColumn<int> order = GeneratedColumn<int>(
+      'order', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _timestampMeta =
+      const VerificationMeta('timestamp');
+  @override
+  late final GeneratedColumn<DateTime> timestamp = GeneratedColumn<DateTime>(
+      'timestamp', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        exerciseEntryId,
+        type,
+        weight,
+        reps,
+        duration,
+        distance,
+        workTime,
+        restTime,
+        perceivedExertion,
+        completed,
+        order,
+        timestamp,
+        notes,
+        createdAt,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'workout_sets_table';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<WorkoutSetsTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('exercise_entry_id')) {
+      context.handle(
+          _exerciseEntryIdMeta,
+          exerciseEntryId.isAcceptableOrUnknown(
+              data['exercise_entry_id']!, _exerciseEntryIdMeta));
+    } else if (isInserting) {
+      context.missing(_exerciseEntryIdMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+          _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('weight')) {
+      context.handle(_weightMeta,
+          weight.isAcceptableOrUnknown(data['weight']!, _weightMeta));
+    }
+    if (data.containsKey('reps')) {
+      context.handle(
+          _repsMeta, reps.isAcceptableOrUnknown(data['reps']!, _repsMeta));
+    }
+    if (data.containsKey('duration')) {
+      context.handle(_durationMeta,
+          duration.isAcceptableOrUnknown(data['duration']!, _durationMeta));
+    }
+    if (data.containsKey('distance')) {
+      context.handle(_distanceMeta,
+          distance.isAcceptableOrUnknown(data['distance']!, _distanceMeta));
+    }
+    if (data.containsKey('work_time')) {
+      context.handle(_workTimeMeta,
+          workTime.isAcceptableOrUnknown(data['work_time']!, _workTimeMeta));
+    }
+    if (data.containsKey('rest_time')) {
+      context.handle(_restTimeMeta,
+          restTime.isAcceptableOrUnknown(data['rest_time']!, _restTimeMeta));
+    }
+    if (data.containsKey('perceived_exertion')) {
+      context.handle(
+          _perceivedExertionMeta,
+          perceivedExertion.isAcceptableOrUnknown(
+              data['perceived_exertion']!, _perceivedExertionMeta));
+    }
+    if (data.containsKey('completed')) {
+      context.handle(_completedMeta,
+          completed.isAcceptableOrUnknown(data['completed']!, _completedMeta));
+    }
+    if (data.containsKey('order')) {
+      context.handle(
+          _orderMeta, order.isAcceptableOrUnknown(data['order']!, _orderMeta));
+    } else if (isInserting) {
+      context.missing(_orderMeta);
+    }
+    if (data.containsKey('timestamp')) {
+      context.handle(_timestampMeta,
+          timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta));
+    } else if (isInserting) {
+      context.missing(_timestampMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WorkoutSetsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorkoutSetsTableData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      exerciseEntryId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}exercise_entry_id'])!,
+      type: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      weight: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}weight']),
+      reps: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}reps']),
+      duration: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duration']),
+      distance: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}distance']),
+      workTime: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}work_time']),
+      restTime: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}rest_time']),
+      perceivedExertion: attachedDatabase.typeMapping.read(
+          DriftSqlType.double, data['${effectivePrefix}perceived_exertion']),
+      completed: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}completed'])!,
+      order: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}order'])!,
+      timestamp: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}timestamp'])!,
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $WorkoutSetsTableTable createAlias(String alias) {
+    return $WorkoutSetsTableTable(attachedDatabase, alias);
+  }
+}
+
+class WorkoutSetsTableData extends DataClass
+    implements Insertable<WorkoutSetsTableData> {
+  /// Unique set identifier
+  final String id;
+
+  /// Foreign key to ExerciseEntriesTable.id
+  final String exerciseEntryId;
+
+  /// Set type based on exercise category
+  final String type;
+
+  /// Weight lifted (kg or lbs, for strength exercises)
+  final double? weight;
+
+  /// Number of repetitions (for strength/bodyweight exercises)
+  final int? reps;
+
+  /// Duration in seconds (for cardio/time-based exercises)
+  final int? duration;
+
+  /// Distance covered (for cardio exercises, km or miles)
+  final double? distance;
+
+  /// Work time in seconds (for interval training)
+  final int? workTime;
+
+  /// Rest time in seconds (for interval training)
+  final int? restTime;
+
+  /// Perceived exertion rating (1-10 scale)
+  final double? perceivedExertion;
+
+  /// Whether this set was completed successfully
+  final bool completed;
+
+  /// Set order within the exercise entry
+  final int order;
+
+  /// When this set was performed
+  final DateTime timestamp;
+
+  /// Additional notes about this specific set
+  final String? notes;
+
+  /// When this set record was created
+  final DateTime createdAt;
+
+  /// When this set record was last updated
+  final DateTime updatedAt;
+  const WorkoutSetsTableData(
+      {required this.id,
+      required this.exerciseEntryId,
+      required this.type,
+      this.weight,
+      this.reps,
+      this.duration,
+      this.distance,
+      this.workTime,
+      this.restTime,
+      this.perceivedExertion,
+      required this.completed,
+      required this.order,
+      required this.timestamp,
+      this.notes,
+      required this.createdAt,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['exercise_entry_id'] = Variable<String>(exerciseEntryId);
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || weight != null) {
+      map['weight'] = Variable<double>(weight);
+    }
+    if (!nullToAbsent || reps != null) {
+      map['reps'] = Variable<int>(reps);
+    }
+    if (!nullToAbsent || duration != null) {
+      map['duration'] = Variable<int>(duration);
+    }
+    if (!nullToAbsent || distance != null) {
+      map['distance'] = Variable<double>(distance);
+    }
+    if (!nullToAbsent || workTime != null) {
+      map['work_time'] = Variable<int>(workTime);
+    }
+    if (!nullToAbsent || restTime != null) {
+      map['rest_time'] = Variable<int>(restTime);
+    }
+    if (!nullToAbsent || perceivedExertion != null) {
+      map['perceived_exertion'] = Variable<double>(perceivedExertion);
+    }
+    map['completed'] = Variable<bool>(completed);
+    map['order'] = Variable<int>(order);
+    map['timestamp'] = Variable<DateTime>(timestamp);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  WorkoutSetsTableCompanion toCompanion(bool nullToAbsent) {
+    return WorkoutSetsTableCompanion(
+      id: Value(id),
+      exerciseEntryId: Value(exerciseEntryId),
+      type: Value(type),
+      weight:
+          weight == null && nullToAbsent ? const Value.absent() : Value(weight),
+      reps: reps == null && nullToAbsent ? const Value.absent() : Value(reps),
+      duration: duration == null && nullToAbsent
+          ? const Value.absent()
+          : Value(duration),
+      distance: distance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(distance),
+      workTime: workTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workTime),
+      restTime: restTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(restTime),
+      perceivedExertion: perceivedExertion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(perceivedExertion),
+      completed: Value(completed),
+      order: Value(order),
+      timestamp: Value(timestamp),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory WorkoutSetsTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorkoutSetsTableData(
+      id: serializer.fromJson<String>(json['id']),
+      exerciseEntryId: serializer.fromJson<String>(json['exerciseEntryId']),
+      type: serializer.fromJson<String>(json['type']),
+      weight: serializer.fromJson<double?>(json['weight']),
+      reps: serializer.fromJson<int?>(json['reps']),
+      duration: serializer.fromJson<int?>(json['duration']),
+      distance: serializer.fromJson<double?>(json['distance']),
+      workTime: serializer.fromJson<int?>(json['workTime']),
+      restTime: serializer.fromJson<int?>(json['restTime']),
+      perceivedExertion:
+          serializer.fromJson<double?>(json['perceivedExertion']),
+      completed: serializer.fromJson<bool>(json['completed']),
+      order: serializer.fromJson<int>(json['order']),
+      timestamp: serializer.fromJson<DateTime>(json['timestamp']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'exerciseEntryId': serializer.toJson<String>(exerciseEntryId),
+      'type': serializer.toJson<String>(type),
+      'weight': serializer.toJson<double?>(weight),
+      'reps': serializer.toJson<int?>(reps),
+      'duration': serializer.toJson<int?>(duration),
+      'distance': serializer.toJson<double?>(distance),
+      'workTime': serializer.toJson<int?>(workTime),
+      'restTime': serializer.toJson<int?>(restTime),
+      'perceivedExertion': serializer.toJson<double?>(perceivedExertion),
+      'completed': serializer.toJson<bool>(completed),
+      'order': serializer.toJson<int>(order),
+      'timestamp': serializer.toJson<DateTime>(timestamp),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  WorkoutSetsTableData copyWith(
+          {String? id,
+          String? exerciseEntryId,
+          String? type,
+          Value<double?> weight = const Value.absent(),
+          Value<int?> reps = const Value.absent(),
+          Value<int?> duration = const Value.absent(),
+          Value<double?> distance = const Value.absent(),
+          Value<int?> workTime = const Value.absent(),
+          Value<int?> restTime = const Value.absent(),
+          Value<double?> perceivedExertion = const Value.absent(),
+          bool? completed,
+          int? order,
+          DateTime? timestamp,
+          Value<String?> notes = const Value.absent(),
+          DateTime? createdAt,
+          DateTime? updatedAt}) =>
+      WorkoutSetsTableData(
+        id: id ?? this.id,
+        exerciseEntryId: exerciseEntryId ?? this.exerciseEntryId,
+        type: type ?? this.type,
+        weight: weight.present ? weight.value : this.weight,
+        reps: reps.present ? reps.value : this.reps,
+        duration: duration.present ? duration.value : this.duration,
+        distance: distance.present ? distance.value : this.distance,
+        workTime: workTime.present ? workTime.value : this.workTime,
+        restTime: restTime.present ? restTime.value : this.restTime,
+        perceivedExertion: perceivedExertion.present
+            ? perceivedExertion.value
+            : this.perceivedExertion,
+        completed: completed ?? this.completed,
+        order: order ?? this.order,
+        timestamp: timestamp ?? this.timestamp,
+        notes: notes.present ? notes.value : this.notes,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  WorkoutSetsTableData copyWithCompanion(WorkoutSetsTableCompanion data) {
+    return WorkoutSetsTableData(
+      id: data.id.present ? data.id.value : this.id,
+      exerciseEntryId: data.exerciseEntryId.present
+          ? data.exerciseEntryId.value
+          : this.exerciseEntryId,
+      type: data.type.present ? data.type.value : this.type,
+      weight: data.weight.present ? data.weight.value : this.weight,
+      reps: data.reps.present ? data.reps.value : this.reps,
+      duration: data.duration.present ? data.duration.value : this.duration,
+      distance: data.distance.present ? data.distance.value : this.distance,
+      workTime: data.workTime.present ? data.workTime.value : this.workTime,
+      restTime: data.restTime.present ? data.restTime.value : this.restTime,
+      perceivedExertion: data.perceivedExertion.present
+          ? data.perceivedExertion.value
+          : this.perceivedExertion,
+      completed: data.completed.present ? data.completed.value : this.completed,
+      order: data.order.present ? data.order.value : this.order,
+      timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkoutSetsTableData(')
+          ..write('id: $id, ')
+          ..write('exerciseEntryId: $exerciseEntryId, ')
+          ..write('type: $type, ')
+          ..write('weight: $weight, ')
+          ..write('reps: $reps, ')
+          ..write('duration: $duration, ')
+          ..write('distance: $distance, ')
+          ..write('workTime: $workTime, ')
+          ..write('restTime: $restTime, ')
+          ..write('perceivedExertion: $perceivedExertion, ')
+          ..write('completed: $completed, ')
+          ..write('order: $order, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      exerciseEntryId,
+      type,
+      weight,
+      reps,
+      duration,
+      distance,
+      workTime,
+      restTime,
+      perceivedExertion,
+      completed,
+      order,
+      timestamp,
+      notes,
+      createdAt,
+      updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorkoutSetsTableData &&
+          other.id == this.id &&
+          other.exerciseEntryId == this.exerciseEntryId &&
+          other.type == this.type &&
+          other.weight == this.weight &&
+          other.reps == this.reps &&
+          other.duration == this.duration &&
+          other.distance == this.distance &&
+          other.workTime == this.workTime &&
+          other.restTime == this.restTime &&
+          other.perceivedExertion == this.perceivedExertion &&
+          other.completed == this.completed &&
+          other.order == this.order &&
+          other.timestamp == this.timestamp &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class WorkoutSetsTableCompanion extends UpdateCompanion<WorkoutSetsTableData> {
+  final Value<String> id;
+  final Value<String> exerciseEntryId;
+  final Value<String> type;
+  final Value<double?> weight;
+  final Value<int?> reps;
+  final Value<int?> duration;
+  final Value<double?> distance;
+  final Value<int?> workTime;
+  final Value<int?> restTime;
+  final Value<double?> perceivedExertion;
+  final Value<bool> completed;
+  final Value<int> order;
+  final Value<DateTime> timestamp;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const WorkoutSetsTableCompanion({
+    this.id = const Value.absent(),
+    this.exerciseEntryId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.weight = const Value.absent(),
+    this.reps = const Value.absent(),
+    this.duration = const Value.absent(),
+    this.distance = const Value.absent(),
+    this.workTime = const Value.absent(),
+    this.restTime = const Value.absent(),
+    this.perceivedExertion = const Value.absent(),
+    this.completed = const Value.absent(),
+    this.order = const Value.absent(),
+    this.timestamp = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WorkoutSetsTableCompanion.insert({
+    required String id,
+    required String exerciseEntryId,
+    required String type,
+    this.weight = const Value.absent(),
+    this.reps = const Value.absent(),
+    this.duration = const Value.absent(),
+    this.distance = const Value.absent(),
+    this.workTime = const Value.absent(),
+    this.restTime = const Value.absent(),
+    this.perceivedExertion = const Value.absent(),
+    this.completed = const Value.absent(),
+    required int order,
+    required DateTime timestamp,
+    this.notes = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        exerciseEntryId = Value(exerciseEntryId),
+        type = Value(type),
+        order = Value(order),
+        timestamp = Value(timestamp),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<WorkoutSetsTableData> custom({
+    Expression<String>? id,
+    Expression<String>? exerciseEntryId,
+    Expression<String>? type,
+    Expression<double>? weight,
+    Expression<int>? reps,
+    Expression<int>? duration,
+    Expression<double>? distance,
+    Expression<int>? workTime,
+    Expression<int>? restTime,
+    Expression<double>? perceivedExertion,
+    Expression<bool>? completed,
+    Expression<int>? order,
+    Expression<DateTime>? timestamp,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (exerciseEntryId != null) 'exercise_entry_id': exerciseEntryId,
+      if (type != null) 'type': type,
+      if (weight != null) 'weight': weight,
+      if (reps != null) 'reps': reps,
+      if (duration != null) 'duration': duration,
+      if (distance != null) 'distance': distance,
+      if (workTime != null) 'work_time': workTime,
+      if (restTime != null) 'rest_time': restTime,
+      if (perceivedExertion != null) 'perceived_exertion': perceivedExertion,
+      if (completed != null) 'completed': completed,
+      if (order != null) 'order': order,
+      if (timestamp != null) 'timestamp': timestamp,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WorkoutSetsTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? exerciseEntryId,
+      Value<String>? type,
+      Value<double?>? weight,
+      Value<int?>? reps,
+      Value<int?>? duration,
+      Value<double?>? distance,
+      Value<int?>? workTime,
+      Value<int?>? restTime,
+      Value<double?>? perceivedExertion,
+      Value<bool>? completed,
+      Value<int>? order,
+      Value<DateTime>? timestamp,
+      Value<String?>? notes,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return WorkoutSetsTableCompanion(
+      id: id ?? this.id,
+      exerciseEntryId: exerciseEntryId ?? this.exerciseEntryId,
+      type: type ?? this.type,
+      weight: weight ?? this.weight,
+      reps: reps ?? this.reps,
+      duration: duration ?? this.duration,
+      distance: distance ?? this.distance,
+      workTime: workTime ?? this.workTime,
+      restTime: restTime ?? this.restTime,
+      perceivedExertion: perceivedExertion ?? this.perceivedExertion,
+      completed: completed ?? this.completed,
+      order: order ?? this.order,
+      timestamp: timestamp ?? this.timestamp,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (exerciseEntryId.present) {
+      map['exercise_entry_id'] = Variable<String>(exerciseEntryId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (weight.present) {
+      map['weight'] = Variable<double>(weight.value);
+    }
+    if (reps.present) {
+      map['reps'] = Variable<int>(reps.value);
+    }
+    if (duration.present) {
+      map['duration'] = Variable<int>(duration.value);
+    }
+    if (distance.present) {
+      map['distance'] = Variable<double>(distance.value);
+    }
+    if (workTime.present) {
+      map['work_time'] = Variable<int>(workTime.value);
+    }
+    if (restTime.present) {
+      map['rest_time'] = Variable<int>(restTime.value);
+    }
+    if (perceivedExertion.present) {
+      map['perceived_exertion'] = Variable<double>(perceivedExertion.value);
+    }
+    if (completed.present) {
+      map['completed'] = Variable<bool>(completed.value);
+    }
+    if (order.present) {
+      map['order'] = Variable<int>(order.value);
+    }
+    if (timestamp.present) {
+      map['timestamp'] = Variable<DateTime>(timestamp.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkoutSetsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('exerciseEntryId: $exerciseEntryId, ')
+          ..write('type: $type, ')
+          ..write('weight: $weight, ')
+          ..write('reps: $reps, ')
+          ..write('duration: $duration, ')
+          ..write('distance: $distance, ')
+          ..write('workTime: $workTime, ')
+          ..write('restTime: $restTime, ')
+          ..write('perceivedExertion: $perceivedExertion, ')
+          ..write('completed: $completed, ')
+          ..write('order: $order, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FeedbackTableTable extends FeedbackTable
+    with TableInfo<$FeedbackTableTable, FeedbackTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FeedbackTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _contentMeta =
+      const VerificationMeta('content');
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+      'content', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+      'type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _screenshotMeta =
+      const VerificationMeta('screenshot');
+  @override
+  late final GeneratedColumn<String> screenshot = GeneratedColumn<String>(
+      'screenshot', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _deviceInfoMeta =
+      const VerificationMeta('deviceInfo');
+  @override
+  late final GeneratedColumn<String> deviceInfo = GeneratedColumn<String>(
+      'device_info', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _appVersionMeta =
+      const VerificationMeta('appVersion');
+  @override
+  late final GeneratedColumn<String> appVersion = GeneratedColumn<String>(
+      'app_version', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _submittedAtMeta =
+      const VerificationMeta('submittedAt');
+  @override
+  late final GeneratedColumn<DateTime> submittedAt = GeneratedColumn<DateTime>(
+      'submitted_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _submittedAtCloudMeta =
+      const VerificationMeta('submittedAtCloud');
+  @override
+  late final GeneratedColumn<DateTime> submittedAtCloud =
+      GeneratedColumn<DateTime>('submitted_at_cloud', aliasedName, true,
+          type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _adminResponseMeta =
+      const VerificationMeta('adminResponse');
+  @override
+  late final GeneratedColumn<String> adminResponse = GeneratedColumn<String>(
+      'admin_response', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _reviewedAtMeta =
+      const VerificationMeta('reviewedAt');
+  @override
+  late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
+      'reviewed_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _remoteIdMeta =
+      const VerificationMeta('remoteId');
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+      'remote_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _retryCountMeta =
+      const VerificationMeta('retryCount');
+  @override
+  late final GeneratedColumn<int> retryCount = GeneratedColumn<int>(
+      'retry_count', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _shouldRetryMeta =
+      const VerificationMeta('shouldRetry');
+  @override
+  late final GeneratedColumn<bool> shouldRetry = GeneratedColumn<bool>(
+      'should_retry', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("should_retry" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        userId,
+        content,
+        type,
+        screenshot,
+        status,
+        deviceInfo,
+        appVersion,
+        submittedAt,
+        submittedAtCloud,
+        adminResponse,
+        reviewedAt,
+        remoteId,
+        retryCount,
+        shouldRetry,
+        createdAt,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'feedback_table';
+  @override
+  VerificationContext validateIntegrity(Insertable<FeedbackTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(_contentMeta,
+          content.isAcceptableOrUnknown(data['content']!, _contentMeta));
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+          _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('screenshot')) {
+      context.handle(
+          _screenshotMeta,
+          screenshot.isAcceptableOrUnknown(
+              data['screenshot']!, _screenshotMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('device_info')) {
+      context.handle(
+          _deviceInfoMeta,
+          deviceInfo.isAcceptableOrUnknown(
+              data['device_info']!, _deviceInfoMeta));
+    } else if (isInserting) {
+      context.missing(_deviceInfoMeta);
+    }
+    if (data.containsKey('app_version')) {
+      context.handle(
+          _appVersionMeta,
+          appVersion.isAcceptableOrUnknown(
+              data['app_version']!, _appVersionMeta));
+    } else if (isInserting) {
+      context.missing(_appVersionMeta);
+    }
+    if (data.containsKey('submitted_at')) {
+      context.handle(
+          _submittedAtMeta,
+          submittedAt.isAcceptableOrUnknown(
+              data['submitted_at']!, _submittedAtMeta));
+    } else if (isInserting) {
+      context.missing(_submittedAtMeta);
+    }
+    if (data.containsKey('submitted_at_cloud')) {
+      context.handle(
+          _submittedAtCloudMeta,
+          submittedAtCloud.isAcceptableOrUnknown(
+              data['submitted_at_cloud']!, _submittedAtCloudMeta));
+    }
+    if (data.containsKey('admin_response')) {
+      context.handle(
+          _adminResponseMeta,
+          adminResponse.isAcceptableOrUnknown(
+              data['admin_response']!, _adminResponseMeta));
+    }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+          _reviewedAtMeta,
+          reviewedAt.isAcceptableOrUnknown(
+              data['reviewed_at']!, _reviewedAtMeta));
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(_remoteIdMeta,
+          remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta));
+    }
+    if (data.containsKey('retry_count')) {
+      context.handle(
+          _retryCountMeta,
+          retryCount.isAcceptableOrUnknown(
+              data['retry_count']!, _retryCountMeta));
+    }
+    if (data.containsKey('should_retry')) {
+      context.handle(
+          _shouldRetryMeta,
+          shouldRetry.isAcceptableOrUnknown(
+              data['should_retry']!, _shouldRetryMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FeedbackTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FeedbackTableData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      content: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}content'])!,
+      type: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      screenshot: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}screenshot']),
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      deviceInfo: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}device_info'])!,
+      appVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}app_version'])!,
+      submittedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}submitted_at'])!,
+      submittedAtCloud: attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime, data['${effectivePrefix}submitted_at_cloud']),
+      adminResponse: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}admin_response']),
+      reviewedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}reviewed_at']),
+      remoteId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}remote_id']),
+      retryCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}retry_count'])!,
+      shouldRetry: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}should_retry'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $FeedbackTableTable createAlias(String alias) {
+    return $FeedbackTableTable(attachedDatabase, alias);
+  }
+}
+
+class FeedbackTableData extends DataClass
+    implements Insertable<FeedbackTableData> {
+  /// Unique feedback identifier
+  final String id;
+
+  /// Foreign key to UsersTable.id
+  final String userId;
+
+  /// Feedback content (max 1000 characters)
+  final String content;
+
+  /// Feedback type
+  final String type;
+
+  /// Screenshot data (Base64 encoded)
+  final String? screenshot;
+
+  /// Current feedback status
+  final String status;
+
+  /// Device information (JSON encoded)
+  final String deviceInfo;
+
+  /// App version when feedback was submitted
+  final String appVersion;
+
+  /// When feedback was created locally
+  final DateTime submittedAt;
+
+  /// When feedback was submitted to cloud (null if not synced)
+  final DateTime? submittedAtCloud;
+
+  /// Admin response to feedback
+  final String? adminResponse;
+
+  /// When admin responded
+  final DateTime? reviewedAt;
+
+  /// Remote feedback ID from server
+  final String? remoteId;
+
+  /// Number of retry attempts for cloud submission
+  final int retryCount;
+
+  /// Whether to retry cloud submission
+  final bool shouldRetry;
+
+  /// When this feedback record was created
+  final DateTime createdAt;
+
+  /// When this feedback record was last updated
+  final DateTime updatedAt;
+  const FeedbackTableData(
+      {required this.id,
+      required this.userId,
+      required this.content,
+      required this.type,
+      this.screenshot,
+      required this.status,
+      required this.deviceInfo,
+      required this.appVersion,
+      required this.submittedAt,
+      this.submittedAtCloud,
+      this.adminResponse,
+      this.reviewedAt,
+      this.remoteId,
+      required this.retryCount,
+      required this.shouldRetry,
+      required this.createdAt,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['content'] = Variable<String>(content);
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || screenshot != null) {
+      map['screenshot'] = Variable<String>(screenshot);
+    }
+    map['status'] = Variable<String>(status);
+    map['device_info'] = Variable<String>(deviceInfo);
+    map['app_version'] = Variable<String>(appVersion);
+    map['submitted_at'] = Variable<DateTime>(submittedAt);
+    if (!nullToAbsent || submittedAtCloud != null) {
+      map['submitted_at_cloud'] = Variable<DateTime>(submittedAtCloud);
+    }
+    if (!nullToAbsent || adminResponse != null) {
+      map['admin_response'] = Variable<String>(adminResponse);
+    }
+    if (!nullToAbsent || reviewedAt != null) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['retry_count'] = Variable<int>(retryCount);
+    map['should_retry'] = Variable<bool>(shouldRetry);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  FeedbackTableCompanion toCompanion(bool nullToAbsent) {
+    return FeedbackTableCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      content: Value(content),
+      type: Value(type),
+      screenshot: screenshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(screenshot),
+      status: Value(status),
+      deviceInfo: Value(deviceInfo),
+      appVersion: Value(appVersion),
+      submittedAt: Value(submittedAt),
+      submittedAtCloud: submittedAtCloud == null && nullToAbsent
+          ? const Value.absent()
+          : Value(submittedAtCloud),
+      adminResponse: adminResponse == null && nullToAbsent
+          ? const Value.absent()
+          : Value(adminResponse),
+      reviewedAt: reviewedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedAt),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      retryCount: Value(retryCount),
+      shouldRetry: Value(shouldRetry),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory FeedbackTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FeedbackTableData(
+      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      content: serializer.fromJson<String>(json['content']),
+      type: serializer.fromJson<String>(json['type']),
+      screenshot: serializer.fromJson<String?>(json['screenshot']),
+      status: serializer.fromJson<String>(json['status']),
+      deviceInfo: serializer.fromJson<String>(json['deviceInfo']),
+      appVersion: serializer.fromJson<String>(json['appVersion']),
+      submittedAt: serializer.fromJson<DateTime>(json['submittedAt']),
+      submittedAtCloud:
+          serializer.fromJson<DateTime?>(json['submittedAtCloud']),
+      adminResponse: serializer.fromJson<String?>(json['adminResponse']),
+      reviewedAt: serializer.fromJson<DateTime?>(json['reviewedAt']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      retryCount: serializer.fromJson<int>(json['retryCount']),
+      shouldRetry: serializer.fromJson<bool>(json['shouldRetry']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
+      'content': serializer.toJson<String>(content),
+      'type': serializer.toJson<String>(type),
+      'screenshot': serializer.toJson<String?>(screenshot),
+      'status': serializer.toJson<String>(status),
+      'deviceInfo': serializer.toJson<String>(deviceInfo),
+      'appVersion': serializer.toJson<String>(appVersion),
+      'submittedAt': serializer.toJson<DateTime>(submittedAt),
+      'submittedAtCloud': serializer.toJson<DateTime?>(submittedAtCloud),
+      'adminResponse': serializer.toJson<String?>(adminResponse),
+      'reviewedAt': serializer.toJson<DateTime?>(reviewedAt),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'retryCount': serializer.toJson<int>(retryCount),
+      'shouldRetry': serializer.toJson<bool>(shouldRetry),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  FeedbackTableData copyWith(
+          {String? id,
+          String? userId,
+          String? content,
+          String? type,
+          Value<String?> screenshot = const Value.absent(),
+          String? status,
+          String? deviceInfo,
+          String? appVersion,
+          DateTime? submittedAt,
+          Value<DateTime?> submittedAtCloud = const Value.absent(),
+          Value<String?> adminResponse = const Value.absent(),
+          Value<DateTime?> reviewedAt = const Value.absent(),
+          Value<String?> remoteId = const Value.absent(),
+          int? retryCount,
+          bool? shouldRetry,
+          DateTime? createdAt,
+          DateTime? updatedAt}) =>
+      FeedbackTableData(
+        id: id ?? this.id,
+        userId: userId ?? this.userId,
+        content: content ?? this.content,
+        type: type ?? this.type,
+        screenshot: screenshot.present ? screenshot.value : this.screenshot,
+        status: status ?? this.status,
+        deviceInfo: deviceInfo ?? this.deviceInfo,
+        appVersion: appVersion ?? this.appVersion,
+        submittedAt: submittedAt ?? this.submittedAt,
+        submittedAtCloud: submittedAtCloud.present
+            ? submittedAtCloud.value
+            : this.submittedAtCloud,
+        adminResponse:
+            adminResponse.present ? adminResponse.value : this.adminResponse,
+        reviewedAt: reviewedAt.present ? reviewedAt.value : this.reviewedAt,
+        remoteId: remoteId.present ? remoteId.value : this.remoteId,
+        retryCount: retryCount ?? this.retryCount,
+        shouldRetry: shouldRetry ?? this.shouldRetry,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  FeedbackTableData copyWithCompanion(FeedbackTableCompanion data) {
+    return FeedbackTableData(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      content: data.content.present ? data.content.value : this.content,
+      type: data.type.present ? data.type.value : this.type,
+      screenshot:
+          data.screenshot.present ? data.screenshot.value : this.screenshot,
+      status: data.status.present ? data.status.value : this.status,
+      deviceInfo:
+          data.deviceInfo.present ? data.deviceInfo.value : this.deviceInfo,
+      appVersion:
+          data.appVersion.present ? data.appVersion.value : this.appVersion,
+      submittedAt:
+          data.submittedAt.present ? data.submittedAt.value : this.submittedAt,
+      submittedAtCloud: data.submittedAtCloud.present
+          ? data.submittedAtCloud.value
+          : this.submittedAtCloud,
+      adminResponse: data.adminResponse.present
+          ? data.adminResponse.value
+          : this.adminResponse,
+      reviewedAt:
+          data.reviewedAt.present ? data.reviewedAt.value : this.reviewedAt,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      retryCount:
+          data.retryCount.present ? data.retryCount.value : this.retryCount,
+      shouldRetry:
+          data.shouldRetry.present ? data.shouldRetry.value : this.shouldRetry,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FeedbackTableData(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('content: $content, ')
+          ..write('type: $type, ')
+          ..write('screenshot: $screenshot, ')
+          ..write('status: $status, ')
+          ..write('deviceInfo: $deviceInfo, ')
+          ..write('appVersion: $appVersion, ')
+          ..write('submittedAt: $submittedAt, ')
+          ..write('submittedAtCloud: $submittedAtCloud, ')
+          ..write('adminResponse: $adminResponse, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('retryCount: $retryCount, ')
+          ..write('shouldRetry: $shouldRetry, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      userId,
+      content,
+      type,
+      screenshot,
+      status,
+      deviceInfo,
+      appVersion,
+      submittedAt,
+      submittedAtCloud,
+      adminResponse,
+      reviewedAt,
+      remoteId,
+      retryCount,
+      shouldRetry,
+      createdAt,
+      updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FeedbackTableData &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.content == this.content &&
+          other.type == this.type &&
+          other.screenshot == this.screenshot &&
+          other.status == this.status &&
+          other.deviceInfo == this.deviceInfo &&
+          other.appVersion == this.appVersion &&
+          other.submittedAt == this.submittedAt &&
+          other.submittedAtCloud == this.submittedAtCloud &&
+          other.adminResponse == this.adminResponse &&
+          other.reviewedAt == this.reviewedAt &&
+          other.remoteId == this.remoteId &&
+          other.retryCount == this.retryCount &&
+          other.shouldRetry == this.shouldRetry &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class FeedbackTableCompanion extends UpdateCompanion<FeedbackTableData> {
+  final Value<String> id;
+  final Value<String> userId;
+  final Value<String> content;
+  final Value<String> type;
+  final Value<String?> screenshot;
+  final Value<String> status;
+  final Value<String> deviceInfo;
+  final Value<String> appVersion;
+  final Value<DateTime> submittedAt;
+  final Value<DateTime?> submittedAtCloud;
+  final Value<String?> adminResponse;
+  final Value<DateTime?> reviewedAt;
+  final Value<String?> remoteId;
+  final Value<int> retryCount;
+  final Value<bool> shouldRetry;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const FeedbackTableCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.content = const Value.absent(),
+    this.type = const Value.absent(),
+    this.screenshot = const Value.absent(),
+    this.status = const Value.absent(),
+    this.deviceInfo = const Value.absent(),
+    this.appVersion = const Value.absent(),
+    this.submittedAt = const Value.absent(),
+    this.submittedAtCloud = const Value.absent(),
+    this.adminResponse = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.retryCount = const Value.absent(),
+    this.shouldRetry = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FeedbackTableCompanion.insert({
+    required String id,
+    required String userId,
+    required String content,
+    required String type,
+    this.screenshot = const Value.absent(),
+    required String status,
+    required String deviceInfo,
+    required String appVersion,
+    required DateTime submittedAt,
+    this.submittedAtCloud = const Value.absent(),
+    this.adminResponse = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.retryCount = const Value.absent(),
+    this.shouldRetry = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        userId = Value(userId),
+        content = Value(content),
+        type = Value(type),
+        status = Value(status),
+        deviceInfo = Value(deviceInfo),
+        appVersion = Value(appVersion),
+        submittedAt = Value(submittedAt),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<FeedbackTableData> custom({
+    Expression<String>? id,
+    Expression<String>? userId,
+    Expression<String>? content,
+    Expression<String>? type,
+    Expression<String>? screenshot,
+    Expression<String>? status,
+    Expression<String>? deviceInfo,
+    Expression<String>? appVersion,
+    Expression<DateTime>? submittedAt,
+    Expression<DateTime>? submittedAtCloud,
+    Expression<String>? adminResponse,
+    Expression<DateTime>? reviewedAt,
+    Expression<String>? remoteId,
+    Expression<int>? retryCount,
+    Expression<bool>? shouldRetry,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (content != null) 'content': content,
+      if (type != null) 'type': type,
+      if (screenshot != null) 'screenshot': screenshot,
+      if (status != null) 'status': status,
+      if (deviceInfo != null) 'device_info': deviceInfo,
+      if (appVersion != null) 'app_version': appVersion,
+      if (submittedAt != null) 'submitted_at': submittedAt,
+      if (submittedAtCloud != null) 'submitted_at_cloud': submittedAtCloud,
+      if (adminResponse != null) 'admin_response': adminResponse,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (retryCount != null) 'retry_count': retryCount,
+      if (shouldRetry != null) 'should_retry': shouldRetry,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FeedbackTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? userId,
+      Value<String>? content,
+      Value<String>? type,
+      Value<String?>? screenshot,
+      Value<String>? status,
+      Value<String>? deviceInfo,
+      Value<String>? appVersion,
+      Value<DateTime>? submittedAt,
+      Value<DateTime?>? submittedAtCloud,
+      Value<String?>? adminResponse,
+      Value<DateTime?>? reviewedAt,
+      Value<String?>? remoteId,
+      Value<int>? retryCount,
+      Value<bool>? shouldRetry,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return FeedbackTableCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      content: content ?? this.content,
+      type: type ?? this.type,
+      screenshot: screenshot ?? this.screenshot,
+      status: status ?? this.status,
+      deviceInfo: deviceInfo ?? this.deviceInfo,
+      appVersion: appVersion ?? this.appVersion,
+      submittedAt: submittedAt ?? this.submittedAt,
+      submittedAtCloud: submittedAtCloud ?? this.submittedAtCloud,
+      adminResponse: adminResponse ?? this.adminResponse,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      remoteId: remoteId ?? this.remoteId,
+      retryCount: retryCount ?? this.retryCount,
+      shouldRetry: shouldRetry ?? this.shouldRetry,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (screenshot.present) {
+      map['screenshot'] = Variable<String>(screenshot.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (deviceInfo.present) {
+      map['device_info'] = Variable<String>(deviceInfo.value);
+    }
+    if (appVersion.present) {
+      map['app_version'] = Variable<String>(appVersion.value);
+    }
+    if (submittedAt.present) {
+      map['submitted_at'] = Variable<DateTime>(submittedAt.value);
+    }
+    if (submittedAtCloud.present) {
+      map['submitted_at_cloud'] = Variable<DateTime>(submittedAtCloud.value);
+    }
+    if (adminResponse.present) {
+      map['admin_response'] = Variable<String>(adminResponse.value);
+    }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (retryCount.present) {
+      map['retry_count'] = Variable<int>(retryCount.value);
+    }
+    if (shouldRetry.present) {
+      map['should_retry'] = Variable<bool>(shouldRetry.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FeedbackTableCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('content: $content, ')
+          ..write('type: $type, ')
+          ..write('screenshot: $screenshot, ')
+          ..write('status: $status, ')
+          ..write('deviceInfo: $deviceInfo, ')
+          ..write('appVersion: $appVersion, ')
+          ..write('submittedAt: $submittedAt, ')
+          ..write('submittedAtCloud: $submittedAtCloud, ')
+          ..write('adminResponse: $adminResponse, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('retryCount: $retryCount, ')
+          ..write('shouldRetry: $shouldRetry, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $UsersTableTable usersTable = $UsersTableTable(this);
+  late final $UserPreferencesTableTable userPreferencesTable =
+      $UserPreferencesTableTable(this);
+  late final $ExercisesTableTable exercisesTable = $ExercisesTableTable(this);
+  late final $WorkoutsTableTable workoutsTable = $WorkoutsTableTable(this);
+  late final $ExerciseEntriesTableTable exerciseEntriesTable =
+      $ExerciseEntriesTableTable(this);
+  late final $WorkoutSetsTableTable workoutSetsTable =
+      $WorkoutSetsTableTable(this);
+  late final $FeedbackTableTable feedbackTable = $FeedbackTableTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+        usersTable,
+        userPreferencesTable,
+        exercisesTable,
+        workoutsTable,
+        exerciseEntriesTable,
+        workoutSetsTable,
+        feedbackTable
+      ];
+}
+
+typedef $$UsersTableTableCreateCompanionBuilder = UsersTableCompanion Function({
+  required String id,
+  required String email,
+  required String name,
+  Value<String?> avatar,
+  required DateTime createdAt,
+  required DateTime lastLogin,
+  Value<int> rowid,
+});
+typedef $$UsersTableTableUpdateCompanionBuilder = UsersTableCompanion Function({
+  Value<String> id,
+  Value<String> email,
+  Value<String> name,
+  Value<String?> avatar,
+  Value<DateTime> createdAt,
+  Value<DateTime> lastLogin,
+  Value<int> rowid,
+});
+
+class $$UsersTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $UsersTableTable,
+    UsersTableData,
+    $$UsersTableTableFilterComposer,
+    $$UsersTableTableOrderingComposer,
+    $$UsersTableTableCreateCompanionBuilder,
+    $$UsersTableTableUpdateCompanionBuilder> {
+  $$UsersTableTableTableManager(_$AppDatabase db, $UsersTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          filteringComposer:
+              $$UsersTableTableFilterComposer(ComposerState(db, table)),
+          orderingComposer:
+              $$UsersTableTableOrderingComposer(ComposerState(db, table)),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> email = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String?> avatar = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> lastLogin = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UsersTableCompanion(
+            id: id,
+            email: email,
+            name: name,
+            avatar: avatar,
+            createdAt: createdAt,
+            lastLogin: lastLogin,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String email,
+            required String name,
+            Value<String?> avatar = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime lastLogin,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UsersTableCompanion.insert(
+            id: id,
+            email: email,
+            name: name,
+            avatar: avatar,
+            createdAt: createdAt,
+            lastLogin: lastLogin,
+            rowid: rowid,
+          ),
+        ));
+}
+
+class $$UsersTableTableFilterComposer
+    extends FilterComposer<_$AppDatabase, $UsersTableTable> {
+  $$UsersTableTableFilterComposer(super.$state);
+  ColumnFilters<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get email => $state.composableBuilder(
+      column: $state.table.email,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get name => $state.composableBuilder(
+      column: $state.table.name,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get avatar => $state.composableBuilder(
+      column: $state.table.avatar,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get lastLogin => $state.composableBuilder(
+      column: $state.table.lastLogin,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+}
+
+class $$UsersTableTableOrderingComposer
+    extends OrderingComposer<_$AppDatabase, $UsersTableTable> {
+  $$UsersTableTableOrderingComposer(super.$state);
+  ColumnOrderings<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get email => $state.composableBuilder(
+      column: $state.table.email,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get name => $state.composableBuilder(
+      column: $state.table.name,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get avatar => $state.composableBuilder(
+      column: $state.table.avatar,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get lastLogin => $state.composableBuilder(
+      column: $state.table.lastLogin,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+}
+
+typedef $$UserPreferencesTableTableCreateCompanionBuilder
+    = UserPreferencesTableCompanion Function({
+  required String userId,
+  required String units,
+  required int defaultRestTime,
+  Value<bool> showInstructions,
+  Value<bool> playTimerSounds,
+  Value<int> autoSaveInterval,
+  Value<String> theme,
+  Value<String> notifications,
+  Value<int> rowid,
+});
+typedef $$UserPreferencesTableTableUpdateCompanionBuilder
+    = UserPreferencesTableCompanion Function({
+  Value<String> userId,
+  Value<String> units,
+  Value<int> defaultRestTime,
+  Value<bool> showInstructions,
+  Value<bool> playTimerSounds,
+  Value<int> autoSaveInterval,
+  Value<String> theme,
+  Value<String> notifications,
+  Value<int> rowid,
+});
+
+class $$UserPreferencesTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $UserPreferencesTableTable,
+    UserPreferencesTableData,
+    $$UserPreferencesTableTableFilterComposer,
+    $$UserPreferencesTableTableOrderingComposer,
+    $$UserPreferencesTableTableCreateCompanionBuilder,
+    $$UserPreferencesTableTableUpdateCompanionBuilder> {
+  $$UserPreferencesTableTableTableManager(
+      _$AppDatabase db, $UserPreferencesTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          filteringComposer: $$UserPreferencesTableTableFilterComposer(
+              ComposerState(db, table)),
+          orderingComposer: $$UserPreferencesTableTableOrderingComposer(
+              ComposerState(db, table)),
+          updateCompanionCallback: ({
+            Value<String> userId = const Value.absent(),
+            Value<String> units = const Value.absent(),
+            Value<int> defaultRestTime = const Value.absent(),
+            Value<bool> showInstructions = const Value.absent(),
+            Value<bool> playTimerSounds = const Value.absent(),
+            Value<int> autoSaveInterval = const Value.absent(),
+            Value<String> theme = const Value.absent(),
+            Value<String> notifications = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UserPreferencesTableCompanion(
+            userId: userId,
+            units: units,
+            defaultRestTime: defaultRestTime,
+            showInstructions: showInstructions,
+            playTimerSounds: playTimerSounds,
+            autoSaveInterval: autoSaveInterval,
+            theme: theme,
+            notifications: notifications,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String userId,
+            required String units,
+            required int defaultRestTime,
+            Value<bool> showInstructions = const Value.absent(),
+            Value<bool> playTimerSounds = const Value.absent(),
+            Value<int> autoSaveInterval = const Value.absent(),
+            Value<String> theme = const Value.absent(),
+            Value<String> notifications = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              UserPreferencesTableCompanion.insert(
+            userId: userId,
+            units: units,
+            defaultRestTime: defaultRestTime,
+            showInstructions: showInstructions,
+            playTimerSounds: playTimerSounds,
+            autoSaveInterval: autoSaveInterval,
+            theme: theme,
+            notifications: notifications,
+            rowid: rowid,
+          ),
+        ));
+}
+
+class $$UserPreferencesTableTableFilterComposer
+    extends FilterComposer<_$AppDatabase, $UserPreferencesTableTable> {
+  $$UserPreferencesTableTableFilterComposer(super.$state);
+  ColumnFilters<String> get userId => $state.composableBuilder(
+      column: $state.table.userId,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get units => $state.composableBuilder(
+      column: $state.table.units,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get defaultRestTime => $state.composableBuilder(
+      column: $state.table.defaultRestTime,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<bool> get showInstructions => $state.composableBuilder(
+      column: $state.table.showInstructions,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<bool> get playTimerSounds => $state.composableBuilder(
+      column: $state.table.playTimerSounds,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get autoSaveInterval => $state.composableBuilder(
+      column: $state.table.autoSaveInterval,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get theme => $state.composableBuilder(
+      column: $state.table.theme,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get notifications => $state.composableBuilder(
+      column: $state.table.notifications,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+}
+
+class $$UserPreferencesTableTableOrderingComposer
+    extends OrderingComposer<_$AppDatabase, $UserPreferencesTableTable> {
+  $$UserPreferencesTableTableOrderingComposer(super.$state);
+  ColumnOrderings<String> get userId => $state.composableBuilder(
+      column: $state.table.userId,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get units => $state.composableBuilder(
+      column: $state.table.units,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get defaultRestTime => $state.composableBuilder(
+      column: $state.table.defaultRestTime,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<bool> get showInstructions => $state.composableBuilder(
+      column: $state.table.showInstructions,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<bool> get playTimerSounds => $state.composableBuilder(
+      column: $state.table.playTimerSounds,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get autoSaveInterval => $state.composableBuilder(
+      column: $state.table.autoSaveInterval,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get theme => $state.composableBuilder(
+      column: $state.table.theme,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get notifications => $state.composableBuilder(
+      column: $state.table.notifications,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+}
+
+typedef $$ExercisesTableTableCreateCompanionBuilder = ExercisesTableCompanion
+    Function({
+  required String id,
+  required String name,
+  required String category,
+  required String description,
+  required String instructions,
+  Value<String?> equipment,
+  required String muscleGroups,
+  required String images,
+  Value<String?> userNotes,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$ExercisesTableTableUpdateCompanionBuilder = ExercisesTableCompanion
+    Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> category,
+  Value<String> description,
+  Value<String> instructions,
+  Value<String?> equipment,
+  Value<String> muscleGroups,
+  Value<String> images,
+  Value<String?> userNotes,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+class $$ExercisesTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ExercisesTableTable,
+    ExercisesTableData,
+    $$ExercisesTableTableFilterComposer,
+    $$ExercisesTableTableOrderingComposer,
+    $$ExercisesTableTableCreateCompanionBuilder,
+    $$ExercisesTableTableUpdateCompanionBuilder> {
+  $$ExercisesTableTableTableManager(
+      _$AppDatabase db, $ExercisesTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          filteringComposer:
+              $$ExercisesTableTableFilterComposer(ComposerState(db, table)),
+          orderingComposer:
+              $$ExercisesTableTableOrderingComposer(ComposerState(db, table)),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String> category = const Value.absent(),
+            Value<String> description = const Value.absent(),
+            Value<String> instructions = const Value.absent(),
+            Value<String?> equipment = const Value.absent(),
+            Value<String> muscleGroups = const Value.absent(),
+            Value<String> images = const Value.absent(),
+            Value<String?> userNotes = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ExercisesTableCompanion(
+            id: id,
+            name: name,
+            category: category,
+            description: description,
+            instructions: instructions,
+            equipment: equipment,
+            muscleGroups: muscleGroups,
+            images: images,
+            userNotes: userNotes,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String name,
+            required String category,
+            required String description,
+            required String instructions,
+            Value<String?> equipment = const Value.absent(),
+            required String muscleGroups,
+            required String images,
+            Value<String?> userNotes = const Value.absent(),
+            required DateTime createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ExercisesTableCompanion.insert(
+            id: id,
+            name: name,
+            category: category,
+            description: description,
+            instructions: instructions,
+            equipment: equipment,
+            muscleGroups: muscleGroups,
+            images: images,
+            userNotes: userNotes,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+        ));
+}
+
+class $$ExercisesTableTableFilterComposer
+    extends FilterComposer<_$AppDatabase, $ExercisesTableTable> {
+  $$ExercisesTableTableFilterComposer(super.$state);
+  ColumnFilters<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get name => $state.composableBuilder(
+      column: $state.table.name,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get category => $state.composableBuilder(
+      column: $state.table.category,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get description => $state.composableBuilder(
+      column: $state.table.description,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get instructions => $state.composableBuilder(
+      column: $state.table.instructions,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get equipment => $state.composableBuilder(
+      column: $state.table.equipment,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get muscleGroups => $state.composableBuilder(
+      column: $state.table.muscleGroups,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get images => $state.composableBuilder(
+      column: $state.table.images,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get userNotes => $state.composableBuilder(
+      column: $state.table.userNotes,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+}
+
+class $$ExercisesTableTableOrderingComposer
+    extends OrderingComposer<_$AppDatabase, $ExercisesTableTable> {
+  $$ExercisesTableTableOrderingComposer(super.$state);
+  ColumnOrderings<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get name => $state.composableBuilder(
+      column: $state.table.name,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get category => $state.composableBuilder(
+      column: $state.table.category,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get description => $state.composableBuilder(
+      column: $state.table.description,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get instructions => $state.composableBuilder(
+      column: $state.table.instructions,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get equipment => $state.composableBuilder(
+      column: $state.table.equipment,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get muscleGroups => $state.composableBuilder(
+      column: $state.table.muscleGroups,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get images => $state.composableBuilder(
+      column: $state.table.images,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get userNotes => $state.composableBuilder(
+      column: $state.table.userNotes,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+}
+
+typedef $$WorkoutsTableTableCreateCompanionBuilder = WorkoutsTableCompanion
+    Function({
+  required String id,
+  required String userId,
+  required String name,
+  required DateTime startTime,
+  Value<DateTime?> endTime,
+  required String status,
+  Value<String?> notes,
+  Value<double> totalVolume,
+  Value<int> totalExercises,
+  Value<int> totalSets,
+  Value<int?> duration,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$WorkoutsTableTableUpdateCompanionBuilder = WorkoutsTableCompanion
+    Function({
+  Value<String> id,
+  Value<String> userId,
+  Value<String> name,
+  Value<DateTime> startTime,
+  Value<DateTime?> endTime,
+  Value<String> status,
+  Value<String?> notes,
+  Value<double> totalVolume,
+  Value<int> totalExercises,
+  Value<int> totalSets,
+  Value<int?> duration,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$WorkoutsTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $WorkoutsTableTable,
+    WorkoutsTableData,
+    $$WorkoutsTableTableFilterComposer,
+    $$WorkoutsTableTableOrderingComposer,
+    $$WorkoutsTableTableCreateCompanionBuilder,
+    $$WorkoutsTableTableUpdateCompanionBuilder> {
+  $$WorkoutsTableTableTableManager(_$AppDatabase db, $WorkoutsTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          filteringComposer:
+              $$WorkoutsTableTableFilterComposer(ComposerState(db, table)),
+          orderingComposer:
+              $$WorkoutsTableTableOrderingComposer(ComposerState(db, table)),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> userId = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<DateTime> startTime = const Value.absent(),
+            Value<DateTime?> endTime = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<double> totalVolume = const Value.absent(),
+            Value<int> totalExercises = const Value.absent(),
+            Value<int> totalSets = const Value.absent(),
+            Value<int?> duration = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              WorkoutsTableCompanion(
+            id: id,
+            userId: userId,
+            name: name,
+            startTime: startTime,
+            endTime: endTime,
+            status: status,
+            notes: notes,
+            totalVolume: totalVolume,
+            totalExercises: totalExercises,
+            totalSets: totalSets,
+            duration: duration,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String userId,
+            required String name,
+            required DateTime startTime,
+            Value<DateTime?> endTime = const Value.absent(),
+            required String status,
+            Value<String?> notes = const Value.absent(),
+            Value<double> totalVolume = const Value.absent(),
+            Value<int> totalExercises = const Value.absent(),
+            Value<int> totalSets = const Value.absent(),
+            Value<int?> duration = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              WorkoutsTableCompanion.insert(
+            id: id,
+            userId: userId,
+            name: name,
+            startTime: startTime,
+            endTime: endTime,
+            status: status,
+            notes: notes,
+            totalVolume: totalVolume,
+            totalExercises: totalExercises,
+            totalSets: totalSets,
+            duration: duration,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+        ));
+}
+
+class $$WorkoutsTableTableFilterComposer
+    extends FilterComposer<_$AppDatabase, $WorkoutsTableTable> {
+  $$WorkoutsTableTableFilterComposer(super.$state);
+  ColumnFilters<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get userId => $state.composableBuilder(
+      column: $state.table.userId,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get name => $state.composableBuilder(
+      column: $state.table.name,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get startTime => $state.composableBuilder(
+      column: $state.table.startTime,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get endTime => $state.composableBuilder(
+      column: $state.table.endTime,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get status => $state.composableBuilder(
+      column: $state.table.status,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get notes => $state.composableBuilder(
+      column: $state.table.notes,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<double> get totalVolume => $state.composableBuilder(
+      column: $state.table.totalVolume,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get totalExercises => $state.composableBuilder(
+      column: $state.table.totalExercises,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get totalSets => $state.composableBuilder(
+      column: $state.table.totalSets,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get duration => $state.composableBuilder(
+      column: $state.table.duration,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+}
+
+class $$WorkoutsTableTableOrderingComposer
+    extends OrderingComposer<_$AppDatabase, $WorkoutsTableTable> {
+  $$WorkoutsTableTableOrderingComposer(super.$state);
+  ColumnOrderings<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get userId => $state.composableBuilder(
+      column: $state.table.userId,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get name => $state.composableBuilder(
+      column: $state.table.name,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get startTime => $state.composableBuilder(
+      column: $state.table.startTime,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get endTime => $state.composableBuilder(
+      column: $state.table.endTime,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get status => $state.composableBuilder(
+      column: $state.table.status,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get notes => $state.composableBuilder(
+      column: $state.table.notes,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<double> get totalVolume => $state.composableBuilder(
+      column: $state.table.totalVolume,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get totalExercises => $state.composableBuilder(
+      column: $state.table.totalExercises,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get totalSets => $state.composableBuilder(
+      column: $state.table.totalSets,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get duration => $state.composableBuilder(
+      column: $state.table.duration,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+}
+
+typedef $$ExerciseEntriesTableTableCreateCompanionBuilder
+    = ExerciseEntriesTableCompanion Function({
+  required String id,
+  required String workoutId,
+  required String exerciseId,
+  Value<String?> notes,
+  Value<bool> completed,
+  required int order,
+  Value<double> totalVolume,
+  Value<int> totalSets,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$ExerciseEntriesTableTableUpdateCompanionBuilder
+    = ExerciseEntriesTableCompanion Function({
+  Value<String> id,
+  Value<String> workoutId,
+  Value<String> exerciseId,
+  Value<String?> notes,
+  Value<bool> completed,
+  Value<int> order,
+  Value<double> totalVolume,
+  Value<int> totalSets,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$ExerciseEntriesTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ExerciseEntriesTableTable,
+    ExerciseEntriesTableData,
+    $$ExerciseEntriesTableTableFilterComposer,
+    $$ExerciseEntriesTableTableOrderingComposer,
+    $$ExerciseEntriesTableTableCreateCompanionBuilder,
+    $$ExerciseEntriesTableTableUpdateCompanionBuilder> {
+  $$ExerciseEntriesTableTableTableManager(
+      _$AppDatabase db, $ExerciseEntriesTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          filteringComposer: $$ExerciseEntriesTableTableFilterComposer(
+              ComposerState(db, table)),
+          orderingComposer: $$ExerciseEntriesTableTableOrderingComposer(
+              ComposerState(db, table)),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> workoutId = const Value.absent(),
+            Value<String> exerciseId = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<bool> completed = const Value.absent(),
+            Value<int> order = const Value.absent(),
+            Value<double> totalVolume = const Value.absent(),
+            Value<int> totalSets = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ExerciseEntriesTableCompanion(
+            id: id,
+            workoutId: workoutId,
+            exerciseId: exerciseId,
+            notes: notes,
+            completed: completed,
+            order: order,
+            totalVolume: totalVolume,
+            totalSets: totalSets,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String workoutId,
+            required String exerciseId,
+            Value<String?> notes = const Value.absent(),
+            Value<bool> completed = const Value.absent(),
+            required int order,
+            Value<double> totalVolume = const Value.absent(),
+            Value<int> totalSets = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ExerciseEntriesTableCompanion.insert(
+            id: id,
+            workoutId: workoutId,
+            exerciseId: exerciseId,
+            notes: notes,
+            completed: completed,
+            order: order,
+            totalVolume: totalVolume,
+            totalSets: totalSets,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+        ));
+}
+
+class $$ExerciseEntriesTableTableFilterComposer
+    extends FilterComposer<_$AppDatabase, $ExerciseEntriesTableTable> {
+  $$ExerciseEntriesTableTableFilterComposer(super.$state);
+  ColumnFilters<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get workoutId => $state.composableBuilder(
+      column: $state.table.workoutId,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get exerciseId => $state.composableBuilder(
+      column: $state.table.exerciseId,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get notes => $state.composableBuilder(
+      column: $state.table.notes,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<bool> get completed => $state.composableBuilder(
+      column: $state.table.completed,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get order => $state.composableBuilder(
+      column: $state.table.order,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<double> get totalVolume => $state.composableBuilder(
+      column: $state.table.totalVolume,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get totalSets => $state.composableBuilder(
+      column: $state.table.totalSets,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+}
+
+class $$ExerciseEntriesTableTableOrderingComposer
+    extends OrderingComposer<_$AppDatabase, $ExerciseEntriesTableTable> {
+  $$ExerciseEntriesTableTableOrderingComposer(super.$state);
+  ColumnOrderings<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get workoutId => $state.composableBuilder(
+      column: $state.table.workoutId,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get exerciseId => $state.composableBuilder(
+      column: $state.table.exerciseId,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get notes => $state.composableBuilder(
+      column: $state.table.notes,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<bool> get completed => $state.composableBuilder(
+      column: $state.table.completed,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get order => $state.composableBuilder(
+      column: $state.table.order,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<double> get totalVolume => $state.composableBuilder(
+      column: $state.table.totalVolume,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get totalSets => $state.composableBuilder(
+      column: $state.table.totalSets,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+}
+
+typedef $$WorkoutSetsTableTableCreateCompanionBuilder
+    = WorkoutSetsTableCompanion Function({
+  required String id,
+  required String exerciseEntryId,
+  required String type,
+  Value<double?> weight,
+  Value<int?> reps,
+  Value<int?> duration,
+  Value<double?> distance,
+  Value<int?> workTime,
+  Value<int?> restTime,
+  Value<double?> perceivedExertion,
+  Value<bool> completed,
+  required int order,
+  required DateTime timestamp,
+  Value<String?> notes,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$WorkoutSetsTableTableUpdateCompanionBuilder
+    = WorkoutSetsTableCompanion Function({
+  Value<String> id,
+  Value<String> exerciseEntryId,
+  Value<String> type,
+  Value<double?> weight,
+  Value<int?> reps,
+  Value<int?> duration,
+  Value<double?> distance,
+  Value<int?> workTime,
+  Value<int?> restTime,
+  Value<double?> perceivedExertion,
+  Value<bool> completed,
+  Value<int> order,
+  Value<DateTime> timestamp,
+  Value<String?> notes,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$WorkoutSetsTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $WorkoutSetsTableTable,
+    WorkoutSetsTableData,
+    $$WorkoutSetsTableTableFilterComposer,
+    $$WorkoutSetsTableTableOrderingComposer,
+    $$WorkoutSetsTableTableCreateCompanionBuilder,
+    $$WorkoutSetsTableTableUpdateCompanionBuilder> {
+  $$WorkoutSetsTableTableTableManager(
+      _$AppDatabase db, $WorkoutSetsTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          filteringComposer:
+              $$WorkoutSetsTableTableFilterComposer(ComposerState(db, table)),
+          orderingComposer:
+              $$WorkoutSetsTableTableOrderingComposer(ComposerState(db, table)),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> exerciseEntryId = const Value.absent(),
+            Value<String> type = const Value.absent(),
+            Value<double?> weight = const Value.absent(),
+            Value<int?> reps = const Value.absent(),
+            Value<int?> duration = const Value.absent(),
+            Value<double?> distance = const Value.absent(),
+            Value<int?> workTime = const Value.absent(),
+            Value<int?> restTime = const Value.absent(),
+            Value<double?> perceivedExertion = const Value.absent(),
+            Value<bool> completed = const Value.absent(),
+            Value<int> order = const Value.absent(),
+            Value<DateTime> timestamp = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              WorkoutSetsTableCompanion(
+            id: id,
+            exerciseEntryId: exerciseEntryId,
+            type: type,
+            weight: weight,
+            reps: reps,
+            duration: duration,
+            distance: distance,
+            workTime: workTime,
+            restTime: restTime,
+            perceivedExertion: perceivedExertion,
+            completed: completed,
+            order: order,
+            timestamp: timestamp,
+            notes: notes,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String exerciseEntryId,
+            required String type,
+            Value<double?> weight = const Value.absent(),
+            Value<int?> reps = const Value.absent(),
+            Value<int?> duration = const Value.absent(),
+            Value<double?> distance = const Value.absent(),
+            Value<int?> workTime = const Value.absent(),
+            Value<int?> restTime = const Value.absent(),
+            Value<double?> perceivedExertion = const Value.absent(),
+            Value<bool> completed = const Value.absent(),
+            required int order,
+            required DateTime timestamp,
+            Value<String?> notes = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              WorkoutSetsTableCompanion.insert(
+            id: id,
+            exerciseEntryId: exerciseEntryId,
+            type: type,
+            weight: weight,
+            reps: reps,
+            duration: duration,
+            distance: distance,
+            workTime: workTime,
+            restTime: restTime,
+            perceivedExertion: perceivedExertion,
+            completed: completed,
+            order: order,
+            timestamp: timestamp,
+            notes: notes,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+        ));
+}
+
+class $$WorkoutSetsTableTableFilterComposer
+    extends FilterComposer<_$AppDatabase, $WorkoutSetsTableTable> {
+  $$WorkoutSetsTableTableFilterComposer(super.$state);
+  ColumnFilters<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get exerciseEntryId => $state.composableBuilder(
+      column: $state.table.exerciseEntryId,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get type => $state.composableBuilder(
+      column: $state.table.type,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<double> get weight => $state.composableBuilder(
+      column: $state.table.weight,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get reps => $state.composableBuilder(
+      column: $state.table.reps,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get duration => $state.composableBuilder(
+      column: $state.table.duration,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<double> get distance => $state.composableBuilder(
+      column: $state.table.distance,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get workTime => $state.composableBuilder(
+      column: $state.table.workTime,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get restTime => $state.composableBuilder(
+      column: $state.table.restTime,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<double> get perceivedExertion => $state.composableBuilder(
+      column: $state.table.perceivedExertion,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<bool> get completed => $state.composableBuilder(
+      column: $state.table.completed,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get order => $state.composableBuilder(
+      column: $state.table.order,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get timestamp => $state.composableBuilder(
+      column: $state.table.timestamp,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get notes => $state.composableBuilder(
+      column: $state.table.notes,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+}
+
+class $$WorkoutSetsTableTableOrderingComposer
+    extends OrderingComposer<_$AppDatabase, $WorkoutSetsTableTable> {
+  $$WorkoutSetsTableTableOrderingComposer(super.$state);
+  ColumnOrderings<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get exerciseEntryId => $state.composableBuilder(
+      column: $state.table.exerciseEntryId,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get type => $state.composableBuilder(
+      column: $state.table.type,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<double> get weight => $state.composableBuilder(
+      column: $state.table.weight,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get reps => $state.composableBuilder(
+      column: $state.table.reps,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get duration => $state.composableBuilder(
+      column: $state.table.duration,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<double> get distance => $state.composableBuilder(
+      column: $state.table.distance,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get workTime => $state.composableBuilder(
+      column: $state.table.workTime,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get restTime => $state.composableBuilder(
+      column: $state.table.restTime,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<double> get perceivedExertion => $state.composableBuilder(
+      column: $state.table.perceivedExertion,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<bool> get completed => $state.composableBuilder(
+      column: $state.table.completed,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get order => $state.composableBuilder(
+      column: $state.table.order,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get timestamp => $state.composableBuilder(
+      column: $state.table.timestamp,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get notes => $state.composableBuilder(
+      column: $state.table.notes,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+}
+
+typedef $$FeedbackTableTableCreateCompanionBuilder = FeedbackTableCompanion
+    Function({
+  required String id,
+  required String userId,
+  required String content,
+  required String type,
+  Value<String?> screenshot,
+  required String status,
+  required String deviceInfo,
+  required String appVersion,
+  required DateTime submittedAt,
+  Value<DateTime?> submittedAtCloud,
+  Value<String?> adminResponse,
+  Value<DateTime?> reviewedAt,
+  Value<String?> remoteId,
+  Value<int> retryCount,
+  Value<bool> shouldRetry,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$FeedbackTableTableUpdateCompanionBuilder = FeedbackTableCompanion
+    Function({
+  Value<String> id,
+  Value<String> userId,
+  Value<String> content,
+  Value<String> type,
+  Value<String?> screenshot,
+  Value<String> status,
+  Value<String> deviceInfo,
+  Value<String> appVersion,
+  Value<DateTime> submittedAt,
+  Value<DateTime?> submittedAtCloud,
+  Value<String?> adminResponse,
+  Value<DateTime?> reviewedAt,
+  Value<String?> remoteId,
+  Value<int> retryCount,
+  Value<bool> shouldRetry,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$FeedbackTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $FeedbackTableTable,
+    FeedbackTableData,
+    $$FeedbackTableTableFilterComposer,
+    $$FeedbackTableTableOrderingComposer,
+    $$FeedbackTableTableCreateCompanionBuilder,
+    $$FeedbackTableTableUpdateCompanionBuilder> {
+  $$FeedbackTableTableTableManager(_$AppDatabase db, $FeedbackTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          filteringComposer:
+              $$FeedbackTableTableFilterComposer(ComposerState(db, table)),
+          orderingComposer:
+              $$FeedbackTableTableOrderingComposer(ComposerState(db, table)),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> userId = const Value.absent(),
+            Value<String> content = const Value.absent(),
+            Value<String> type = const Value.absent(),
+            Value<String?> screenshot = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String> deviceInfo = const Value.absent(),
+            Value<String> appVersion = const Value.absent(),
+            Value<DateTime> submittedAt = const Value.absent(),
+            Value<DateTime?> submittedAtCloud = const Value.absent(),
+            Value<String?> adminResponse = const Value.absent(),
+            Value<DateTime?> reviewedAt = const Value.absent(),
+            Value<String?> remoteId = const Value.absent(),
+            Value<int> retryCount = const Value.absent(),
+            Value<bool> shouldRetry = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              FeedbackTableCompanion(
+            id: id,
+            userId: userId,
+            content: content,
+            type: type,
+            screenshot: screenshot,
+            status: status,
+            deviceInfo: deviceInfo,
+            appVersion: appVersion,
+            submittedAt: submittedAt,
+            submittedAtCloud: submittedAtCloud,
+            adminResponse: adminResponse,
+            reviewedAt: reviewedAt,
+            remoteId: remoteId,
+            retryCount: retryCount,
+            shouldRetry: shouldRetry,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String userId,
+            required String content,
+            required String type,
+            Value<String?> screenshot = const Value.absent(),
+            required String status,
+            required String deviceInfo,
+            required String appVersion,
+            required DateTime submittedAt,
+            Value<DateTime?> submittedAtCloud = const Value.absent(),
+            Value<String?> adminResponse = const Value.absent(),
+            Value<DateTime?> reviewedAt = const Value.absent(),
+            Value<String?> remoteId = const Value.absent(),
+            Value<int> retryCount = const Value.absent(),
+            Value<bool> shouldRetry = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              FeedbackTableCompanion.insert(
+            id: id,
+            userId: userId,
+            content: content,
+            type: type,
+            screenshot: screenshot,
+            status: status,
+            deviceInfo: deviceInfo,
+            appVersion: appVersion,
+            submittedAt: submittedAt,
+            submittedAtCloud: submittedAtCloud,
+            adminResponse: adminResponse,
+            reviewedAt: reviewedAt,
+            remoteId: remoteId,
+            retryCount: retryCount,
+            shouldRetry: shouldRetry,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+        ));
+}
+
+class $$FeedbackTableTableFilterComposer
+    extends FilterComposer<_$AppDatabase, $FeedbackTableTable> {
+  $$FeedbackTableTableFilterComposer(super.$state);
+  ColumnFilters<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get userId => $state.composableBuilder(
+      column: $state.table.userId,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get content => $state.composableBuilder(
+      column: $state.table.content,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get type => $state.composableBuilder(
+      column: $state.table.type,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get screenshot => $state.composableBuilder(
+      column: $state.table.screenshot,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get status => $state.composableBuilder(
+      column: $state.table.status,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get deviceInfo => $state.composableBuilder(
+      column: $state.table.deviceInfo,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get appVersion => $state.composableBuilder(
+      column: $state.table.appVersion,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get submittedAt => $state.composableBuilder(
+      column: $state.table.submittedAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get submittedAtCloud => $state.composableBuilder(
+      column: $state.table.submittedAtCloud,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get adminResponse => $state.composableBuilder(
+      column: $state.table.adminResponse,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get reviewedAt => $state.composableBuilder(
+      column: $state.table.reviewedAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get remoteId => $state.composableBuilder(
+      column: $state.table.remoteId,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get retryCount => $state.composableBuilder(
+      column: $state.table.retryCount,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<bool> get shouldRetry => $state.composableBuilder(
+      column: $state.table.shouldRetry,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+}
+
+class $$FeedbackTableTableOrderingComposer
+    extends OrderingComposer<_$AppDatabase, $FeedbackTableTable> {
+  $$FeedbackTableTableOrderingComposer(super.$state);
+  ColumnOrderings<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get userId => $state.composableBuilder(
+      column: $state.table.userId,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get content => $state.composableBuilder(
+      column: $state.table.content,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get type => $state.composableBuilder(
+      column: $state.table.type,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get screenshot => $state.composableBuilder(
+      column: $state.table.screenshot,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get status => $state.composableBuilder(
+      column: $state.table.status,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get deviceInfo => $state.composableBuilder(
+      column: $state.table.deviceInfo,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get appVersion => $state.composableBuilder(
+      column: $state.table.appVersion,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get submittedAt => $state.composableBuilder(
+      column: $state.table.submittedAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get submittedAtCloud => $state.composableBuilder(
+      column: $state.table.submittedAtCloud,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get adminResponse => $state.composableBuilder(
+      column: $state.table.adminResponse,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get reviewedAt => $state.composableBuilder(
+      column: $state.table.reviewedAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get remoteId => $state.composableBuilder(
+      column: $state.table.remoteId,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get retryCount => $state.composableBuilder(
+      column: $state.table.retryCount,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<bool> get shouldRetry => $state.composableBuilder(
+      column: $state.table.shouldRetry,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+}
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$UsersTableTableTableManager get usersTable =>
+      $$UsersTableTableTableManager(_db, _db.usersTable);
+  $$UserPreferencesTableTableTableManager get userPreferencesTable =>
+      $$UserPreferencesTableTableTableManager(_db, _db.userPreferencesTable);
+  $$ExercisesTableTableTableManager get exercisesTable =>
+      $$ExercisesTableTableTableManager(_db, _db.exercisesTable);
+  $$WorkoutsTableTableTableManager get workoutsTable =>
+      $$WorkoutsTableTableTableManager(_db, _db.workoutsTable);
+  $$ExerciseEntriesTableTableTableManager get exerciseEntriesTable =>
+      $$ExerciseEntriesTableTableTableManager(_db, _db.exerciseEntriesTable);
+  $$WorkoutSetsTableTableTableManager get workoutSetsTable =>
+      $$WorkoutSetsTableTableTableManager(_db, _db.workoutSetsTable);
+  $$FeedbackTableTableTableManager get feedbackTable =>
+      $$FeedbackTableTableTableManager(_db, _db.feedbackTable);
+}
