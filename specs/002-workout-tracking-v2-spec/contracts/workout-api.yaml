@@ -1,0 +1,719 @@
+# Workout Tracking API Contracts
+# Internal API contracts for Flutter app data layer
+# Generated from functional requirements in spec.md
+
+openapi: 3.0.3
+info:
+  title: Workout Tracking API
+  description: Internal API contracts for workout tracking functionality
+  version: 2.0.0
+
+paths:
+  # Workout Session Management
+  /workouts:
+    get:
+      summary: Get all workout sessions
+      tags: [Workout Sessions]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [planned, in_progress, completed, paused]
+      responses:
+        '200':
+          description: List of workout sessions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  workouts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WorkoutSession'
+                  total:
+                    type: integer
+
+    post:
+      summary: Create new workout session
+      tags: [Workout Sessions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWorkoutRequest'
+      responses:
+        '201':
+          description: Workout session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutSession'
+        '400':
+          description: Invalid workout data
+
+  /workouts/{workoutId}:
+    get:
+      summary: Get specific workout session
+      tags: [Workout Sessions]
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Workout session details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutSession'
+        '404':
+          description: Workout not found
+
+    put:
+      summary: Update workout session
+      tags: [Workout Sessions]
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateWorkoutRequest'
+      responses:
+        '200':
+          description: Workout session updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutSession'
+        '404':
+          description: Workout not found
+
+    delete:
+      summary: Delete workout session
+      tags: [Workout Sessions]
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Workout deleted
+        '404':
+          description: Workout not found
+
+  # Exercise Management
+  /exercises:
+    get:
+      summary: Get exercise library
+      tags: [Exercises]
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [strength, cardio, bodyweight, flexibility]
+        - name: muscleGroup
+          in: query
+          schema:
+            type: string
+        - name: equipment
+          in: query
+          schema:
+            type: string
+        - name: favorite
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: List of exercises
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  exercises:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Exercise'
+                  total:
+                    type: integer
+
+    post:
+      summary: Create new exercise
+      tags: [Exercises]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateExerciseRequest'
+      responses:
+        '201':
+          description: Exercise created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+        '400':
+          description: Invalid exercise data
+
+  /exercises/{exerciseId}:
+    get:
+      summary: Get exercise details
+      tags: [Exercises]
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Exercise details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+        '404':
+          description: Exercise not found
+
+  # Exercise Statistics
+  /exercises/{exerciseId}/statistics:
+    get:
+      summary: Get exercise statistics
+      tags: [Statistics]
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7days, 30days, 90days, 1year]
+            default: 30days
+      responses:
+        '200':
+          description: Exercise statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseStatistics'
+
+  /exercises/{exerciseId}/trends:
+    get:
+      summary: Get exercise performance trends
+      tags: [Statistics]
+      parameters:
+        - name: exerciseId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7days, 30days, 90days, 1year]
+            default: 30days
+      responses:
+        '200':
+          description: Exercise trends
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseTrend'
+
+  # Workout Exercises Management
+  /workouts/{workoutId}/exercises:
+    get:
+      summary: Get exercises in workout
+      tags: [Workout Exercises]
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of workout exercises
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkoutExercise'
+
+    post:
+      summary: Add exercise to workout
+      tags: [Workout Exercises]
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddWorkoutExerciseRequest'
+      responses:
+        '201':
+          description: Exercise added to workout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutExercise'
+
+  /workouts/{workoutId}/exercises/{exerciseInstanceId}:
+    put:
+      summary: Update workout exercise
+      tags: [Workout Exercises]
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: exerciseInstanceId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateWorkoutExerciseRequest'
+      responses:
+        '200':
+          description: Workout exercise updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutExercise'
+
+    delete:
+      summary: Remove exercise from workout
+      tags: [Workout Exercises]
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: exerciseInstanceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Exercise removed from workout
+
+components:
+  schemas:
+    WorkoutSession:
+      type: object
+      required: [id, name, date, duration, status, totalVolume, totalExercises, totalSets]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        date:
+          type: string
+          format: date-time
+        duration:
+          type: string
+          format: duration
+        notes:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [planned, in_progress, completed, paused]
+        totalVolume:
+          type: number
+          format: double
+          minimum: 0
+        totalExercises:
+          type: integer
+          minimum: 0
+        totalSets:
+          type: integer
+          minimum: 0
+        exercises:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkoutExercise'
+
+    CreateWorkoutRequest:
+      type: object
+      required: [name, date]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        date:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          nullable: true
+
+    UpdateWorkoutRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        notes:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [planned, in_progress, completed, paused]
+
+    Exercise:
+      type: object
+      required: [id, name, category, muscleGroups, equipment, instructions, difficulty, isFavorite]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        category:
+          type: string
+          enum: [strength, cardio, bodyweight, flexibility]
+        muscleGroups:
+          type: array
+          items:
+            type: string
+        equipment:
+          type: array
+          items:
+            type: string
+        instructions:
+          type: string
+          minLength: 1
+        formTips:
+          type: string
+          nullable: true
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        isFavorite:
+          type: boolean
+        timesPerformed:
+          type: integer
+          minimum: 0
+        lastPerformed:
+          type: string
+          format: date-time
+          nullable: true
+
+    CreateExerciseRequest:
+      type: object
+      required: [name, category, muscleGroups, equipment, instructions, difficulty]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        category:
+          type: string
+          enum: [strength, cardio, bodyweight, flexibility]
+        muscleGroups:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        equipment:
+          type: array
+          items:
+            type: string
+        instructions:
+          type: string
+          minLength: 1
+        formTips:
+          type: string
+          nullable: true
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+
+    WorkoutExercise:
+      type: object
+      required: [id, exerciseId, workoutId, name, category, sets, totalVolume]
+      properties:
+        id:
+          type: string
+          format: uuid
+        exerciseId:
+          type: string
+          format: uuid
+        workoutId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          type: string
+          enum: [strength, cardio, bodyweight, flexibility]
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExerciseSet'
+        notes:
+          type: string
+          nullable: true
+        restTime:
+          type: string
+          format: duration
+        totalVolume:
+          type: number
+          format: double
+          minimum: 0
+        personalRecord:
+          type: boolean
+
+    ExerciseSet:
+      type: object
+      required: [id, workoutExerciseId, setNumber, weight, reps, volume, completed]
+      properties:
+        id:
+          type: string
+          format: uuid
+        workoutExerciseId:
+          type: string
+          format: uuid
+        setNumber:
+          type: integer
+          minimum: 1
+        weight:
+          type: number
+          format: double
+          minimum: 0
+        reps:
+          type: integer
+          minimum: 1
+        volume:
+          type: number
+          format: double
+          minimum: 0
+        rpe:
+          type: integer
+          minimum: 1
+          maximum: 10
+          nullable: true
+        restTime:
+          type: string
+          format: duration
+        completed:
+          type: boolean
+
+    AddWorkoutExerciseRequest:
+      type: object
+      required: [exerciseId]
+      properties:
+        exerciseId:
+          type: string
+          format: uuid
+        notes:
+          type: string
+          nullable: true
+        restTime:
+          type: string
+          format: duration
+
+    UpdateWorkoutExerciseRequest:
+      type: object
+      properties:
+        notes:
+          type: string
+          nullable: true
+        restTime:
+          type: string
+          format: duration
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExerciseSet'
+
+    ExerciseStatistics:
+      type: object
+      required: [exerciseId, exerciseName, totalWorkouts, personalRecordWeight, personalRecordReps, totalVolume]
+      properties:
+        exerciseId:
+          type: string
+          format: uuid
+        exerciseName:
+          type: string
+        totalWorkouts:
+          type: integer
+          minimum: 0
+        personalRecordWeight:
+          type: number
+          format: double
+          minimum: 0
+        personalRecordReps:
+          type: integer
+          minimum: 0
+        personalRecordVolume:
+          type: number
+          format: double
+          minimum: 0
+        averageWeight:
+          type: number
+          format: double
+          minimum: 0
+        averageReps:
+          type: number
+          format: double
+          minimum: 0
+        totalVolume:
+          type: number
+          format: double
+          minimum: 0
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExerciseSession'
+        trends:
+          $ref: '#/components/schemas/ExerciseTrend'
+        lastUpdated:
+          type: string
+          format: date-time
+
+    ExerciseSession:
+      type: object
+      required: [id, workoutId, workoutName, date, sessionWeight, sessionReps, sessionVolume]
+      properties:
+        id:
+          type: string
+          format: uuid
+        workoutId:
+          type: string
+          format: uuid
+        workoutName:
+          type: string
+        date:
+          type: string
+          format: date-time
+        sessionWeight:
+          type: number
+          format: double
+          minimum: 0
+        sessionReps:
+          type: integer
+          minimum: 0
+        sessionVolume:
+          type: number
+          format: double
+          minimum: 0
+        setsPerformed:
+          type: integer
+          minimum: 0
+        isPersonalRecord:
+          type: boolean
+        notes:
+          type: string
+          nullable: true
+
+    ExerciseTrend:
+      type: object
+      required: [exerciseId, period, volumeTrend, volumeChange, weightChange, repsChange]
+      properties:
+        exerciseId:
+          type: string
+          format: uuid
+        period:
+          type: string
+        volumeTrend:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrendDataPoint'
+        weightTrend:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrendDataPoint'
+        repsTrend:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrendDataPoint'
+        volumeChange:
+          type: number
+          format: double
+        weightChange:
+          type: number
+          format: double
+        repsChange:
+          type: number
+          format: double
+
+    TrendDataPoint:
+      type: object
+      required: [date, value, label]
+      properties:
+        date:
+          type: string
+          format: date-time
+        value:
+          type: number
+          format: double
+          minimum: 0
+        label:
+          type: string
+
+tags:
+  - name: Workout Sessions
+    description: Workout session management
+  - name: Exercises
+    description: Exercise library management
+  - name: Statistics
+    description: Exercise statistics and trends
+  - name: Workout Exercises
+    description: Exercise management within workouts

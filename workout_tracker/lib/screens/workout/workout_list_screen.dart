@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:workout_tracker/providers/auth_providers.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
-import 'package:workout_tracker/widgets/navigation/bottom_navigation.dart';
-import 'package:workout_tracker/widgets/navigation/app_bar.dart';
-import 'package:workout_tracker/widgets/common/loading_widget.dart';
-import 'package:workout_tracker/widgets/common/error_widget.dart';
-import 'package:workout_tracker/widgets/common/primary_button.dart';
+import 'package:workout_tracker/providers/workout_providers_mock.dart';
+import 'package:workout_tracker/widgets/bottom_navigation.dart';
+import 'package:workout_tracker/widgets/app_bar.dart';
+import 'package:workout_tracker/widgets/loading_widget.dart';
+import 'package:workout_tracker/widgets/error_widget.dart';
+import 'package:workout_tracker/widgets/primary_button.dart';
+import 'package:workout_tracker/widgets/text_button_widget.dart';
 
 /// Main workout list screen with navigation
 class WorkoutListScreen extends ConsumerStatefulWidget {
