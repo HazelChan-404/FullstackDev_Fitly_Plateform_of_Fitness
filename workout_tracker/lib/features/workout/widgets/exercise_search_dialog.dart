@@ -33,6 +33,10 @@ class _ExerciseSearchDialogState extends State<ExerciseSearchDialog> {
     Exercise('Push-up', 'Chest', 'Bodyweight'),
     Exercise('Plank', 'Core', 'Bodyweight'),
     Exercise('Russian Twist', 'Core', 'Bodyweight'),
+    Exercise('Indoor Cycling', 'Cardio', 'Stationary Bike'),
+    Exercise('Treadmill Running', 'Cardio', 'Treadmill'),
+    Exercise('Elliptical', 'Cardio', 'Elliptical Machine'),
+    Exercise('Rowing Machine', 'Cardio', 'Rower'),
   ];
 
   @override
@@ -162,6 +166,8 @@ class _ExerciseListItem extends StatelessWidget {
         return Colors.purple;
       case 'core':
         return Colors.teal;
+      case 'cardio':
+        return Colors.pink;
       default:
         return Colors.grey;
     }
@@ -179,6 +185,14 @@ class _ExerciseListItem extends StatelessWidget {
         return Icons.cable;
       case 'bodyweight':
         return Icons.accessibility_new;
+      case 'stationary bike':
+        return Icons.pedal_bike;
+      case 'treadmill':
+        return Icons.directions_run;
+      case 'elliptical machine':
+        return Icons.sync;
+      case 'rower':
+        return Icons.rowing;
       default:
         return Icons.fitness_center;
     }

@@ -67,15 +67,26 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
 
     if (selectedExercise != null) {
       setState(() {
+        final isCardio = selectedExercise.category.toLowerCase() == 'cardio';
         _exercises.add(WorkoutExercise(
           exercise: selectedExercise,
           sets: [
-            // Add one empty set by default
-            ExerciseSet(
-              reps: 10,
-              weight: 0,
-              isCompleted: false,
-            ),
+            // Add appropriate default set based on exercise type
+            if (isCardio)
+              ExerciseSet(
+                reps: 1,
+                weight: 0,
+                isCompleted: false,
+                duration: 30.0, // Default 30 minutes
+                distance: 5.0, // Default 5 km
+                calories: 200, // Default 200 calories
+              )
+            else
+              ExerciseSet(
+                reps: 10,
+                weight: 0,
+                isCompleted: false,
+              ),
           ],
         ));
       });
@@ -93,12 +104,24 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       final existingSets = _exercises[exerciseIndex].sets;
       // Copy values from previous set if one exists
       final previousSet = existingSets.isNotEmpty ? existingSets.last : null;
+      final isCardio = _exercises[exerciseIndex].exercise.category.toLowerCase() == 'cardio';
 
-      _exercises[exerciseIndex].sets.add(ExerciseSet(
-        reps: previousSet?.reps ?? 10,
-        weight: previousSet?.weight ?? 0,
-        isCompleted: false,
-      ));
+      if (isCardio) {
+        _exercises[exerciseIndex].sets.add(ExerciseSet(
+          reps: 1,
+          weight: 0,
+          isCompleted: false,
+          duration: previousSet?.duration ?? 30.0,
+          distance: previousSet?.distance ?? 5.0,
+          calories: previousSet?.calories ?? 200,
+        ));
+      } else {
+        _exercises[exerciseIndex].sets.add(ExerciseSet(
+          reps: previousSet?.reps ?? 10,
+          weight: previousSet?.weight ?? 0,
+          isCompleted: false,
+        ));
+      }
     });
   }
 
@@ -124,6 +147,24 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
   void _updateSetWeight(int exerciseIndex, int setIndex, double weight) {
     setState(() {
       _exercises[exerciseIndex].sets[setIndex].weight = weight;
+    });
+  }
+
+  void _updateSetDuration(int exerciseIndex, int setIndex, double? duration) {
+    setState(() {
+      _exercises[exerciseIndex].sets[setIndex].duration = duration;
+    });
+  }
+
+  void _updateSetDistance(int exerciseIndex, int setIndex, double? distance) {
+    setState(() {
+      _exercises[exerciseIndex].sets[setIndex].distance = distance;
+    });
+  }
+
+  void _updateSetCalories(int exerciseIndex, int setIndex, int? calories) {
+    setState(() {
+      _exercises[exerciseIndex].sets[setIndex].calories = calories;
     });
   }
 
@@ -319,6 +360,9 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                           onToggleSet: (setIndex) => _toggleSetCompletion(index, setIndex),
                           onUpdateReps: (setIndex, reps) => _updateSetReps(index, setIndex, reps),
                           onUpdateWeight: (setIndex, weight) => _updateSetWeight(index, setIndex, weight),
+                          onUpdateDuration: (setIndex, duration) => _updateSetDuration(index, setIndex, duration),
+                          onUpdateDistance: (setIndex, distance) => _updateSetDistance(index, setIndex, distance),
+                          onUpdateCalories: (setIndex, calories) => _updateSetCalories(index, setIndex, calories),
                         );
                       },
                     ),
@@ -487,6 +531,9 @@ class _ExerciseCard extends StatelessWidget {
   final Function(int) onToggleSet;
   final Function(int, int) onUpdateReps;
   final Function(int, double) onUpdateWeight;
+  final Function(int, double?) onUpdateDuration;
+  final Function(int, double?) onUpdateDistance;
+  final Function(int, int?) onUpdateCalories;
 
   const _ExerciseCard({
     required this.exercise,
@@ -497,6 +544,9 @@ class _ExerciseCard extends StatelessWidget {
     required this.onToggleSet,
     required this.onUpdateReps,
     required this.onUpdateWeight,
+    required this.onUpdateDuration,
+    required this.onUpdateDistance,
+    required this.onUpdateCalories,
   });
 
   @override
@@ -598,14 +648,26 @@ class _ExerciseCard extends StatelessWidget {
             // Sets list
             ...List.generate(exercise.sets.length, (setIndex) {
               final set = exercise.sets[setIndex];
-              return _SetRow(
-                setNumber: setIndex + 1,
-                set: set,
-                onToggle: () => onToggleSet(setIndex),
-                onRemove: () => onRemoveSet(setIndex),
-                onUpdateReps: (reps) => onUpdateReps(setIndex, reps),
-                onUpdateWeight: (weight) => onUpdateWeight(setIndex, weight),
-              );
+              if (set.isCardio) {
+                return _CardioSetRow(
+                  setNumber: setIndex + 1,
+                  set: set,
+                  onToggle: () => onToggleSet(setIndex),
+                  onRemove: () => onRemoveSet(setIndex),
+                  onUpdateDuration: (duration) => onUpdateDuration(setIndex, duration),
+                  onUpdateDistance: (distance) => onUpdateDistance(setIndex, distance),
+                  onUpdateCalories: (calories) => onUpdateCalories(setIndex, calories),
+                );
+              } else {
+                return _SetRow(
+                  setNumber: setIndex + 1,
+                  set: set,
+                  onToggle: () => onToggleSet(setIndex),
+                  onRemove: () => onRemoveSet(setIndex),
+                  onUpdateReps: (reps) => onUpdateReps(setIndex, reps),
+                  onUpdateWeight: (weight) => onUpdateWeight(setIndex, weight),
+                );
+              }
             }),
             const SizedBox(height: 8),
             // Add set button
@@ -757,12 +819,21 @@ class ExerciseSet {
   int reps;
   double weight;
   bool isCompleted;
+  // Cardio-specific metrics
+  double? duration; // in minutes
+  double? distance; // in km
+  int? calories;
 
   ExerciseSet({
     required this.reps,
     required this.weight,
     required this.isCompleted,
+    this.duration,
+    this.distance,
+    this.calories,
   });
+
+  bool get isCardio => duration != null;
 }
 
 class _FinishWorkoutDialog extends StatefulWidget {
@@ -828,6 +899,55 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
     );
   }
 
+  bool _hasCardioExercises() {
+    return widget.exercises.any((exercise) =>
+      exercise.exercise.category.toLowerCase() == 'cardio' &&
+      exercise.sets.any((set) => set.isCompleted)
+    );
+  }
+
+  double _getTotalCardioDuration() {
+    double total = 0;
+    for (var exercise in widget.exercises) {
+      if (exercise.exercise.category.toLowerCase() == 'cardio') {
+        for (var set in exercise.sets) {
+          if (set.isCompleted && set.duration != null) {
+            total += set.duration!;
+          }
+        }
+      }
+    }
+    return total;
+  }
+
+  double _getTotalCardioDistance() {
+    double total = 0;
+    for (var exercise in widget.exercises) {
+      if (exercise.exercise.category.toLowerCase() == 'cardio') {
+        for (var set in exercise.sets) {
+          if (set.isCompleted && set.distance != null) {
+            total += set.distance!;
+          }
+        }
+      }
+    }
+    return total;
+  }
+
+  int _getTotalCardioCalories() {
+    int total = 0;
+    for (var exercise in widget.exercises) {
+      if (exercise.exercise.category.toLowerCase() == 'cardio') {
+        for (var set in exercise.sets) {
+          if (set.isCompleted && set.calories != null) {
+            total += set.calories!;
+          }
+        }
+      }
+    }
+    return total;
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
@@ -888,36 +1008,83 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
                 ],
               ),
             ),
-            // Summary stats
+            // Summary stats with improved background
             Container(
               padding: const EdgeInsets.all(20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.blue.shade200, width: 1),
+              ),
+              margin: const EdgeInsets.all(16),
+              child: Column(
                 children: [
-                  _SummaryStatCard(
-                    icon: Icons.timer,
-                    label: 'Duration',
-                    value: _formatDuration(widget.elapsedTime),
-                    color: Colors.blue,
+                  Text(
+                    'Workout Summary',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue.shade700,
+                        ),
                   ),
-                  _SummaryStatCard(
-                    icon: Icons.fitness_center,
-                    label: 'Exercises',
-                    value: '${widget.exercises.length}',
-                    color: Colors.purple,
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _SummaryStatCard(
+                        icon: Icons.timer,
+                        label: 'Duration',
+                        value: _formatDuration(widget.elapsedTime),
+                        color: Colors.blue,
+                      ),
+                      _SummaryStatCard(
+                        icon: Icons.fitness_center,
+                        label: 'Exercises',
+                        value: '${widget.exercises.length}',
+                        color: Colors.purple,
+                      ),
+                      _SummaryStatCard(
+                        icon: Icons.format_list_numbered,
+                        label: 'Sets',
+                        value: '${_getCompletedSets()}/${_getTotalSets()}',
+                        color: Colors.orange,
+                      ),
+                      _SummaryStatCard(
+                        icon: Icons.scale,
+                        label: 'Volume',
+                        value: '${_calculateTotalVolume().toStringAsFixed(0)} kg',
+                        color: Colors.green,
+                      ),
+                    ],
                   ),
-                  _SummaryStatCard(
-                    icon: Icons.format_list_numbered,
-                    label: 'Sets',
-                    value: '${_getCompletedSets()}/${_getTotalSets()}',
-                    color: Colors.orange,
-                  ),
-                  _SummaryStatCard(
-                    icon: Icons.scale,
-                    label: 'Volume',
-                    value: '${_calculateTotalVolume().toStringAsFixed(0)} kg',
-                    color: Colors.green,
-                  ),
+                  // Add cardio metrics if there are cardio exercises
+                  if (_hasCardioExercises()) ...[
+                    const SizedBox(height: 16),
+                    const Divider(),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _SummaryStatCard(
+                          icon: Icons.timer,
+                          label: 'Cardio Time',
+                          value: '${_getTotalCardioDuration().toStringAsFixed(0)} min',
+                          color: Colors.pink,
+                        ),
+                        _SummaryStatCard(
+                          icon: Icons.straighten,
+                          label: 'Distance',
+                          value: '${_getTotalCardioDistance().toStringAsFixed(1)} km',
+                          color: Colors.cyan,
+                        ),
+                        _SummaryStatCard(
+                          icon: Icons.local_fire_department,
+                          label: 'Calories',
+                          value: '${_getTotalCardioCalories()}',
+                          color: Colors.red,
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -984,11 +1151,15 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
                                     color: set.isCompleted ? Colors.green : Colors.grey,
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    'Set ${setIndex + 1}: ${set.reps} reps @ ${set.weight} kg',
-                                    style: TextStyle(
-                                      color: Colors.grey.shade700,
-                                      decoration: set.isCompleted ? null : TextDecoration.lineThrough,
+                                  Expanded(
+                                    child: Text(
+                                      set.isCardio
+                                          ? 'Duration: ${set.duration?.toStringAsFixed(0)} min | Distance: ${set.distance?.toStringAsFixed(1)} km | Calories: ${set.calories}'
+                                          : 'Set ${setIndex + 1}: ${set.reps} reps @ ${set.weight} kg',
+                                      style: TextStyle(
+                                        color: Colors.grey.shade700,
+                                        decoration: set.isCompleted ? null : TextDecoration.lineThrough,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -1045,6 +1216,174 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CardioSetRow extends StatelessWidget {
+  final int setNumber;
+  final ExerciseSet set;
+  final VoidCallback onToggle;
+  final VoidCallback onRemove;
+  final Function(double?) onUpdateDuration;
+  final Function(double?) onUpdateDistance;
+  final Function(int?) onUpdateCalories;
+
+  const _CardioSetRow({
+    required this.setNumber,
+    required this.set,
+    required this.onToggle,
+    required this.onRemove,
+    required this.onUpdateDuration,
+    required this.onUpdateDistance,
+    required this.onUpdateCalories,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              // Set number and checkbox
+              SizedBox(
+                width: 40,
+                child: Row(
+                  children: [
+                    Checkbox(
+                      value: set.isCompleted,
+                      onChanged: (_) => onToggle(),
+                    ),
+                  ],
+                ),
+              ),
+              // Duration input
+              Expanded(
+                child: Container(
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: set.isCompleted ? Colors.green.withOpacity(0.1) : Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.remove, size: 16),
+                        onPressed: (set.duration ?? 0) > 5 ? () => onUpdateDuration((set.duration ?? 0) - 5) : null,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      ),
+                      Text(
+                        '${set.duration?.toStringAsFixed(0) ?? 0} min',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              decoration: set.isCompleted ? TextDecoration.lineThrough : null,
+                            ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.add, size: 16),
+                        onPressed: () => onUpdateDuration((set.duration ?? 0) + 5),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Distance input
+              Expanded(
+                child: Container(
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: set.isCompleted ? Colors.green.withOpacity(0.1) : Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.remove, size: 16),
+                        onPressed: (set.distance ?? 0) > 0.5 ? () => onUpdateDistance((set.distance ?? 0) - 0.5) : null,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      ),
+                      Text(
+                        '${set.distance?.toStringAsFixed(1) ?? 0.0} km',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              decoration: set.isCompleted ? TextDecoration.lineThrough : null,
+                            ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.add, size: 16),
+                        onPressed: () => onUpdateDistance((set.distance ?? 0) + 0.5),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // Remove set button
+              SizedBox(
+                width: 40,
+                child: IconButton(
+                  icon: const Icon(Icons.close, size: 16),
+                  onPressed: onRemove,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          // Calories input (second row)
+          Row(
+            children: [
+              const SizedBox(width: 40),
+              Expanded(
+                child: Container(
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: set.isCompleted ? Colors.green.withOpacity(0.1) : Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.remove, size: 16),
+                        onPressed: (set.calories ?? 0) > 10 ? () => onUpdateCalories((set.calories ?? 0) - 10) : null,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      ),
+                      Text(
+                        '${set.calories ?? 0} cal',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              decoration: set.isCompleted ? TextDecoration.lineThrough : null,
+                            ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.add, size: 16),
+                        onPressed: () => onUpdateCalories((set.calories ?? 0) + 10),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(child: SizedBox()), // Empty space for alignment
+              const SizedBox(width: 40),
+            ],
+          ),
+        ],
       ),
     );
   }
