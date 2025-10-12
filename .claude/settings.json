@@ -1,7 +1,10 @@
 {
     "env": {
-        "ANTHROPIC_AUTH_TOKEN": "a85a81ef85094cc3b3aa5d8245ff61e3.Q6XgPkf1FAyO2AT5",
+        // "ANTHROPIC_AUTH_TOKEN": "a85a81ef85094cc3b3aa5d8245ff61e3.Q6XgPkf1FAyO2AT5",
+        "ANTHROPIC_AUTH_TOKEN": "9fa047a52c62456d8ff9fab0a10d7c0b.4FHEyKst0GwpCfg9",
         "ANTHROPIC_BASE_URL": "https://api.z.ai/api/anthropic",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-4.6",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-4.6",
         "API_TIMEOUT_MS": "3000000"
     }
 }
