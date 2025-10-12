@@ -78,7 +78,6 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                 weight: 0,
                 isCompleted: false,
                 duration: 30.0, // Default 30 minutes
-                distance: 5.0, // Default 5 km
                 calories: 200, // Default 200 calories
               )
             else
@@ -112,7 +111,6 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           weight: 0,
           isCompleted: false,
           duration: previousSet?.duration ?? 30.0,
-          distance: previousSet?.distance ?? 5.0,
           calories: previousSet?.calories ?? 200,
         ));
       } else {
@@ -156,11 +154,6 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     });
   }
 
-  void _updateSetDistance(int exerciseIndex, int setIndex, double? distance) {
-    setState(() {
-      _exercises[exerciseIndex].sets[setIndex].distance = distance;
-    });
-  }
 
   void _updateSetCalories(int exerciseIndex, int setIndex, int? calories) {
     setState(() {
@@ -361,7 +354,6 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                           onUpdateReps: (setIndex, reps) => _updateSetReps(index, setIndex, reps),
                           onUpdateWeight: (setIndex, weight) => _updateSetWeight(index, setIndex, weight),
                           onUpdateDuration: (setIndex, duration) => _updateSetDuration(index, setIndex, duration),
-                          onUpdateDistance: (setIndex, distance) => _updateSetDistance(index, setIndex, distance),
                           onUpdateCalories: (setIndex, calories) => _updateSetCalories(index, setIndex, calories),
                         );
                       },
@@ -532,7 +524,6 @@ class _ExerciseCard extends StatelessWidget {
   final Function(int, int) onUpdateReps;
   final Function(int, double) onUpdateWeight;
   final Function(int, double?) onUpdateDuration;
-  final Function(int, double?) onUpdateDistance;
   final Function(int, int?) onUpdateCalories;
 
   const _ExerciseCard({
@@ -545,7 +536,6 @@ class _ExerciseCard extends StatelessWidget {
     required this.onUpdateReps,
     required this.onUpdateWeight,
     required this.onUpdateDuration,
-    required this.onUpdateDistance,
     required this.onUpdateCalories,
   });
 
@@ -655,7 +645,6 @@ class _ExerciseCard extends StatelessWidget {
                   onToggle: () => onToggleSet(setIndex),
                   onRemove: () => onRemoveSet(setIndex),
                   onUpdateDuration: (duration) => onUpdateDuration(setIndex, duration),
-                  onUpdateDistance: (distance) => onUpdateDistance(setIndex, distance),
                   onUpdateCalories: (calories) => onUpdateCalories(setIndex, calories),
                 );
               } else {
@@ -821,16 +810,16 @@ class ExerciseSet {
   bool isCompleted;
   // Cardio-specific metrics
   double? duration; // in minutes
-  double? distance; // in km
   int? calories;
+  Duration? currentTimer; // Current timer for active cardio session
 
   ExerciseSet({
     required this.reps,
     required this.weight,
     required this.isCompleted,
     this.duration,
-    this.distance,
     this.calories,
+    this.currentTimer,
   });
 
   bool get isCardio => duration != null;
@@ -920,19 +909,6 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
     return total;
   }
 
-  double _getTotalCardioDistance() {
-    double total = 0;
-    for (var exercise in widget.exercises) {
-      if (exercise.exercise.category.toLowerCase() == 'cardio') {
-        for (var set in exercise.sets) {
-          if (set.isCompleted && set.distance != null) {
-            total += set.distance!;
-          }
-        }
-      }
-    }
-    return total;
-  }
 
   int _getTotalCardioCalories() {
     int total = 0;
@@ -1071,12 +1047,6 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
                           color: Colors.pink,
                         ),
                         _SummaryStatCard(
-                          icon: Icons.straighten,
-                          label: 'Distance',
-                          value: '${_getTotalCardioDistance().toStringAsFixed(1)} km',
-                          color: Colors.cyan,
-                        ),
-                        _SummaryStatCard(
                           icon: Icons.local_fire_department,
                           label: 'Calories',
                           value: '${_getTotalCardioCalories()}',
@@ -1154,7 +1124,7 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
                                   Expanded(
                                     child: Text(
                                       set.isCardio
-                                          ? 'Duration: ${set.duration?.toStringAsFixed(0)} min | Distance: ${set.distance?.toStringAsFixed(1)} km | Calories: ${set.calories}'
+                                          ? 'Duration: ${set.duration?.toStringAsFixed(0)} min | Calories: ${set.calories}'
                                           : 'Set ${setIndex + 1}: ${set.reps} reps @ ${set.weight} kg',
                                       style: TextStyle(
                                         color: Colors.grey.shade700,
@@ -1221,13 +1191,12 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
   }
 }
 
-class _CardioSetRow extends StatelessWidget {
+class _CardioSetRow extends StatefulWidget {
   final int setNumber;
   final ExerciseSet set;
   final VoidCallback onToggle;
   final VoidCallback onRemove;
   final Function(double?) onUpdateDuration;
-  final Function(double?) onUpdateDistance;
   final Function(int?) onUpdateCalories;
 
   const _CardioSetRow({
@@ -1236,9 +1205,47 @@ class _CardioSetRow extends StatelessWidget {
     required this.onToggle,
     required this.onRemove,
     required this.onUpdateDuration,
-    required this.onUpdateDistance,
     required this.onUpdateCalories,
   });
+
+  @override
+  State<_CardioSetRow> createState() => _CardioSetRowState();
+}
+
+class _CardioSetRowState extends State<_CardioSetRow> {
+  Timer? _timer;
+  Duration _currentDuration = Duration.zero;
+  bool _isTimerRunning = false;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _toggleTimer() {
+    setState(() {
+      _isTimerRunning = !_isTimerRunning;
+    });
+
+    if (_isTimerRunning) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        setState(() {
+          _currentDuration = Duration(seconds: _currentDuration.inSeconds + 1);
+          // Update the set duration in real-time
+          widget.onUpdateDuration(_currentDuration.inMinutes.toDouble());
+        });
+      });
+    } else {
+      _timer?.cancel();
+    }
+  }
+
+  String _formatTimer(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = duration.inSeconds.remainder(60);
+    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1246,18 +1253,77 @@ class _CardioSetRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Column(
         children: [
-          Row(
-            children: [
-              // Set number and checkbox
-              SizedBox(
-                width: 40,
-                child: Row(
+          // Timer display
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.pink.shade50,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.pink.shade200, width: 1),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Checkbox(
-                      value: set.isCompleted,
-                      onChanged: (_) => onToggle(),
+                    Icon(Icons.timer, color: Colors.pink.shade600, size: 24),
+                    const SizedBox(width: 8),
+                    Text(
+                      _formatTimer(_currentDuration),
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.pink.shade700,
+                            fontFeatures: [const FontFeature.tabularFigures()],
+                          ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: _toggleTimer,
+                      icon: Icon(_isTimerRunning ? Icons.pause : Icons.play_arrow),
+                      label: Text(_isTimerRunning ? 'Pause' : 'Start'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _isTimerRunning ? Colors.orange : Colors.green,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        _timer?.cancel();
+                        setState(() {
+                          _isTimerRunning = false;
+                          _currentDuration = Duration.zero;
+                        });
+                        widget.onUpdateDuration(0.0);
+                      },
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Reset'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.grey.shade600,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          // Duration and Calories row
+          Row(
+            children: [
+              // Checkbox
+              SizedBox(
+                width: 40,
+                child: Checkbox(
+                  value: widget.set.isCompleted,
+                  onChanged: (_) => widget.onToggle(),
                 ),
               ),
               // Duration input
@@ -1265,7 +1331,7 @@ class _CardioSetRow extends StatelessWidget {
                 child: Container(
                   height: 40,
                   decoration: BoxDecoration(
-                    color: set.isCompleted ? Colors.green.withOpacity(0.1) : Colors.grey.shade100,
+                    color: widget.set.isCompleted ? Colors.green.withOpacity(0.1) : Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -1273,20 +1339,20 @@ class _CardioSetRow extends StatelessWidget {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.remove, size: 16),
-                        onPressed: (set.duration ?? 0) > 5 ? () => onUpdateDuration((set.duration ?? 0) - 5) : null,
+                        onPressed: (widget.set.duration ?? 0) > 1 ? () => widget.onUpdateDuration((widget.set.duration ?? 0) - 1) : null,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                       ),
                       Text(
-                        '${set.duration?.toStringAsFixed(0) ?? 0} min',
+                        '${widget.set.duration?.toStringAsFixed(0) ?? 0} min',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
-                              decoration: set.isCompleted ? TextDecoration.lineThrough : null,
+                              decoration: widget.set.isCompleted ? TextDecoration.lineThrough : null,
                             ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.add, size: 16),
-                        onPressed: () => onUpdateDuration((set.duration ?? 0) + 5),
+                        onPressed: () => widget.onUpdateDuration((widget.set.duration ?? 0) + 1),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                       ),
@@ -1295,12 +1361,12 @@ class _CardioSetRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              // Distance input
+              // Calories input
               Expanded(
                 child: Container(
                   height: 40,
                   decoration: BoxDecoration(
-                    color: set.isCompleted ? Colors.green.withOpacity(0.1) : Colors.grey.shade100,
+                    color: widget.set.isCompleted ? Colors.green.withOpacity(0.1) : Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -1308,20 +1374,20 @@ class _CardioSetRow extends StatelessWidget {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.remove, size: 16),
-                        onPressed: (set.distance ?? 0) > 0.5 ? () => onUpdateDistance((set.distance ?? 0) - 0.5) : null,
+                        onPressed: (widget.set.calories ?? 0) > 10 ? () => widget.onUpdateCalories((widget.set.calories ?? 0) - 10) : null,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                       ),
                       Text(
-                        '${set.distance?.toStringAsFixed(1) ?? 0.0} km',
+                        '${widget.set.calories ?? 0} cal',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
-                              decoration: set.isCompleted ? TextDecoration.lineThrough : null,
+                              decoration: widget.set.isCompleted ? TextDecoration.lineThrough : null,
                             ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.add, size: 16),
-                        onPressed: () => onUpdateDistance((set.distance ?? 0) + 0.5),
+                        onPressed: () => widget.onUpdateCalories((widget.set.calories ?? 0) + 10),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                       ),
@@ -1334,53 +1400,10 @@ class _CardioSetRow extends StatelessWidget {
                 width: 40,
                 child: IconButton(
                   icon: const Icon(Icons.close, size: 16),
-                  onPressed: onRemove,
+                  onPressed: widget.onRemove,
                   color: Colors.grey.shade600,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          // Calories input (second row)
-          Row(
-            children: [
-              const SizedBox(width: 40),
-              Expanded(
-                child: Container(
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: set.isCompleted ? Colors.green.withOpacity(0.1) : Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.remove, size: 16),
-                        onPressed: (set.calories ?? 0) > 10 ? () => onUpdateCalories((set.calories ?? 0) - 10) : null,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      ),
-                      Text(
-                        '${set.calories ?? 0} cal',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              decoration: set.isCompleted ? TextDecoration.lineThrough : null,
-                            ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.add, size: 16),
-                        onPressed: () => onUpdateCalories((set.calories ?? 0) + 10),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Expanded(child: SizedBox()), // Empty space for alignment
-              const SizedBox(width: 40),
             ],
           ),
         ],
