@@ -3,9 +3,7 @@ import 'package:workout_tracker/services/workout_manager.dart';
 import 'package:workout_tracker/services/statistics_service.dart';
 import 'package:workout_tracker/services/export_service.dart';
 import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/workout.dart';
-import 'package:workout_tracker/models/exercise_entry.dart';
-import 'package:workout_tracker/models/workout_set.dart';
+import 'package:workout_tracker/providers/database_providers.dart';
 
 /// Provider for WorkoutManager service
 final workoutManagerProvider = Provider<WorkoutManager>((ref) {
@@ -23,12 +21,6 @@ final statisticsServiceProvider = Provider<StatisticsService>((ref) {
 final exportServiceProvider = Provider<ExportService>((ref) {
   final database = ref.watch(databaseProvider);
   return ExportService(database: database);
-});
-
-/// Provider for current authenticated user ID
-final currentUserIdProvider = Provider<String?>((ref) {
-  final currentUser = ref.watch(currentUserProvider);
-  return currentUser?.uid;
 });
 
 /// Provider for active workout

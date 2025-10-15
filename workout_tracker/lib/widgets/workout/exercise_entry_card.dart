@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:workout_tracker/models/exercise_entry.dart';
-import 'package:workout_tracker/models/workout_set.dart';
+import 'package:workout_tracker/database/app_database.dart';
 
 /// Exercise entry card for active workout
 class ExerciseEntryCard extends StatelessWidget {
@@ -191,32 +190,32 @@ class ExerciseEntryCard extends StatelessWidget {
         return Row(
           children: [
             if (set.weight != null) ...[
-              _buildDetailChip('${set.weight?.toStringAsFixed(1)} kg'),
+              _buildDetailChip(context, '${set.weight?.toStringAsFixed(1)} kg'),
               const SizedBox(width: 8),
             ],
             if (set.reps != null) ...[
-              _buildDetailChip('${set.reps} reps'),
+              _buildDetailChip(context, '${set.reps} reps'),
             ],
           ],
         );
       case 'cardio':
       case 'time_based':
         if (set.duration != null) {
-          return _buildDetailChip('${_formatDuration(set.duration!)}');
+          return _buildDetailChip(context, _formatDuration(set.duration!));
         }
         if (set.distance != null) {
-          return _buildDetailChip('${set.distance?.toStringAsFixed(1)} m');
+          return _buildDetailChip(context, '${set.distance?.toStringAsFixed(1)} m');
         }
         break;
       case 'hiit':
         return Row(
           children: [
             if (set.workTime != null) ...[
-              _buildDetailChip('Work: ${set.workTime}s'),
+              _buildDetailChip(context, 'Work: ${set.workTime}s'),
               const SizedBox(width: 8),
             ],
             if (set.restTime != null) ...[
-              _buildDetailChip('Rest: ${set.restTime}s'),
+              _buildDetailChip(context, 'Rest: ${set.restTime}s'),
             ],
           ],
         );
@@ -225,7 +224,7 @@ class ExerciseEntryCard extends StatelessWidget {
     return const SizedBox.shrink();
   }
 
-  Widget _buildDetailChip(String text) {
+  Widget _buildDetailChip(BuildContext context, String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(

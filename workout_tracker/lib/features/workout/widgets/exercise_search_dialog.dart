@@ -13,30 +13,49 @@ class _ExerciseSearchDialogState extends State<ExerciseSearchDialog> {
 
   // Mock exercise database
   final List<Exercise> _allExercises = [
-    Exercise('Bench Press', 'Chest', 'Barbell'),
-    Exercise('Squat', 'Legs', 'Barbell'),
-    Exercise('Deadlift', 'Back', 'Barbell'),
-    Exercise('Overhead Press', 'Shoulders', 'Barbell'),
-    Exercise('Barbell Row', 'Back', 'Barbell'),
-    Exercise('Pull-up', 'Back', 'Bodyweight'),
-    Exercise('Dip', 'Chest', 'Bodyweight'),
-    Exercise('Bicep Curl', 'Arms', 'Dumbbell'),
-    Exercise('Tricep Extension', 'Arms', 'Dumbbell'),
-    Exercise('Lateral Raise', 'Shoulders', 'Dumbbell'),
-    Exercise('Leg Press', 'Legs', 'Machine'),
-    Exercise('Leg Curl', 'Legs', 'Machine'),
-    Exercise('Leg Extension', 'Legs', 'Machine'),
-    Exercise('Lat Pulldown', 'Back', 'Cable'),
-    Exercise('Cable Fly', 'Chest', 'Cable'),
-    Exercise('Face Pull', 'Shoulders', 'Cable'),
-    Exercise('Lunges', 'Legs', 'Bodyweight'),
-    Exercise('Push-up', 'Chest', 'Bodyweight'),
-    Exercise('Plank', 'Core', 'Bodyweight'),
-    Exercise('Russian Twist', 'Core', 'Bodyweight'),
-    Exercise('Indoor Cycling', 'Cardio', 'Stationary Bike'),
-    Exercise('Treadmill Running', 'Cardio', 'Treadmill'),
-    Exercise('Elliptical', 'Cardio', 'Elliptical Machine'),
-    Exercise('Rowing Machine', 'Cardio', 'Rower'),
+    // Strength exercises (use reps + weight)
+    Exercise('Bench Press', 'Chest', 'Barbell', ExerciseType.strength),
+    Exercise('Squat', 'Legs', 'Barbell', ExerciseType.strength),
+    Exercise('Deadlift', 'Back', 'Barbell', ExerciseType.strength),
+    Exercise('Overhead Press', 'Shoulders', 'Barbell', ExerciseType.strength),
+    Exercise('Barbell Row', 'Back', 'Barbell', ExerciseType.strength),
+    Exercise('Bicep Curl', 'Arms', 'Dumbbell', ExerciseType.strength),
+    Exercise('Tricep Extension', 'Arms', 'Dumbbell', ExerciseType.strength),
+    Exercise('Lateral Raise', 'Shoulders', 'Dumbbell', ExerciseType.strength),
+    Exercise('Leg Press', 'Legs', 'Machine', ExerciseType.strength),
+    Exercise('Leg Curl', 'Legs', 'Machine', ExerciseType.strength),
+    Exercise('Leg Extension', 'Legs', 'Machine', ExerciseType.strength),
+    Exercise('Lat Pulldown', 'Back', 'Cable', ExerciseType.strength),
+    Exercise('Cable Fly', 'Chest', 'Cable', ExerciseType.strength),
+    Exercise('Face Pull', 'Shoulders', 'Cable', ExerciseType.strength),
+
+    // Bodyweight exercises (use reps only, no weight)
+    Exercise('Pull-up', 'Back', 'Bodyweight', ExerciseType.bodyweight),
+    Exercise('Chin-up', 'Back', 'Bodyweight', ExerciseType.bodyweight),
+    Exercise('Dip', 'Chest', 'Bodyweight', ExerciseType.bodyweight),
+    Exercise('Push-up', 'Chest', 'Bodyweight', ExerciseType.bodyweight),
+    Exercise('Lunges', 'Legs', 'Bodyweight', ExerciseType.bodyweight),
+    Exercise('Air Squat', 'Legs', 'Bodyweight', ExerciseType.bodyweight),
+    Exercise('Plank', 'Core', 'Bodyweight', ExerciseType.bodyweight),
+    Exercise('Russian Twist', 'Core', 'Bodyweight', ExerciseType.bodyweight),
+    Exercise('Sit-ups', 'Core', 'Bodyweight', ExerciseType.bodyweight),
+    Exercise('Hanging Leg Raise', 'Core', 'Bodyweight', ExerciseType.bodyweight),
+
+    // Cardio exercises (use duration + calories)
+    Exercise('Treadmill Running', 'Cardio', 'Treadmill', ExerciseType.cardio),
+    Exercise('Indoor Cycling', 'Cardio', 'Stationary Bike', ExerciseType.cardio),
+    Exercise('Elliptical', 'Cardio', 'Elliptical', ExerciseType.cardio),
+    Exercise('Rowing Machine', 'Cardio', 'Rower', ExerciseType.cardio),
+    Exercise('Stair Climber', 'Cardio', 'Stair Machine', ExerciseType.cardio),
+    Exercise('Jump Rope', 'Cardio', 'Jump Rope', ExerciseType.cardio),
+
+    // HIIT exercises (use rounds + work/rest intervals)
+    Exercise('Burpees', 'Full Body', 'Bodyweight', ExerciseType.hiit),
+    Exercise('Mountain Climbers', 'Full Body', 'Bodyweight', ExerciseType.hiit),
+    Exercise('High Knees', 'Cardio', 'Bodyweight', ExerciseType.hiit),
+    Exercise('Jumping Jacks', 'Cardio', 'Bodyweight', ExerciseType.hiit),
+    Exercise('Box Jumps', 'Legs', 'Box', ExerciseType.hiit),
+    Exercise('Battle Ropes', 'Full Body', 'Battle Ropes', ExerciseType.hiit),
   ];
 
   @override
@@ -74,12 +93,21 @@ class _ExerciseSearchDialogState extends State<ExerciseSearchDialog> {
               padding: const EdgeInsets.all(16),
               child: TextField(
                 controller: _searchController,
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: Colors.black87,
+                  fontWeight: FontWeight.w500,
+                ),
                 decoration: InputDecoration(
                   hintText: 'Search exercises...',
-                  prefixIcon: const Icon(Icons.search),
+                  hintStyle: TextStyle(
+                    color: Colors.grey.shade500,
+                    fontSize: 16,
+                  ),
+                  prefixIcon: Icon(Icons.search, color: Colors.blue.shade700),
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear),
+                          icon: Icon(Icons.clear, color: Colors.grey.shade600),
                           onPressed: () {
                             setState(() {
                               _searchController.clear();
@@ -90,9 +118,19 @@ class _ExerciseSearchDialogState extends State<ExerciseSearchDialog> {
                       : null,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.blue.shade400, width: 2),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.blue.shade300, width: 2),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.blue.shade600, width: 2.5),
                   ),
                   filled: true,
-                  fillColor: Colors.grey.shade100,
+                  fillColor: Colors.blue.shade50,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                 ),
                 onChanged: (value) {
                   setState(() {
@@ -287,10 +325,18 @@ class _ExerciseListItem extends StatelessWidget {
   }
 }
 
+enum ExerciseType {
+  strength,      // Uses reps + weight (Barbell, Dumbbell, Machine, Cable)
+  bodyweight,    // Uses reps only (Push-ups, Pull-ups, etc.)
+  cardio,        // Uses duration + calories (Treadmill, Bike, etc.)
+  hiit,          // Uses rounds + work/rest intervals (HIIT exercises)
+}
+
 class Exercise {
   final String name;
-  final String category;
+  final String category;  // Muscle group (Chest, Back, Legs, etc.)
   final String equipment;
+  final ExerciseType type; // Determines which UI to use
 
-  Exercise(this.name, this.category, this.equipment);
+  Exercise(this.name, this.category, this.equipment, this.type);
 }

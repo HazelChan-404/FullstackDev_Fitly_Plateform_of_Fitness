@@ -6,6 +6,8 @@ import '../widgets/start_workout_button.dart';
 import '../widgets/routine_template_panel.dart';
 import '../widgets/workout_history_calendar.dart';
 import '../widgets/workout_history_panel.dart';
+import '../models/workout_category.dart';
+import '../widgets/workout_category_selection_dialog.dart';
 
 class WorkoutPage extends ConsumerWidget {
   const WorkoutPage({super.key});
@@ -48,11 +50,15 @@ class WorkoutPage extends ConsumerWidget {
   }
 
   void _showStartWorkoutDialog(BuildContext context) {
+    // Navigate directly to workout session
+    // Exercise type will be determined by each individual exercise
     context.push('/workout-session');
   }
 
   void _startWorkoutWithRoutine(
       BuildContext context, WorkoutRoutine routine) {
+    // Navigate directly to workout session with routine name
+    // Exercise type will be determined by each individual exercise
     context.push('/workout-session?routineName=${Uri.encodeComponent(routine.name)}');
   }
 

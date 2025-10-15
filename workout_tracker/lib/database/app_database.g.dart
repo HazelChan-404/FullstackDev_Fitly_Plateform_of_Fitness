@@ -4220,6 +4220,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $WorkoutSetsTableTable workoutSetsTable =
       $WorkoutSetsTableTable(this);
   late final $FeedbackTableTable feedbackTable = $FeedbackTableTable(this);
+  late final UserDao userDao = UserDao(this as AppDatabase);
+  late final UserPreferencesDao userPreferencesDao =
+      UserPreferencesDao(this as AppDatabase);
+  late final ExerciseDao exerciseDao = ExerciseDao(this as AppDatabase);
+  late final WorkoutDao workoutDao = WorkoutDao(this as AppDatabase);
+  late final ExerciseEntryDao exerciseEntryDao =
+      ExerciseEntryDao(this as AppDatabase);
+  late final WorkoutSetDao workoutSetDao = WorkoutSetDao(this as AppDatabase);
+  late final FeedbackDao feedbackDao = FeedbackDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4254,22 +4263,115 @@ typedef $$UsersTableTableUpdateCompanionBuilder = UsersTableCompanion Function({
   Value<int> rowid,
 });
 
+class $$UsersTableTableFilterComposer
+    extends Composer<_$AppDatabase, $UsersTableTable> {
+  $$UsersTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get email => $composableBuilder(
+      column: $table.email, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get avatar => $composableBuilder(
+      column: $table.avatar, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get lastLogin => $composableBuilder(
+      column: $table.lastLogin, builder: (column) => ColumnFilters(column));
+}
+
+class $$UsersTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $UsersTableTable> {
+  $$UsersTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get email => $composableBuilder(
+      column: $table.email, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get avatar => $composableBuilder(
+      column: $table.avatar, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get lastLogin => $composableBuilder(
+      column: $table.lastLogin, builder: (column) => ColumnOrderings(column));
+}
+
+class $$UsersTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UsersTableTable> {
+  $$UsersTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get avatar =>
+      $composableBuilder(column: $table.avatar, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastLogin =>
+      $composableBuilder(column: $table.lastLogin, builder: (column) => column);
+}
+
 class $$UsersTableTableTableManager extends RootTableManager<
     _$AppDatabase,
     $UsersTableTable,
     UsersTableData,
     $$UsersTableTableFilterComposer,
     $$UsersTableTableOrderingComposer,
+    $$UsersTableTableAnnotationComposer,
     $$UsersTableTableCreateCompanionBuilder,
-    $$UsersTableTableUpdateCompanionBuilder> {
+    $$UsersTableTableUpdateCompanionBuilder,
+    (
+      UsersTableData,
+      BaseReferences<_$AppDatabase, $UsersTableTable, UsersTableData>
+    ),
+    UsersTableData,
+    PrefetchHooks Function()> {
   $$UsersTableTableTableManager(_$AppDatabase db, $UsersTableTable table)
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$UsersTableTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$UsersTableTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$UsersTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UsersTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UsersTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> email = const Value.absent(),
@@ -4306,77 +4408,28 @@ class $$UsersTableTableTableManager extends RootTableManager<
             lastLogin: lastLogin,
             rowid: rowid,
           ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
         ));
 }
 
-class $$UsersTableTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $UsersTableTable> {
-  $$UsersTableTableFilterComposer(super.$state);
-  ColumnFilters<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get email => $state.composableBuilder(
-      column: $state.table.email,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get avatar => $state.composableBuilder(
-      column: $state.table.avatar,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get lastLogin => $state.composableBuilder(
-      column: $state.table.lastLogin,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-}
-
-class $$UsersTableTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $UsersTableTable> {
-  $$UsersTableTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get email => $state.composableBuilder(
-      column: $state.table.email,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get avatar => $state.composableBuilder(
-      column: $state.table.avatar,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get lastLogin => $state.composableBuilder(
-      column: $state.table.lastLogin,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-}
-
+typedef $$UsersTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $UsersTableTable,
+    UsersTableData,
+    $$UsersTableTableFilterComposer,
+    $$UsersTableTableOrderingComposer,
+    $$UsersTableTableAnnotationComposer,
+    $$UsersTableTableCreateCompanionBuilder,
+    $$UsersTableTableUpdateCompanionBuilder,
+    (
+      UsersTableData,
+      BaseReferences<_$AppDatabase, $UsersTableTable, UsersTableData>
+    ),
+    UsersTableData,
+    PrefetchHooks Function()>;
 typedef $$UserPreferencesTableTableCreateCompanionBuilder
     = UserPreferencesTableCompanion Function({
   required String userId,
@@ -4402,23 +4455,146 @@ typedef $$UserPreferencesTableTableUpdateCompanionBuilder
   Value<int> rowid,
 });
 
+class $$UserPreferencesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $UserPreferencesTableTable> {
+  $$UserPreferencesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get units => $composableBuilder(
+      column: $table.units, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get defaultRestTime => $composableBuilder(
+      column: $table.defaultRestTime,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get showInstructions => $composableBuilder(
+      column: $table.showInstructions,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get playTimerSounds => $composableBuilder(
+      column: $table.playTimerSounds,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get autoSaveInterval => $composableBuilder(
+      column: $table.autoSaveInterval,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get theme => $composableBuilder(
+      column: $table.theme, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notifications => $composableBuilder(
+      column: $table.notifications, builder: (column) => ColumnFilters(column));
+}
+
+class $$UserPreferencesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserPreferencesTableTable> {
+  $$UserPreferencesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get units => $composableBuilder(
+      column: $table.units, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get defaultRestTime => $composableBuilder(
+      column: $table.defaultRestTime,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get showInstructions => $composableBuilder(
+      column: $table.showInstructions,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get playTimerSounds => $composableBuilder(
+      column: $table.playTimerSounds,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get autoSaveInterval => $composableBuilder(
+      column: $table.autoSaveInterval,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get theme => $composableBuilder(
+      column: $table.theme, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notifications => $composableBuilder(
+      column: $table.notifications,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$UserPreferencesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserPreferencesTableTable> {
+  $$UserPreferencesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get units =>
+      $composableBuilder(column: $table.units, builder: (column) => column);
+
+  GeneratedColumn<int> get defaultRestTime => $composableBuilder(
+      column: $table.defaultRestTime, builder: (column) => column);
+
+  GeneratedColumn<bool> get showInstructions => $composableBuilder(
+      column: $table.showInstructions, builder: (column) => column);
+
+  GeneratedColumn<bool> get playTimerSounds => $composableBuilder(
+      column: $table.playTimerSounds, builder: (column) => column);
+
+  GeneratedColumn<int> get autoSaveInterval => $composableBuilder(
+      column: $table.autoSaveInterval, builder: (column) => column);
+
+  GeneratedColumn<String> get theme =>
+      $composableBuilder(column: $table.theme, builder: (column) => column);
+
+  GeneratedColumn<String> get notifications => $composableBuilder(
+      column: $table.notifications, builder: (column) => column);
+}
+
 class $$UserPreferencesTableTableTableManager extends RootTableManager<
     _$AppDatabase,
     $UserPreferencesTableTable,
     UserPreferencesTableData,
     $$UserPreferencesTableTableFilterComposer,
     $$UserPreferencesTableTableOrderingComposer,
+    $$UserPreferencesTableTableAnnotationComposer,
     $$UserPreferencesTableTableCreateCompanionBuilder,
-    $$UserPreferencesTableTableUpdateCompanionBuilder> {
+    $$UserPreferencesTableTableUpdateCompanionBuilder,
+    (
+      UserPreferencesTableData,
+      BaseReferences<_$AppDatabase, $UserPreferencesTableTable,
+          UserPreferencesTableData>
+    ),
+    UserPreferencesTableData,
+    PrefetchHooks Function()> {
   $$UserPreferencesTableTableTableManager(
       _$AppDatabase db, $UserPreferencesTableTable table)
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer: $$UserPreferencesTableTableFilterComposer(
-              ComposerState(db, table)),
-          orderingComposer: $$UserPreferencesTableTableOrderingComposer(
-              ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$UserPreferencesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserPreferencesTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserPreferencesTableTableAnnotationComposer(
+                  $db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> userId = const Value.absent(),
             Value<String> units = const Value.absent(),
@@ -4463,97 +4639,30 @@ class $$UserPreferencesTableTableTableManager extends RootTableManager<
             notifications: notifications,
             rowid: rowid,
           ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
         ));
 }
 
-class $$UserPreferencesTableTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $UserPreferencesTableTable> {
-  $$UserPreferencesTableTableFilterComposer(super.$state);
-  ColumnFilters<String> get userId => $state.composableBuilder(
-      column: $state.table.userId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get units => $state.composableBuilder(
-      column: $state.table.units,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get defaultRestTime => $state.composableBuilder(
-      column: $state.table.defaultRestTime,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<bool> get showInstructions => $state.composableBuilder(
-      column: $state.table.showInstructions,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<bool> get playTimerSounds => $state.composableBuilder(
-      column: $state.table.playTimerSounds,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get autoSaveInterval => $state.composableBuilder(
-      column: $state.table.autoSaveInterval,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get theme => $state.composableBuilder(
-      column: $state.table.theme,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get notifications => $state.composableBuilder(
-      column: $state.table.notifications,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-}
-
-class $$UserPreferencesTableTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $UserPreferencesTableTable> {
-  $$UserPreferencesTableTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get userId => $state.composableBuilder(
-      column: $state.table.userId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get units => $state.composableBuilder(
-      column: $state.table.units,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get defaultRestTime => $state.composableBuilder(
-      column: $state.table.defaultRestTime,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<bool> get showInstructions => $state.composableBuilder(
-      column: $state.table.showInstructions,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<bool> get playTimerSounds => $state.composableBuilder(
-      column: $state.table.playTimerSounds,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get autoSaveInterval => $state.composableBuilder(
-      column: $state.table.autoSaveInterval,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get theme => $state.composableBuilder(
-      column: $state.table.theme,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get notifications => $state.composableBuilder(
-      column: $state.table.notifications,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-}
-
+typedef $$UserPreferencesTableTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $UserPreferencesTableTable,
+        UserPreferencesTableData,
+        $$UserPreferencesTableTableFilterComposer,
+        $$UserPreferencesTableTableOrderingComposer,
+        $$UserPreferencesTableTableAnnotationComposer,
+        $$UserPreferencesTableTableCreateCompanionBuilder,
+        $$UserPreferencesTableTableUpdateCompanionBuilder,
+        (
+          UserPreferencesTableData,
+          BaseReferences<_$AppDatabase, $UserPreferencesTableTable,
+              UserPreferencesTableData>
+        ),
+        UserPreferencesTableData,
+        PrefetchHooks Function()>;
 typedef $$ExercisesTableTableCreateCompanionBuilder = ExercisesTableCompanion
     Function({
   required String id,
@@ -4583,23 +4692,154 @@ typedef $$ExercisesTableTableUpdateCompanionBuilder = ExercisesTableCompanion
   Value<int> rowid,
 });
 
+class $$ExercisesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $ExercisesTableTable> {
+  $$ExercisesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get category => $composableBuilder(
+      column: $table.category, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get instructions => $composableBuilder(
+      column: $table.instructions, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get equipment => $composableBuilder(
+      column: $table.equipment, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get muscleGroups => $composableBuilder(
+      column: $table.muscleGroups, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get images => $composableBuilder(
+      column: $table.images, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get userNotes => $composableBuilder(
+      column: $table.userNotes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$ExercisesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExercisesTableTable> {
+  $$ExercisesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get category => $composableBuilder(
+      column: $table.category, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get instructions => $composableBuilder(
+      column: $table.instructions,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get equipment => $composableBuilder(
+      column: $table.equipment, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get muscleGroups => $composableBuilder(
+      column: $table.muscleGroups,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get images => $composableBuilder(
+      column: $table.images, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get userNotes => $composableBuilder(
+      column: $table.userNotes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ExercisesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExercisesTableTable> {
+  $$ExercisesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => column);
+
+  GeneratedColumn<String> get instructions => $composableBuilder(
+      column: $table.instructions, builder: (column) => column);
+
+  GeneratedColumn<String> get equipment =>
+      $composableBuilder(column: $table.equipment, builder: (column) => column);
+
+  GeneratedColumn<String> get muscleGroups => $composableBuilder(
+      column: $table.muscleGroups, builder: (column) => column);
+
+  GeneratedColumn<String> get images =>
+      $composableBuilder(column: $table.images, builder: (column) => column);
+
+  GeneratedColumn<String> get userNotes =>
+      $composableBuilder(column: $table.userNotes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
 class $$ExercisesTableTableTableManager extends RootTableManager<
     _$AppDatabase,
     $ExercisesTableTable,
     ExercisesTableData,
     $$ExercisesTableTableFilterComposer,
     $$ExercisesTableTableOrderingComposer,
+    $$ExercisesTableTableAnnotationComposer,
     $$ExercisesTableTableCreateCompanionBuilder,
-    $$ExercisesTableTableUpdateCompanionBuilder> {
+    $$ExercisesTableTableUpdateCompanionBuilder,
+    (
+      ExercisesTableData,
+      BaseReferences<_$AppDatabase, $ExercisesTableTable, ExercisesTableData>
+    ),
+    ExercisesTableData,
+    PrefetchHooks Function()> {
   $$ExercisesTableTableTableManager(
       _$AppDatabase db, $ExercisesTableTable table)
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$ExercisesTableTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$ExercisesTableTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$ExercisesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExercisesTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExercisesTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> name = const Value.absent(),
@@ -4652,117 +4892,28 @@ class $$ExercisesTableTableTableManager extends RootTableManager<
             createdAt: createdAt,
             rowid: rowid,
           ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
         ));
 }
 
-class $$ExercisesTableTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $ExercisesTableTable> {
-  $$ExercisesTableTableFilterComposer(super.$state);
-  ColumnFilters<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get category => $state.composableBuilder(
-      column: $state.table.category,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get description => $state.composableBuilder(
-      column: $state.table.description,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get instructions => $state.composableBuilder(
-      column: $state.table.instructions,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get equipment => $state.composableBuilder(
-      column: $state.table.equipment,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get muscleGroups => $state.composableBuilder(
-      column: $state.table.muscleGroups,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get images => $state.composableBuilder(
-      column: $state.table.images,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get userNotes => $state.composableBuilder(
-      column: $state.table.userNotes,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-}
-
-class $$ExercisesTableTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $ExercisesTableTable> {
-  $$ExercisesTableTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get category => $state.composableBuilder(
-      column: $state.table.category,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get description => $state.composableBuilder(
-      column: $state.table.description,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get instructions => $state.composableBuilder(
-      column: $state.table.instructions,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get equipment => $state.composableBuilder(
-      column: $state.table.equipment,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get muscleGroups => $state.composableBuilder(
-      column: $state.table.muscleGroups,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get images => $state.composableBuilder(
-      column: $state.table.images,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get userNotes => $state.composableBuilder(
-      column: $state.table.userNotes,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-}
-
+typedef $$ExercisesTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ExercisesTableTable,
+    ExercisesTableData,
+    $$ExercisesTableTableFilterComposer,
+    $$ExercisesTableTableOrderingComposer,
+    $$ExercisesTableTableAnnotationComposer,
+    $$ExercisesTableTableCreateCompanionBuilder,
+    $$ExercisesTableTableUpdateCompanionBuilder,
+    (
+      ExercisesTableData,
+      BaseReferences<_$AppDatabase, $ExercisesTableTable, ExercisesTableData>
+    ),
+    ExercisesTableData,
+    PrefetchHooks Function()>;
 typedef $$WorkoutsTableTableCreateCompanionBuilder = WorkoutsTableCompanion
     Function({
   required String id,
@@ -4798,22 +4949,180 @@ typedef $$WorkoutsTableTableUpdateCompanionBuilder = WorkoutsTableCompanion
   Value<int> rowid,
 });
 
+class $$WorkoutsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $WorkoutsTableTable> {
+  $$WorkoutsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get startTime => $composableBuilder(
+      column: $table.startTime, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get endTime => $composableBuilder(
+      column: $table.endTime, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get totalVolume => $composableBuilder(
+      column: $table.totalVolume, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get totalExercises => $composableBuilder(
+      column: $table.totalExercises,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get totalSets => $composableBuilder(
+      column: $table.totalSets, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get duration => $composableBuilder(
+      column: $table.duration, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$WorkoutsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $WorkoutsTableTable> {
+  $$WorkoutsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get startTime => $composableBuilder(
+      column: $table.startTime, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get endTime => $composableBuilder(
+      column: $table.endTime, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get totalVolume => $composableBuilder(
+      column: $table.totalVolume, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get totalExercises => $composableBuilder(
+      column: $table.totalExercises,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get totalSets => $composableBuilder(
+      column: $table.totalSets, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get duration => $composableBuilder(
+      column: $table.duration, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$WorkoutsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WorkoutsTableTable> {
+  $$WorkoutsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startTime =>
+      $composableBuilder(column: $table.startTime, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endTime =>
+      $composableBuilder(column: $table.endTime, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<double> get totalVolume => $composableBuilder(
+      column: $table.totalVolume, builder: (column) => column);
+
+  GeneratedColumn<int> get totalExercises => $composableBuilder(
+      column: $table.totalExercises, builder: (column) => column);
+
+  GeneratedColumn<int> get totalSets =>
+      $composableBuilder(column: $table.totalSets, builder: (column) => column);
+
+  GeneratedColumn<int> get duration =>
+      $composableBuilder(column: $table.duration, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
 class $$WorkoutsTableTableTableManager extends RootTableManager<
     _$AppDatabase,
     $WorkoutsTableTable,
     WorkoutsTableData,
     $$WorkoutsTableTableFilterComposer,
     $$WorkoutsTableTableOrderingComposer,
+    $$WorkoutsTableTableAnnotationComposer,
     $$WorkoutsTableTableCreateCompanionBuilder,
-    $$WorkoutsTableTableUpdateCompanionBuilder> {
+    $$WorkoutsTableTableUpdateCompanionBuilder,
+    (
+      WorkoutsTableData,
+      BaseReferences<_$AppDatabase, $WorkoutsTableTable, WorkoutsTableData>
+    ),
+    WorkoutsTableData,
+    PrefetchHooks Function()> {
   $$WorkoutsTableTableTableManager(_$AppDatabase db, $WorkoutsTableTable table)
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$WorkoutsTableTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$WorkoutsTableTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$WorkoutsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WorkoutsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WorkoutsTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> userId = const Value.absent(),
@@ -4878,147 +5187,28 @@ class $$WorkoutsTableTableTableManager extends RootTableManager<
             updatedAt: updatedAt,
             rowid: rowid,
           ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
         ));
 }
 
-class $$WorkoutsTableTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $WorkoutsTableTable> {
-  $$WorkoutsTableTableFilterComposer(super.$state);
-  ColumnFilters<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get userId => $state.composableBuilder(
-      column: $state.table.userId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get startTime => $state.composableBuilder(
-      column: $state.table.startTime,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get endTime => $state.composableBuilder(
-      column: $state.table.endTime,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get status => $state.composableBuilder(
-      column: $state.table.status,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get notes => $state.composableBuilder(
-      column: $state.table.notes,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<double> get totalVolume => $state.composableBuilder(
-      column: $state.table.totalVolume,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get totalExercises => $state.composableBuilder(
-      column: $state.table.totalExercises,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get totalSets => $state.composableBuilder(
-      column: $state.table.totalSets,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get duration => $state.composableBuilder(
-      column: $state.table.duration,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-}
-
-class $$WorkoutsTableTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $WorkoutsTableTable> {
-  $$WorkoutsTableTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get userId => $state.composableBuilder(
-      column: $state.table.userId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get name => $state.composableBuilder(
-      column: $state.table.name,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get startTime => $state.composableBuilder(
-      column: $state.table.startTime,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get endTime => $state.composableBuilder(
-      column: $state.table.endTime,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get status => $state.composableBuilder(
-      column: $state.table.status,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get notes => $state.composableBuilder(
-      column: $state.table.notes,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<double> get totalVolume => $state.composableBuilder(
-      column: $state.table.totalVolume,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get totalExercises => $state.composableBuilder(
-      column: $state.table.totalExercises,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get totalSets => $state.composableBuilder(
-      column: $state.table.totalSets,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get duration => $state.composableBuilder(
-      column: $state.table.duration,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-}
-
+typedef $$WorkoutsTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $WorkoutsTableTable,
+    WorkoutsTableData,
+    $$WorkoutsTableTableFilterComposer,
+    $$WorkoutsTableTableOrderingComposer,
+    $$WorkoutsTableTableAnnotationComposer,
+    $$WorkoutsTableTableCreateCompanionBuilder,
+    $$WorkoutsTableTableUpdateCompanionBuilder,
+    (
+      WorkoutsTableData,
+      BaseReferences<_$AppDatabase, $WorkoutsTableTable, WorkoutsTableData>
+    ),
+    WorkoutsTableData,
+    PrefetchHooks Function()>;
 typedef $$ExerciseEntriesTableTableCreateCompanionBuilder
     = ExerciseEntriesTableCompanion Function({
   required String id,
@@ -5048,23 +5238,155 @@ typedef $$ExerciseEntriesTableTableUpdateCompanionBuilder
   Value<int> rowid,
 });
 
+class $$ExerciseEntriesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $ExerciseEntriesTableTable> {
+  $$ExerciseEntriesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get workoutId => $composableBuilder(
+      column: $table.workoutId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get exerciseId => $composableBuilder(
+      column: $table.exerciseId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get completed => $composableBuilder(
+      column: $table.completed, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get order => $composableBuilder(
+      column: $table.order, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get totalVolume => $composableBuilder(
+      column: $table.totalVolume, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get totalSets => $composableBuilder(
+      column: $table.totalSets, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$ExerciseEntriesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExerciseEntriesTableTable> {
+  $$ExerciseEntriesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get workoutId => $composableBuilder(
+      column: $table.workoutId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get exerciseId => $composableBuilder(
+      column: $table.exerciseId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get completed => $composableBuilder(
+      column: $table.completed, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get order => $composableBuilder(
+      column: $table.order, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get totalVolume => $composableBuilder(
+      column: $table.totalVolume, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get totalSets => $composableBuilder(
+      column: $table.totalSets, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ExerciseEntriesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExerciseEntriesTableTable> {
+  $$ExerciseEntriesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get workoutId =>
+      $composableBuilder(column: $table.workoutId, builder: (column) => column);
+
+  GeneratedColumn<String> get exerciseId => $composableBuilder(
+      column: $table.exerciseId, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get completed =>
+      $composableBuilder(column: $table.completed, builder: (column) => column);
+
+  GeneratedColumn<int> get order =>
+      $composableBuilder(column: $table.order, builder: (column) => column);
+
+  GeneratedColumn<double> get totalVolume => $composableBuilder(
+      column: $table.totalVolume, builder: (column) => column);
+
+  GeneratedColumn<int> get totalSets =>
+      $composableBuilder(column: $table.totalSets, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
 class $$ExerciseEntriesTableTableTableManager extends RootTableManager<
     _$AppDatabase,
     $ExerciseEntriesTableTable,
     ExerciseEntriesTableData,
     $$ExerciseEntriesTableTableFilterComposer,
     $$ExerciseEntriesTableTableOrderingComposer,
+    $$ExerciseEntriesTableTableAnnotationComposer,
     $$ExerciseEntriesTableTableCreateCompanionBuilder,
-    $$ExerciseEntriesTableTableUpdateCompanionBuilder> {
+    $$ExerciseEntriesTableTableUpdateCompanionBuilder,
+    (
+      ExerciseEntriesTableData,
+      BaseReferences<_$AppDatabase, $ExerciseEntriesTableTable,
+          ExerciseEntriesTableData>
+    ),
+    ExerciseEntriesTableData,
+    PrefetchHooks Function()> {
   $$ExerciseEntriesTableTableTableManager(
       _$AppDatabase db, $ExerciseEntriesTableTable table)
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer: $$ExerciseEntriesTableTableFilterComposer(
-              ComposerState(db, table)),
-          orderingComposer: $$ExerciseEntriesTableTableOrderingComposer(
-              ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$ExerciseEntriesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExerciseEntriesTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExerciseEntriesTableTableAnnotationComposer(
+                  $db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> workoutId = const Value.absent(),
@@ -5117,117 +5439,30 @@ class $$ExerciseEntriesTableTableTableManager extends RootTableManager<
             updatedAt: updatedAt,
             rowid: rowid,
           ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
         ));
 }
 
-class $$ExerciseEntriesTableTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $ExerciseEntriesTableTable> {
-  $$ExerciseEntriesTableTableFilterComposer(super.$state);
-  ColumnFilters<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get workoutId => $state.composableBuilder(
-      column: $state.table.workoutId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get exerciseId => $state.composableBuilder(
-      column: $state.table.exerciseId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get notes => $state.composableBuilder(
-      column: $state.table.notes,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<bool> get completed => $state.composableBuilder(
-      column: $state.table.completed,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get order => $state.composableBuilder(
-      column: $state.table.order,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<double> get totalVolume => $state.composableBuilder(
-      column: $state.table.totalVolume,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get totalSets => $state.composableBuilder(
-      column: $state.table.totalSets,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-}
-
-class $$ExerciseEntriesTableTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $ExerciseEntriesTableTable> {
-  $$ExerciseEntriesTableTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get workoutId => $state.composableBuilder(
-      column: $state.table.workoutId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get exerciseId => $state.composableBuilder(
-      column: $state.table.exerciseId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get notes => $state.composableBuilder(
-      column: $state.table.notes,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<bool> get completed => $state.composableBuilder(
-      column: $state.table.completed,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get order => $state.composableBuilder(
-      column: $state.table.order,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<double> get totalVolume => $state.composableBuilder(
-      column: $state.table.totalVolume,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get totalSets => $state.composableBuilder(
-      column: $state.table.totalSets,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-}
-
+typedef $$ExerciseEntriesTableTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $ExerciseEntriesTableTable,
+        ExerciseEntriesTableData,
+        $$ExerciseEntriesTableTableFilterComposer,
+        $$ExerciseEntriesTableTableOrderingComposer,
+        $$ExerciseEntriesTableTableAnnotationComposer,
+        $$ExerciseEntriesTableTableCreateCompanionBuilder,
+        $$ExerciseEntriesTableTableUpdateCompanionBuilder,
+        (
+          ExerciseEntriesTableData,
+          BaseReferences<_$AppDatabase, $ExerciseEntriesTableTable,
+              ExerciseEntriesTableData>
+        ),
+        ExerciseEntriesTableData,
+        PrefetchHooks Function()>;
 typedef $$WorkoutSetsTableTableCreateCompanionBuilder
     = WorkoutSetsTableCompanion Function({
   required String id,
@@ -5269,23 +5504,211 @@ typedef $$WorkoutSetsTableTableUpdateCompanionBuilder
   Value<int> rowid,
 });
 
+class $$WorkoutSetsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $WorkoutSetsTableTable> {
+  $$WorkoutSetsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get exerciseEntryId => $composableBuilder(
+      column: $table.exerciseEntryId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get type => $composableBuilder(
+      column: $table.type, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get weight => $composableBuilder(
+      column: $table.weight, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get reps => $composableBuilder(
+      column: $table.reps, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get duration => $composableBuilder(
+      column: $table.duration, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get distance => $composableBuilder(
+      column: $table.distance, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get workTime => $composableBuilder(
+      column: $table.workTime, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get restTime => $composableBuilder(
+      column: $table.restTime, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get perceivedExertion => $composableBuilder(
+      column: $table.perceivedExertion,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get completed => $composableBuilder(
+      column: $table.completed, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get order => $composableBuilder(
+      column: $table.order, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get timestamp => $composableBuilder(
+      column: $table.timestamp, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$WorkoutSetsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $WorkoutSetsTableTable> {
+  $$WorkoutSetsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get exerciseEntryId => $composableBuilder(
+      column: $table.exerciseEntryId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get type => $composableBuilder(
+      column: $table.type, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get weight => $composableBuilder(
+      column: $table.weight, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get reps => $composableBuilder(
+      column: $table.reps, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get duration => $composableBuilder(
+      column: $table.duration, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get distance => $composableBuilder(
+      column: $table.distance, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get workTime => $composableBuilder(
+      column: $table.workTime, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get restTime => $composableBuilder(
+      column: $table.restTime, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get perceivedExertion => $composableBuilder(
+      column: $table.perceivedExertion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get completed => $composableBuilder(
+      column: $table.completed, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get order => $composableBuilder(
+      column: $table.order, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get timestamp => $composableBuilder(
+      column: $table.timestamp, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$WorkoutSetsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WorkoutSetsTableTable> {
+  $$WorkoutSetsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get exerciseEntryId => $composableBuilder(
+      column: $table.exerciseEntryId, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<double> get weight =>
+      $composableBuilder(column: $table.weight, builder: (column) => column);
+
+  GeneratedColumn<int> get reps =>
+      $composableBuilder(column: $table.reps, builder: (column) => column);
+
+  GeneratedColumn<int> get duration =>
+      $composableBuilder(column: $table.duration, builder: (column) => column);
+
+  GeneratedColumn<double> get distance =>
+      $composableBuilder(column: $table.distance, builder: (column) => column);
+
+  GeneratedColumn<int> get workTime =>
+      $composableBuilder(column: $table.workTime, builder: (column) => column);
+
+  GeneratedColumn<int> get restTime =>
+      $composableBuilder(column: $table.restTime, builder: (column) => column);
+
+  GeneratedColumn<double> get perceivedExertion => $composableBuilder(
+      column: $table.perceivedExertion, builder: (column) => column);
+
+  GeneratedColumn<bool> get completed =>
+      $composableBuilder(column: $table.completed, builder: (column) => column);
+
+  GeneratedColumn<int> get order =>
+      $composableBuilder(column: $table.order, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get timestamp =>
+      $composableBuilder(column: $table.timestamp, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
 class $$WorkoutSetsTableTableTableManager extends RootTableManager<
     _$AppDatabase,
     $WorkoutSetsTableTable,
     WorkoutSetsTableData,
     $$WorkoutSetsTableTableFilterComposer,
     $$WorkoutSetsTableTableOrderingComposer,
+    $$WorkoutSetsTableTableAnnotationComposer,
     $$WorkoutSetsTableTableCreateCompanionBuilder,
-    $$WorkoutSetsTableTableUpdateCompanionBuilder> {
+    $$WorkoutSetsTableTableUpdateCompanionBuilder,
+    (
+      WorkoutSetsTableData,
+      BaseReferences<_$AppDatabase, $WorkoutSetsTableTable,
+          WorkoutSetsTableData>
+    ),
+    WorkoutSetsTableData,
+    PrefetchHooks Function()> {
   $$WorkoutSetsTableTableTableManager(
       _$AppDatabase db, $WorkoutSetsTableTable table)
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$WorkoutSetsTableTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$WorkoutSetsTableTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$WorkoutSetsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WorkoutSetsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WorkoutSetsTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> exerciseEntryId = const Value.absent(),
@@ -5362,177 +5785,29 @@ class $$WorkoutSetsTableTableTableManager extends RootTableManager<
             updatedAt: updatedAt,
             rowid: rowid,
           ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
         ));
 }
 
-class $$WorkoutSetsTableTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $WorkoutSetsTableTable> {
-  $$WorkoutSetsTableTableFilterComposer(super.$state);
-  ColumnFilters<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get exerciseEntryId => $state.composableBuilder(
-      column: $state.table.exerciseEntryId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get type => $state.composableBuilder(
-      column: $state.table.type,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<double> get weight => $state.composableBuilder(
-      column: $state.table.weight,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get reps => $state.composableBuilder(
-      column: $state.table.reps,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get duration => $state.composableBuilder(
-      column: $state.table.duration,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<double> get distance => $state.composableBuilder(
-      column: $state.table.distance,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get workTime => $state.composableBuilder(
-      column: $state.table.workTime,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get restTime => $state.composableBuilder(
-      column: $state.table.restTime,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<double> get perceivedExertion => $state.composableBuilder(
-      column: $state.table.perceivedExertion,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<bool> get completed => $state.composableBuilder(
-      column: $state.table.completed,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get order => $state.composableBuilder(
-      column: $state.table.order,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get timestamp => $state.composableBuilder(
-      column: $state.table.timestamp,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get notes => $state.composableBuilder(
-      column: $state.table.notes,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-}
-
-class $$WorkoutSetsTableTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $WorkoutSetsTableTable> {
-  $$WorkoutSetsTableTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get exerciseEntryId => $state.composableBuilder(
-      column: $state.table.exerciseEntryId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get type => $state.composableBuilder(
-      column: $state.table.type,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<double> get weight => $state.composableBuilder(
-      column: $state.table.weight,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get reps => $state.composableBuilder(
-      column: $state.table.reps,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get duration => $state.composableBuilder(
-      column: $state.table.duration,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<double> get distance => $state.composableBuilder(
-      column: $state.table.distance,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get workTime => $state.composableBuilder(
-      column: $state.table.workTime,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get restTime => $state.composableBuilder(
-      column: $state.table.restTime,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<double> get perceivedExertion => $state.composableBuilder(
-      column: $state.table.perceivedExertion,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<bool> get completed => $state.composableBuilder(
-      column: $state.table.completed,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get order => $state.composableBuilder(
-      column: $state.table.order,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get timestamp => $state.composableBuilder(
-      column: $state.table.timestamp,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get notes => $state.composableBuilder(
-      column: $state.table.notes,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-}
-
+typedef $$WorkoutSetsTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $WorkoutSetsTableTable,
+    WorkoutSetsTableData,
+    $$WorkoutSetsTableTableFilterComposer,
+    $$WorkoutSetsTableTableOrderingComposer,
+    $$WorkoutSetsTableTableAnnotationComposer,
+    $$WorkoutSetsTableTableCreateCompanionBuilder,
+    $$WorkoutSetsTableTableUpdateCompanionBuilder,
+    (
+      WorkoutSetsTableData,
+      BaseReferences<_$AppDatabase, $WorkoutSetsTableTable,
+          WorkoutSetsTableData>
+    ),
+    WorkoutSetsTableData,
+    PrefetchHooks Function()>;
 typedef $$FeedbackTableTableCreateCompanionBuilder = FeedbackTableCompanion
     Function({
   required String id,
@@ -5576,22 +5851,217 @@ typedef $$FeedbackTableTableUpdateCompanionBuilder = FeedbackTableCompanion
   Value<int> rowid,
 });
 
+class $$FeedbackTableTableFilterComposer
+    extends Composer<_$AppDatabase, $FeedbackTableTable> {
+  $$FeedbackTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get content => $composableBuilder(
+      column: $table.content, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get type => $composableBuilder(
+      column: $table.type, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get screenshot => $composableBuilder(
+      column: $table.screenshot, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceInfo => $composableBuilder(
+      column: $table.deviceInfo, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get appVersion => $composableBuilder(
+      column: $table.appVersion, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get submittedAt => $composableBuilder(
+      column: $table.submittedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get submittedAtCloud => $composableBuilder(
+      column: $table.submittedAtCloud,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get adminResponse => $composableBuilder(
+      column: $table.adminResponse, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
+      column: $table.reviewedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+      column: $table.remoteId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get retryCount => $composableBuilder(
+      column: $table.retryCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get shouldRetry => $composableBuilder(
+      column: $table.shouldRetry, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$FeedbackTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $FeedbackTableTable> {
+  $$FeedbackTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get content => $composableBuilder(
+      column: $table.content, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get type => $composableBuilder(
+      column: $table.type, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get screenshot => $composableBuilder(
+      column: $table.screenshot, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceInfo => $composableBuilder(
+      column: $table.deviceInfo, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get appVersion => $composableBuilder(
+      column: $table.appVersion, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get submittedAt => $composableBuilder(
+      column: $table.submittedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get submittedAtCloud => $composableBuilder(
+      column: $table.submittedAtCloud,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get adminResponse => $composableBuilder(
+      column: $table.adminResponse,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
+      column: $table.reviewedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+      column: $table.remoteId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get retryCount => $composableBuilder(
+      column: $table.retryCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get shouldRetry => $composableBuilder(
+      column: $table.shouldRetry, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$FeedbackTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FeedbackTableTable> {
+  $$FeedbackTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get screenshot => $composableBuilder(
+      column: $table.screenshot, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceInfo => $composableBuilder(
+      column: $table.deviceInfo, builder: (column) => column);
+
+  GeneratedColumn<String> get appVersion => $composableBuilder(
+      column: $table.appVersion, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get submittedAt => $composableBuilder(
+      column: $table.submittedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get submittedAtCloud => $composableBuilder(
+      column: $table.submittedAtCloud, builder: (column) => column);
+
+  GeneratedColumn<String> get adminResponse => $composableBuilder(
+      column: $table.adminResponse, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
+      column: $table.reviewedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get retryCount => $composableBuilder(
+      column: $table.retryCount, builder: (column) => column);
+
+  GeneratedColumn<bool> get shouldRetry => $composableBuilder(
+      column: $table.shouldRetry, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
 class $$FeedbackTableTableTableManager extends RootTableManager<
     _$AppDatabase,
     $FeedbackTableTable,
     FeedbackTableData,
     $$FeedbackTableTableFilterComposer,
     $$FeedbackTableTableOrderingComposer,
+    $$FeedbackTableTableAnnotationComposer,
     $$FeedbackTableTableCreateCompanionBuilder,
-    $$FeedbackTableTableUpdateCompanionBuilder> {
+    $$FeedbackTableTableUpdateCompanionBuilder,
+    (
+      FeedbackTableData,
+      BaseReferences<_$AppDatabase, $FeedbackTableTable, FeedbackTableData>
+    ),
+    FeedbackTableData,
+    PrefetchHooks Function()> {
   $$FeedbackTableTableTableManager(_$AppDatabase db, $FeedbackTableTable table)
       : super(TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$FeedbackTableTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$FeedbackTableTableOrderingComposer(ComposerState(db, table)),
+          createFilteringComposer: () =>
+              $$FeedbackTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FeedbackTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FeedbackTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> userId = const Value.absent(),
@@ -5672,186 +6142,28 @@ class $$FeedbackTableTableTableManager extends RootTableManager<
             updatedAt: updatedAt,
             rowid: rowid,
           ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
         ));
 }
 
-class $$FeedbackTableTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $FeedbackTableTable> {
-  $$FeedbackTableTableFilterComposer(super.$state);
-  ColumnFilters<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get userId => $state.composableBuilder(
-      column: $state.table.userId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get content => $state.composableBuilder(
-      column: $state.table.content,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get type => $state.composableBuilder(
-      column: $state.table.type,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get screenshot => $state.composableBuilder(
-      column: $state.table.screenshot,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get status => $state.composableBuilder(
-      column: $state.table.status,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get deviceInfo => $state.composableBuilder(
-      column: $state.table.deviceInfo,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get appVersion => $state.composableBuilder(
-      column: $state.table.appVersion,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get submittedAt => $state.composableBuilder(
-      column: $state.table.submittedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get submittedAtCloud => $state.composableBuilder(
-      column: $state.table.submittedAtCloud,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get adminResponse => $state.composableBuilder(
-      column: $state.table.adminResponse,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get reviewedAt => $state.composableBuilder(
-      column: $state.table.reviewedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get remoteId => $state.composableBuilder(
-      column: $state.table.remoteId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get retryCount => $state.composableBuilder(
-      column: $state.table.retryCount,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<bool> get shouldRetry => $state.composableBuilder(
-      column: $state.table.shouldRetry,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<DateTime> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-}
-
-class $$FeedbackTableTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $FeedbackTableTable> {
-  $$FeedbackTableTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get userId => $state.composableBuilder(
-      column: $state.table.userId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get content => $state.composableBuilder(
-      column: $state.table.content,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get type => $state.composableBuilder(
-      column: $state.table.type,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get screenshot => $state.composableBuilder(
-      column: $state.table.screenshot,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get status => $state.composableBuilder(
-      column: $state.table.status,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get deviceInfo => $state.composableBuilder(
-      column: $state.table.deviceInfo,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get appVersion => $state.composableBuilder(
-      column: $state.table.appVersion,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get submittedAt => $state.composableBuilder(
-      column: $state.table.submittedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get submittedAtCloud => $state.composableBuilder(
-      column: $state.table.submittedAtCloud,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get adminResponse => $state.composableBuilder(
-      column: $state.table.adminResponse,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get reviewedAt => $state.composableBuilder(
-      column: $state.table.reviewedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<String> get remoteId => $state.composableBuilder(
-      column: $state.table.remoteId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<int> get retryCount => $state.composableBuilder(
-      column: $state.table.retryCount,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<bool> get shouldRetry => $state.composableBuilder(
-      column: $state.table.shouldRetry,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-
-  ColumnOrderings<DateTime> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
-}
+typedef $$FeedbackTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $FeedbackTableTable,
+    FeedbackTableData,
+    $$FeedbackTableTableFilterComposer,
+    $$FeedbackTableTableOrderingComposer,
+    $$FeedbackTableTableAnnotationComposer,
+    $$FeedbackTableTableCreateCompanionBuilder,
+    $$FeedbackTableTableUpdateCompanionBuilder,
+    (
+      FeedbackTableData,
+      BaseReferences<_$AppDatabase, $FeedbackTableTable, FeedbackTableData>
+    ),
+    FeedbackTableData,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;

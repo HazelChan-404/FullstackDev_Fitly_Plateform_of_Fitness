@@ -29,7 +29,7 @@ class RoutineTemplatePanel extends ConsumerWidget {
             ),
           ),
           SizedBox(
-            height: 140,
+            height: 170,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               itemCount: routines.length,
