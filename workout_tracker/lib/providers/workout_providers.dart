@@ -20,7 +20,8 @@ final statisticsServiceProvider = Provider<StatisticsService>((ref) {
 /// Provider for ExportService
 final exportServiceProvider = Provider<ExportService>((ref) {
   final database = ref.watch(databaseProvider);
-  return ExportService(database: database);
+  final workoutManager = ref.watch(workoutManagerProvider);
+  return ExportService(database: database, workoutManager: workoutManager);
 });
 
 /// Provider for active workout
@@ -38,14 +39,29 @@ final workoutHistoryProvider = FutureProvider.family<List<Workout>, WorkoutHisto
   final workoutManager = ref.watch(workoutManagerProvider);
   final currentUserId = ref.watch(currentUserIdProvider);
 
-  if (currentUserId == null) return [];
+  print('📋 workoutHistoryProvider called:');
+  print('   Current user ID: $currentUserId');
+  print('   Date range: ${params.startDate} to ${params.endDate}');
+  print('   Limit: ${params.limit}');
 
-  return await workoutManager.getWorkoutHistory(
+  if (currentUserId == null) {
+    print('❌ No user ID - returning empty list');
+    return [];
+  }
+
+  final workouts = await workoutManager.getWorkoutHistory(
     currentUserId,
     limit: params.limit,
     startDate: params.startDate,
     endDate: params.endDate,
   );
+
+  print('📊 Query returned ${workouts.length} workouts');
+  for (final w in workouts) {
+    print('   - ${w.name} (${w.status}) - ${w.startTime}');
+  }
+
+  return workouts;
 });
 
 /// Parameters for workout history query
@@ -211,19 +227,19 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       final workout = await _workoutManager.createWorkout('temp_user_id'); // TODO: Get actual user ID
       state = WorkoutSessionState.active(workout: workout);
     } catch (e) {
-      state = WorkoutSessionState.error(message: 'Failed to create workout: ${e.toString()}');
+      state = WorkoutSessionState.error(error: 'Failed to create workout: ${e.toString()}');
     }
   }
 
   /// Add exercise to current workout
   Future<void> addExercise(String exerciseId, {String? notes}) async {
     final currentWorkout = state.maybeWhen(
-      active: (workout, _, __, ___) => workout,
+      active: (workout, _, __) => workout,
       orElse: () => null,
     );
 
     if (currentWorkout == null) {
-      state = const WorkoutSessionState.error(message: 'No active workout');
+      state = const WorkoutSessionState.error(error: 'No active workout');
       return;
     }
 
@@ -235,7 +251,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       );
 
       state.maybeWhen(
-        active: (workout, exercises, sets, __) {
+        active: (workout, exercises, sets) {
           final updatedExercises = [...exercises, exerciseEntry];
           state = WorkoutSessionState.active(
             workout: workout,
@@ -246,7 +262,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         orElse: () {},
       );
     } catch (e) {
-      state = WorkoutSessionState.error(message: 'Failed to add exercise: ${e.toString()}');
+      state = WorkoutSessionState.error(error: 'Failed to add exercise: ${e.toString()}');
     }
   }
 
@@ -277,7 +293,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       );
 
       state.maybeWhen(
-        active: (workout, exercises, sets, __) {
+        active: (workout, exercises, sets) {
           final updatedSets = [...sets, workoutSet];
           state = WorkoutSessionState.active(
             workout: workout,
@@ -288,7 +304,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         orElse: () {},
       );
     } catch (e) {
-      state = WorkoutSessionState.error(message: 'Failed to add set: ${e.toString()}');
+      state = WorkoutSessionState.error(error: 'Failed to add set: ${e.toString()}');
     }
   }
 
@@ -298,7 +314,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       await _workoutManager.completeSet(setId);
 
       state.maybeWhen(
-        active: (workout, exercises, sets, __) {
+        active: (workout, exercises, sets) {
           final updatedSets = sets.map((set) {
             return set.id == setId ? set.copyWith(completed: true) : set;
           }).toList();
@@ -312,14 +328,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         orElse: () {},
       );
     } catch (e) {
-      state = WorkoutSessionState.error(message: 'Failed to complete set: ${e.toString()}');
+      state = WorkoutSessionState.error(error: 'Failed to complete set: ${e.toString()}');
     }
   }
 
   /// Pause workout
   Future<void> pauseWorkout() async {
     final currentWorkout = state.maybeWhen(
-      active: (workout, _, __, ___) => workout,
+      active: (workout, _, __) => workout,
       orElse: () => null,
     );
 
@@ -329,7 +345,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       await _workoutManager.pauseWorkout(currentWorkout.id);
 
       state.maybeWhen(
-        active: (workout, exercises, sets, __) {
+        active: (workout, exercises, sets) {
           state = WorkoutSessionState.paused(
             workout: workout,
             exerciseEntries: exercises,
@@ -339,14 +355,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         orElse: () {},
       );
     } catch (e) {
-      state = WorkoutSessionState.error(message: 'Failed to pause workout: ${e.toString()}');
+      state = WorkoutSessionState.error(error: 'Failed to pause workout: ${e.toString()}');
     }
   }
 
   /// Resume workout
   Future<void> resumeWorkout() async {
     final currentWorkout = state.maybeWhen(
-      paused: (workout, _, __, ___) => workout,
+      paused: (workout, _, __) => workout,
       orElse: () => null,
     );
 
@@ -356,7 +372,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       await _workoutManager.resumeWorkout(currentWorkout.id);
 
       state.maybeWhen(
-        paused: (workout, exercises, sets, __) {
+        paused: (workout, exercises, sets) {
           state = WorkoutSessionState.active(
             workout: workout,
             exerciseEntries: exercises,
@@ -366,15 +382,15 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         orElse: () {},
       );
     } catch (e) {
-      state = WorkoutSessionState.error(message: 'Failed to resume workout: ${e.toString()}');
+      state = WorkoutSessionState.error(error: 'Failed to resume workout: ${e.toString()}');
     }
   }
 
   /// Complete workout
   Future<void> completeWorkout({String? notes}) async {
     final currentWorkout = state.maybeWhen(
-      active: (workout, _, __, ___) => workout,
-      paused: (workout, _, __, ___) => workout,
+      active: (workout, _, __) => workout,
+      paused: (workout, _, __) => workout,
       orElse: () => null,
     );
 
@@ -382,29 +398,33 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
     try {
       await _workoutManager.completeWorkout(currentWorkout.id, notes: notes);
+      final exerciseList = state.maybeWhen<List<ExerciseEntry>>(
+        active: (_, exercises, __) => exercises,
+        paused: (_, exercises, __) => exercises,
+        orElse: () => <ExerciseEntry>[],
+      ) ?? <ExerciseEntry>[];
+
+      final setsList = state.maybeWhen<List<WorkoutSet>>(
+        active: (_, __, sets) => sets,
+        paused: (_, __, sets) => sets,
+        orElse: () => <WorkoutSet>[],
+      ) ?? <WorkoutSet>[];
+
       state = WorkoutSessionState.completed(
         workout: currentWorkout,
-        exerciseEntries: state.maybeWhen(
-          active: (_, exercises, __, ___) => exercises,
-          paused: (_, exercises, __, ___) => exercises,
-          orElse: () => [],
-        ),
-        workoutSets: state.maybeWhen(
-          active: (_, __, sets, ___) => sets,
-          paused: (_, __, sets, ___) => sets,
-          orElse: () => [],
-        ),
+        exerciseEntries: exerciseList,
+        workoutSets: setsList,
       );
     } catch (e) {
-      state = WorkoutSessionState.error(message: 'Failed to complete workout: ${e.toString()}');
+      state = WorkoutSessionState.error(error: 'Failed to complete workout: ${e.toString()}');
     }
   }
 
   /// Discard workout
   Future<void> discardWorkout() async {
     final currentWorkout = state.maybeWhen(
-      active: (workout, _, __, ___) => workout,
-      paused: (workout, _, __, ___) => workout,
+      active: (workout, _, __) => workout,
+      paused: (workout, _, __) => workout,
       orElse: () => null,
     );
 
@@ -414,7 +434,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       await _workoutManager.discardWorkout(currentWorkout.id);
       state = const WorkoutSessionState.discarded();
     } catch (e) {
-      state = WorkoutSessionState.error(message: 'Failed to discard workout: ${e.toString()}');
+      state = WorkoutSessionState.error(error: 'Failed to discard workout: ${e.toString()}');
     }
   }
 
@@ -530,7 +550,7 @@ class WorkoutSessionState {
       case WorkoutSessionStatus.discarded:
         return discarded?.call();
       case WorkoutSessionStatus.error:
-        return error?.call(error!);
+        return error?.call(this.error!);
     }
   }
 

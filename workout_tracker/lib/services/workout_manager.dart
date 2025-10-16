@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import 'package:workout_tracker/database/app_database.dart';
 import 'package:workout_tracker/models/workout.dart';
@@ -29,8 +31,9 @@ class WorkoutManager {
     final workoutName = _generateInitialWorkoutName();
     final now = DateTime.now();
 
+    final workoutId = _uuid.v4();
     final workoutCompanion = WorkoutsTableCompanion.insert(
-      id: _uuid.v4(),
+      id: workoutId,
       userId: userId,
       name: workoutName,
       startTime: now,
@@ -45,7 +48,7 @@ class WorkoutManager {
     await _database.workoutDao.createWorkout(workoutCompanion);
 
     // Start auto-save timer
-    _startAutoSaveTimer(workoutCompanion.id);
+    _startAutoSaveTimer(workoutId);
 
     // Get the created workout
     final workouts = await _database.workoutDao.getUserWorkouts(userId, limit: 1);
@@ -89,7 +92,10 @@ class WorkoutManager {
       );
 
       // Update workout with new name
-      await _database.workoutDao.updateWorkoutName(workoutId, workoutName);
+      await _database.workoutDao.updateWorkout(
+        workoutId,
+        WorkoutsTableCompanion(name: Value(workoutName)),
+      );
 
       return workoutName;
     } catch (e) {
@@ -308,7 +314,14 @@ class WorkoutManager {
     final now = DateTime.now();
     final workout = await _database.workoutDao.getWorkoutById(workoutId);
 
-    if (workout == null) return;
+    if (workout == null) {
+      debugPrint('⚠️ Workout $workoutId not found when trying to complete');
+      return;
+    }
+
+    debugPrint('✅ Completing workout: $workoutId (${workout.name})');
+    debugPrint('   User ID: ${workout.userId}');
+    debugPrint('   Start time: ${workout.startTime}');
 
     // Calculate duration
     final duration = now.difference(workout.startTime).inSeconds;
@@ -330,6 +343,26 @@ class WorkoutManager {
 
     // Final totals update
     await _updateWorkoutTotals(workoutId);
+
+    // Verify workout was saved
+    final completedWorkout = await _database.workoutDao.getWorkoutById(workoutId);
+    if (completedWorkout != null) {
+      debugPrint('✅ Workout saved successfully:');
+      debugPrint('   Status: ${completedWorkout.status}');
+      debugPrint('   Duration: ${completedWorkout.duration}s');
+      debugPrint('   Total sets: ${completedWorkout.totalSets}');
+      debugPrint('   Total exercises: ${completedWorkout.totalExercises}');
+      debugPrint('   Total volume: ${completedWorkout.totalVolume}');
+    } else {
+      debugPrint('❌ Failed to verify workout save!');
+    }
+
+    // Query all workouts for this user
+    final allWorkouts = await _database.workoutDao.getUserWorkouts(workout.userId);
+    debugPrint('📊 Total workouts in DB for user ${workout.userId}: ${allWorkouts.length}');
+    for (final w in allWorkouts) {
+      debugPrint('   - ${w.name} (${w.status}) - ${w.startTime}');
+    }
   }
 
   /// Discard workout

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
@@ -201,17 +202,16 @@ class AppDatabase extends _$AppDatabase {
 
   /// Open database connection
   static QueryExecutor _openConnection() {
-    if (Platform.isIOS || Platform.isAndroid) {
-      // Use file-based database on mobile
-      return LazyDatabase(() async {
-        final dbFolder = await getApplicationDocumentsDirectory();
-        final file = File(path.join(dbFolder.path, 'workout_tracker.sqlite'));
-        return NativeDatabase(file);
-      });
-    } else {
-      // Use memory database for testing
-      return DatabaseConnection(NativeDatabase.memory());
-    }
+    // Use file-based database for all platforms (including macOS)
+    return LazyDatabase(() async {
+      final dbFolder = await getApplicationDocumentsDirectory();
+      final file = File(path.join(dbFolder.path, 'workout_tracker.sqlite'));
+
+      // Log database location for debugging
+      debugPrint('📁 Database location: ${file.path}');
+
+      return NativeDatabase(file);
+    });
   }
 
   /// Clean up database connection
