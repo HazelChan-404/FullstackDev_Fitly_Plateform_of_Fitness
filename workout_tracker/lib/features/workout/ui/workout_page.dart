@@ -6,10 +6,9 @@ import '../widgets/start_workout_button.dart';
 import '../widgets/routine_template_panel.dart';
 import '../widgets/workout_history_calendar.dart';
 import '../widgets/workout_history_panel.dart';
-import '../models/workout_category.dart';
-import '../widgets/workout_category_selection_dialog.dart';
 import 'package:workout_tracker/providers/workout_providers.dart';
 import 'package:workout_tracker/database/app_database.dart';
+import '../screens/workout_details_screen.dart';
 
 class WorkoutPage extends ConsumerWidget {
   const WorkoutPage({super.key});
@@ -158,129 +157,21 @@ class WorkoutPage extends ConsumerWidget {
   }
 
   void _showWorkoutDetailsFromDatabase(BuildContext context, Workout workout) {
-    showDialog(
-      context: context,
-      builder: (context) => Consumer(
-        builder: (context, ref, child) {
-          final workoutDetailsAsync = ref.watch(workoutWithDetailsProvider(workout.id));
-
-          return AlertDialog(
-            title: Text(workout.name),
-            content: workoutDetailsAsync.when(
-              data: (workoutDetails) {
-                if (workoutDetails == null) {
-                  return const Text('Workout details not found');
-                }
-
-                return SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildDetailRow(
-                          Icons.calendar_today, 'Date', _formatDate(workout.startTime ?? DateTime.now())),
-                      if (workout.startTime != null && workout.endTime != null)
-                        _buildDetailRow(
-                            Icons.timer, 'Duration', _formatDuration(workout.endTime!.difference(workout.startTime!))),
-                      _buildDetailRow(
-                          Icons.info, 'Status', workout.status),
-                      _buildDetailRow(
-                          Icons.fitness_center, 'Exercises', '${workoutDetails.exerciseEntries.length}'),
-                      _buildDetailRow(
-                          Icons.list, 'Total Sets', '${workoutDetails.totalSets}'),
-                      if (workout.notes != null && workout.notes!.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 16.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Notes:',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(workout.notes!),
-                            ],
-                          ),
-                        ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'Exercises:',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                      ),
-                      const SizedBox(height: 8),
-                      ...workoutDetails.exerciseEntries.map((entryWithSets) {
-                        // entryWithSets is ExerciseEntryWithSets which contains entry and sets
-                        final exerciseEntry = entryWithSets.entry;
-                        final exerciseSets = entryWithSets.sets;
-
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  exerciseEntry.exerciseId, // TODO: Should fetch exercise name
-                                  style: const TextStyle(fontWeight: FontWeight.w600),
-                                ),
-                                const SizedBox(height: 8),
-                                ...exerciseSets.asMap().entries.map((entry) {
-                                  final index = entry.key;
-                                  final set = entry.value;
-                                  return Padding(
-                                    padding: const EdgeInsets.only(bottom: 4),
-                                    child: Text(
-                                      'Set ${index + 1}: ${_formatSetDetails(set)}',
-                                      style: TextStyle(
-                                        color: Colors.grey.shade700,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  );
-                                }),
-                                if (exerciseEntry.notes != null && exerciseEntry.notes!.isNotEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 4),
-                                    child: Text(
-                                      'Note: ${exerciseEntry.notes}',
-                                      style: TextStyle(
-                                        color: Colors.grey.shade600,
-                                        fontSize: 12,
-                                        fontStyle: FontStyle.italic,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
-                    ],
-                  ),
-                );
-              },
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24.0),
-                  child: CircularProgressIndicator(),
-                ),
-              ),
-              error: (error, _) => Center(
-                child: Text('Error loading workout details: $error'),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Close'),
-              ),
-            ],
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) => WorkoutDetailsScreen(
+          workout: workout,
+        ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.0, 1.0),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeInOut,
+            )),
+            child: child,
           );
         },
       ),

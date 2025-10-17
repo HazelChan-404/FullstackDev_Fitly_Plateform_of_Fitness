@@ -143,7 +143,7 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
   /// Get all workouts for a user
   Future<List<Workout>> getUserWorkouts(String userId, {int? limit}) {
     final query = select(workoutsTable)
-      ..where((tbl) => tbl.userId.equals(userId))
+      ..where((tbl) => tbl.userId.equals(userId) & tbl.status.isNotIn(['discarded']))
       ..orderBy([(tbl) => OrderingTerm.desc(tbl.startTime)]);
 
     if (limit != null) {
@@ -195,7 +195,9 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
     return (select(workoutsTable)
           ..where((tbl) =>
             tbl.userId.equals(userId) &
-            tbl.startTime.isBetweenValues(startDate, endDate)))
+            tbl.startTime.isBetweenValues(startDate, endDate) &
+            tbl.status.isNotIn(['discarded']))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.startTime)]))
         .get();
   }
 }

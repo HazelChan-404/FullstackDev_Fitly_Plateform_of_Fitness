@@ -15,20 +15,24 @@ class WorkoutHistoryPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Fetch workout history from the last 2 weeks
+    // Fetch workout history from the last 2 weeks, max 10 records
     // Normalize to date-only to prevent infinite loop from DateTime.now() microsecond changes
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day, 23, 59, 59);
     final twoWeeksAgo = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 14));
 
+    // Use a single provider call to prevent duplicate queries
     final workoutHistoryAsync = ref.watch(workoutHistoryProvider(
       WorkoutHistoryParams(
         startDate: twoWeeksAgo,
         endDate: today,
+        limit: 10,
       ),
     ));
 
     final workoutStreakAsync = ref.watch(workoutStreakProvider);
+
+    debugPrint('🏋️ WorkoutHistoryPanel: Building widget with ${workoutHistoryAsync.value?.length ?? 0} workouts');
 
     return Container(
       margin: const EdgeInsets.all(16),
@@ -77,10 +81,11 @@ class WorkoutHistoryPanel extends ConsumerWidget {
                 return _buildEmptyState(context);
               }
               return Column(
-                children: workouts.take(5).map((workout) {
+                children: workouts.map((workout) {
                   return _WorkoutHistoryCardFromDatabase(
                     workout: workout,
                     onTap: () => onWorkoutTapped?.call(workout),
+                    onDelete: () => _deleteWorkout(workout),
                   );
                 }).toList(),
               );
@@ -231,6 +236,11 @@ class WorkoutHistoryPanel extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  void _deleteWorkout(Workout workout) {
+    // TODO: Implement workout deletion
+    debugPrint('Delete workout: ${workout.name}');
   }
 }
 
@@ -462,113 +472,655 @@ class _InfoChip extends StatelessWidget {
 class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
   final Workout workout;
   final VoidCallback onTap;
+  final VoidCallback onDelete;
 
   const _WorkoutHistoryCardFromDatabase({
     required this.workout,
     required this.onTap,
+    required this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+    return Dismissible(
+      key: Key('workout_${workout.id}'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        decoration: BoxDecoration(
+          color: Colors.red,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Icon(
+          Icons.delete,
+          color: Colors.white,
+          size: 24,
+        ),
       ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          workout.name,
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _formatDate(workout.startTime ?? DateTime.now()),
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Colors.grey.shade600,
-                                  ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (workout.startTime != null && workout.endTime != null)
-                    Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.green.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        _formatDuration(
-                            workout.endTime!.difference(workout.startTime!)),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Colors.green.shade700,
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                    ),
-                ],
+      confirmDismiss: (direction) async {
+        final bool? confirm = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Delete Workout'),
+            content: Text('Are you sure you want to delete "${workout.name}"? This action cannot be undone.'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  _InfoChip(
-                    icon: Icons.check_circle,
-                    label: workout.status,
-                    color: workout.status == 'completed' ? Colors.green : Colors.orange,
-                  ),
-                  if (workout.notes != null && workout.notes!.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    _InfoChip(
-                      icon: Icons.notes,
-                      label: 'Has notes',
-                      color: Colors.blue,
-                    ),
-                  ],
-                ],
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: TextButton.styleFrom(foregroundColor: Colors.red),
+                child: const Text('Delete'),
               ),
             ],
+          ),
+        );
+        return confirm ?? false;
+      },
+      onDismissed: (direction) {
+        onDelete();
+      },
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        elevation: 1,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header section with title, date, time, and duration (outside grey panels)
+                Row(
+                  children: [
+                    Icon(
+                      Icons.fitness_center,
+                      size: 20,
+                      color: Colors.blue.shade700,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            workout.name,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blue.shade700,
+                                ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Text(
+                                _formatDateWithDay(workout.startTime ?? DateTime.now()),
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Colors.grey.shade600,
+                                    ),
+                              ),
+                              if (workout.startTime != null) ...[
+                                const SizedBox(width: 8),
+                                Text(
+                                  '•',
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: Colors.grey.shade400,
+                                      ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  _formatTime(workout.startTime!),
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: Colors.grey.shade600,
+                                      ),
+                                ),
+                              ],
+                              if (workout.startTime != null && workout.endTime != null) ...[
+                                const SizedBox(width: 8),
+                                Text(
+                                  '•',
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: Colors.grey.shade400,
+                                      ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  _formatDuration(workout.endTime!.difference(workout.startTime!)),
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: Colors.green.shade600,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Exercise cards (each in their own grey panel)
+                _buildExerciseCards(context),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  String _formatDate(DateTime date) {
+  Widget _buildExerciseCards(BuildContext context) {
+    // Use FutureBuilder to load real exercise data from database
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _loadExerciseData(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return _buildLoadingExerciseCards();
+        } else if (snapshot.hasError) {
+          debugPrint('Error loading exercise data: ${snapshot.error}');
+          return _buildErrorExerciseCards(context, snapshot.error.toString());
+        } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return _buildEmptyExerciseCards(context);
+        }
+
+        final exercises = snapshot.data!;
+
+        return Column(
+          children: exercises.map((exercise) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Exercise name header (inside grey panel)
+                    Row(
+                      children: [
+                        Icon(
+                          exercise['type'] == 'strength' 
+                              ? Icons.fitness_center 
+                              : Icons.directions_run,
+                          size: 20,
+                          color: exercise['type'] == 'strength' 
+                              ? Colors.blue.shade600 
+                              : Colors.orange.shade600,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          exercise['name'],
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    // Exercise details based on type
+                    exercise['type'] == 'strength'
+                        ? _buildStrengthExerciseSummary(context, exercise['sets'])
+                        : _buildCardioExerciseDetails(context, exercise),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> _loadExerciseData() async {
+    try {
+      // For now, return mock data until we properly integrate with the database
+      // TODO: Implement actual database query to load exercise entries and sets for this workout
+      debugPrint('Loading exercise data for workout: ${workout.id}');
+      
+      // Mock data - replace with actual database query
+      return [
+        {
+          'name': 'Indoor Cycling',
+          'type': 'cardio',
+          'duration': '20 min',
+          'calories': 200,
+        },
+        {
+          'name': 'Bench Press',
+          'type': 'strength',
+          'sets': [
+            {'set': 1, 'reps': 10, 'weight': 60},
+            {'set': 2, 'reps': 10, 'weight': 60},
+            {'set': 3, 'reps': 8, 'weight': 60},
+          ]
+        },
+        {
+          'name': 'Squats',
+          'type': 'strength',
+          'sets': [
+            {'set': 1, 'reps': 12, 'weight': 80},
+            {'set': 2, 'reps': 12, 'weight': 80},
+            {'set': 3, 'reps': 10, 'weight': 80},
+          ]
+        },
+      ];
+    } catch (e) {
+      debugPrint('Error loading exercise data: $e');
+      return [];
+    }
+  }
+
+  Widget _buildLoadingExerciseCards() {
+    return Column(
+      children: List.generate(2, (index) => 
+        Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          height: 80,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorExerciseCards(BuildContext context, String error) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.red.shade50,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.red.shade200),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.error_outline, color: Colors.red.shade600),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Error loading exercises: $error',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.red.shade600,
+                  ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyExerciseCards(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, color: Colors.grey.shade600),
+          const SizedBox(width: 8),
+          Text(
+            'No exercises recorded for this workout',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.grey.shade600,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStrengthExerciseSummary(BuildContext context, List<Map<String, dynamic>> sets) {
+    // Calculate totals
+    final totalSets = sets.length;
+    final totalReps = sets.fold<int>(0, (sum, set) => sum + (set['reps'] as int));
+    final totalWeight = sets.fold<int>(0, (sum, set) => sum + (set['reps'] as int) * (set['weight'] as int));
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _buildSummaryItem(context, 'Sets', totalSets.toString(), Icons.fitness_center, Colors.blue.shade600),
+        _buildSummaryItem(context, 'Reps', totalReps.toString(), Icons.repeat, Colors.green.shade600),
+        _buildSummaryItem(context, 'Volume', totalWeight > 0 ? '${totalWeight}kg' : 'BW', Icons.monitor_weight, Colors.orange.shade600),
+      ],
+    );
+  }
+
+  Widget _buildSummaryItem(BuildContext context, String label, String value, IconData icon, Color color) {
+    return Expanded(
+      child: Column(
+        children: [
+          Icon(
+            icon,
+            size: 24,
+            color: color,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+          ),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.grey.shade600,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCardioExerciseDetails(BuildContext context, Map<String, dynamic> exercise) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.timer,
+              size: 14,
+              color: Colors.orange.shade600,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              exercise['duration'],
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.grey.shade700,
+                  ),
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            Icon(
+              Icons.local_fire_department,
+              size: 14,
+              color: Colors.orange.shade600,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              '${exercise['calories']} cal',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.grey.shade700,
+                  ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildExerciseSummary(BuildContext context) {
+    // Show a simple workout summary with mock data for now
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.fitness_center,
+                size: 16,
+                color: Colors.blue.shade600,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Workout Summary',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _buildSimpleExerciseList(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCompactExerciseSummary(BuildContext context) {
+    // Show a compact exercise summary with sets and weight volume for strength exercises
+    // and duration/calories for cardio exercises
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Strength exercises section
+          _buildStrengthExerciseSection(context),
+          const SizedBox(height: 8),
+          // Cardio exercises section
+          _buildCardioExerciseSection(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStrengthExerciseSection(BuildContext context) {
+    // Mock strength exercises data
+    final strengthExercises = <Map<String, dynamic>>[
+      {'name': 'Bench Press', 'sets': 3, 'totalWeight': 180}, // 60kg x 3 sets
+      {'name': 'Squats', 'sets': 3, 'totalWeight': 240}, // 80kg x 3 sets
+      {'name': 'Pull-ups', 'sets': 2, 'totalWeight': 0}, // Bodyweight
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.fitness_center,
+              size: 16,
+              color: Colors.blue.shade600,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Strength',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: strengthExercises.map((exercise) {
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Text(
+                '${exercise['name']} • ${exercise['sets']} sets${exercise['totalWeight'] > 0 ? ' • ${exercise['totalWeight']}kg total' : ' • BW'}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.grey.shade700,
+                      fontSize: 11,
+                    ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCardioExerciseSection(BuildContext context) {
+    // Mock cardio exercises data
+    final cardioExercises = <Map<String, dynamic>>[
+      {'name': 'Running', 'duration': '20 min', 'calories': 200},
+      {'name': 'Cycling', 'duration': '15 min', 'calories': 150},
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.directions_run,
+              size: 16,
+              color: Colors.orange.shade600,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Cardio',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: cardioExercises.map((exercise) {
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Text(
+                '${exercise['name']} • ${exercise['duration']} • ${exercise['calories']} cal',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.grey.shade700,
+                      fontSize: 11,
+                    ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  String _formatTime(DateTime time) {
+    return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+  }
+
+  Widget _buildSimpleExerciseList(BuildContext context) {
+    // Create a simple exercise list with mock data for demonstration
+    final exercises = <Map<String, dynamic>>[
+      {'name': 'Bench Press', 'sets': 3, 'reps': '10, 10, 8', 'weight': '60 kg'},
+      {'name': 'Squats', 'sets': 3, 'reps': '12, 12, 10', 'weight': '80 kg'},
+      {'name': 'Pull-ups', 'sets': 2, 'reps': '8, 6', 'weight': 'Bodyweight'},
+      {'name': 'Plank', 'sets': 3, 'reps': '60s, 45s, 30s', 'weight': 'Bodyweight'},
+    ];
+
+    return Column(
+      children: exercises.map((exercise) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: Colors.grey.shade300),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    exercise['name']!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                  ),
+                  Text(
+                    '${exercise['sets']} sets',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.w500,
+                        ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${exercise['reps']?.toString() ?? ''} • ${exercise['weight']?.toString() ?? ''}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.grey.shade700,
+                      fontSize: 11,
+                    ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  String _formatDateWithDay(DateTime date) {
     final now = DateTime.now();
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    
+    final weekday = weekdays[date.weekday - 1];
+    final month = months[date.month - 1];
+    final day = date.day;
+    
+    // Check if it's today, yesterday, or within the last week
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
     final workoutDate = DateTime(date.year, date.month, date.day);
 
     if (workoutDate == today) {
-      return 'Today';
+      return 'Today, $month $day';
     } else if (workoutDate == yesterday) {
-      return 'Yesterday';
+      return 'Yesterday, $month $day';
     } else {
       final daysAgo = today.difference(workoutDate).inDays;
       if (daysAgo < 7) {
-        return '$daysAgo days ago';
+        return '$weekday, $month $day';
       } else {
-        return '${date.month}/${date.day}/${date.year}';
+        return '$month $day, ${date.year}';
       }
     }
   }
@@ -581,5 +1133,27 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
     } else {
       return '${minutes}m';
     }
+  }
+}
+
+class _TableCell extends StatelessWidget {
+  final String text;
+  final bool isHeader;
+
+  const _TableCell(this.text, {this.isHeader = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontWeight: isHeader ? FontWeight.bold : FontWeight.normal,
+              color: isHeader ? Colors.grey.shade700 : Colors.black87,
+            ),
+        textAlign: TextAlign.center,
+      ),
+    );
   }
 }

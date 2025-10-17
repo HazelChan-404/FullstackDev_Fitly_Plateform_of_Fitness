@@ -377,17 +377,16 @@ class WorkoutManager {
     }
   }
 
-  /// Discard workout
+  /// Discard workout (completely delete from database)
   Future<void> discardWorkout(String workoutId) async {
     _stopAutoSaveTimer();
 
-    await _database.workoutDao.updateWorkout(
-      workoutId,
-      WorkoutsTableCompanion(
-        status: Value(WorkoutStatus.discarded.name),
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
+    debugPrint('🗑️ Discarding workout: $workoutId - completely removing from database');
+    
+    // Completely delete the workout from database (cascade delete will remove related entries and sets)
+    await _database.workoutDao.deleteWorkout(workoutId);
+    
+    debugPrint('✅ Workout $workoutId has been completely deleted from database');
   }
 
   /// Get workout with all exercises and sets
@@ -443,11 +442,16 @@ class WorkoutManager {
     DateTime? endDate,
   }) async {
     if (startDate != null && endDate != null) {
-      return await _database.workoutDao.getWorkoutsByDateRange(
+      final workouts = await _database.workoutDao.getWorkoutsByDateRange(
         userId,
         startDate,
         endDate,
       );
+      // Apply limit if specified
+      if (limit != null && workouts.length > limit) {
+        return workouts.take(limit).toList();
+      }
+      return workouts;
     }
 
     return await _database.workoutDao.getUserWorkouts(userId, limit: limit);

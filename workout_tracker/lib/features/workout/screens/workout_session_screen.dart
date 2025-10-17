@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../providers/workout_providers.dart';
 import '../../../providers/database_providers.dart';
-import '../widgets/exercise_search_dialog.dart';
+import '../widgets/exercise_search_dialog.dart' as ui;
 import '../widgets/bodyweight_set_row.dart';
 import '../widgets/interval_set_row.dart';
+import '../../../database/app_database.dart';
 
 class WorkoutSessionScreen extends ConsumerStatefulWidget {
   final String? routineName;
@@ -86,9 +87,9 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
   }
 
   Future<void> _addExercise() async {
-    final Exercise? selectedExercise = await showDialog<Exercise>(
+    final ui.Exercise? selectedExercise = await showDialog<ui.Exercise>(
       context: context,
-      builder: (context) => const ExerciseSearchDialog(),
+      builder: (context) => const ui.ExerciseSearchDialog(),
     );
 
     if (selectedExercise != null && _activeWorkoutId != null) {
@@ -96,24 +97,54 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
         // Find matching exercise in database by name
         final database = ref.read(databaseProvider);
         final dbExercises = await database.exerciseDao.getAllExercises();
-        final dbExercise = dbExercises.firstWhere(
-          (e) => e.name.toLowerCase() == selectedExercise.name.toLowerCase(),
-          orElse: () => dbExercises.first, // Fallback to first exercise
-        );
+        
+        // Try to find exact match first, then partial match, then category-based matching
+        Exercise? dbExercise;
+        try {
+          dbExercise = dbExercises.firstWhere(
+            (e) => e.name.toLowerCase() == selectedExercise.name.toLowerCase(),
+          );
+        } catch (e) {
+          // If exact match not found, try partial match
+          try {
+            dbExercise = dbExercises.firstWhere(
+              (e) => e.name.toLowerCase().contains(selectedExercise.name.toLowerCase()) ||
+                     selectedExercise.name.toLowerCase().contains(e.name.toLowerCase()),
+            );
+          } catch (e) {
+            // If still not found, try category-based matching
+            try {
+              dbExercise = dbExercises.firstWhere(
+                (e) => _isExerciseMatch(selectedExercise.name, e.name, selectedExercise.type),
+              );
+            } catch (e) {
+              // If still not found, try to find a similar exercise by keywords
+              dbExercise = _findSimilarExercise(selectedExercise.name, dbExercises);
+              
+              if (dbExercise == null) {
+                debugPrint('❌ No matching exercise found for "${selectedExercise.name}" in database');
+                debugPrint('   Available exercises: ${dbExercises.map((e) => e.name).toList()}');
+                
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Exercise "${selectedExercise.name}" not found in database'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+                return;
+              }
+            }
+          }
+        }
 
-        // Add exercise to workout in database
-        final workoutManager = ref.read(workoutManagerProvider);
-        final exerciseEntry = await workoutManager.addExerciseToWorkout(
-          _activeWorkoutId!,
-          dbExercise.id,
-        );
-
-        // Update UI state
+        // Update UI state - DON'T save to database yet, only save when workout is completed
         setState(() {
           // Determine the default set based on exercise type
           ExerciseSet defaultSet;
           switch (selectedExercise.type) {
-            case ExerciseType.cardio:
+            case ui.ExerciseType.cardio:
               defaultSet = ExerciseSet(
                 reps: 1,
                 weight: 0,
@@ -122,7 +153,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                 calories: 200, // Default 200 calories
               );
               break;
-            case ExerciseType.hiit:
+            case ui.ExerciseType.hiit:
               defaultSet = ExerciseSet(
                 reps: 1,
                 weight: 0,
@@ -132,14 +163,14 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                 restDuration: 15.0, // 15 seconds rest
               );
               break;
-            case ExerciseType.bodyweight:
+            case ui.ExerciseType.bodyweight:
               defaultSet = ExerciseSet(
                 reps: 10,
                 weight: 0,
                 isCompleted: false,
               );
               break;
-            case ExerciseType.strength:
+            case ui.ExerciseType.strength:
             default:
               defaultSet = ExerciseSet(
                 reps: 10,
@@ -149,10 +180,19 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
               break;
           }
 
+          // Create a hybrid exercise object that has both UI and database properties
+          final hybridExercise = HybridExercise(
+            id: dbExercise!.id,
+            name: dbExercise.name,
+            category: dbExercise.category,
+            equipment: dbExercise.equipment ?? 'None',
+            type: selectedExercise.type,
+          );
+
           _exercises.add(WorkoutExercise(
-            exercise: selectedExercise,
+            exercise: hybridExercise,
             sets: [defaultSet],
-            exerciseEntryId: exerciseEntry.id, // Store the database ID
+            exerciseEntryId: null, // Don't set database ID until workout is completed
           ));
         });
       } catch (e) {
@@ -184,7 +224,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
 
       // Create set based on exercise type
       switch (exerciseType) {
-        case ExerciseType.cardio:
+        case ui.ExerciseType.cardio:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: 1,
             weight: 0,
@@ -193,7 +233,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
             calories: previousSet?.calories ?? 200,
           ));
           break;
-        case ExerciseType.hiit:
+        case ui.ExerciseType.hiit:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: 1,
             weight: 0,
@@ -203,14 +243,14 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
             restDuration: previousSet?.restDuration ?? 15.0,
           ));
           break;
-        case ExerciseType.bodyweight:
+        case ui.ExerciseType.bodyweight:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: previousSet?.reps ?? 10,
             weight: 0,
             isCompleted: false,
           ));
           break;
-        case ExerciseType.strength:
+        case ui.ExerciseType.strength:
         default:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: previousSet?.reps ?? 10,
@@ -228,11 +268,38 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
     });
   }
 
-  void _toggleSetCompletion(int exerciseIndex, int setIndex) {
+  void _toggleSetCompletion(int exerciseIndex, int setIndex) async {
     setState(() {
       _exercises[exerciseIndex].sets[setIndex].isCompleted =
           !_exercises[exerciseIndex].sets[setIndex].isCompleted;
     });
+
+    // Update exercise entry completion in database
+    if (_exercises[exerciseIndex].exerciseEntryId != null) {
+      try {
+        final workoutManager = ref.read(workoutManagerProvider);
+        final exerciseEntryId = _exercises[exerciseIndex].exerciseEntryId!;
+        
+        // Get all sets for this exercise entry to check completion status
+        final database = ref.read(databaseProvider);
+        final allSets = await database.workoutSetDao.getExerciseEntrySets(exerciseEntryId);
+        final completedSets = allSets.where((s) => s.completed).length;
+        
+        // Update exercise entry completion based on whether any sets are completed
+        if (completedSets > 0) {
+          // Mark the specific set as completed in database
+          final set = _exercises[exerciseIndex].sets[setIndex];
+          final workoutSets = await database.workoutSetDao.getExerciseEntrySets(exerciseEntryId);
+          final matchingSet = workoutSets.isNotEmpty ? workoutSets[setIndex] : null;
+          
+          if (matchingSet != null) {
+            await workoutManager.completeSet(matchingSet.id);
+          }
+        }
+      } catch (e) {
+        debugPrint('Error updating exercise completion: $e');
+      }
+    }
   }
 
   void _updateSetReps(int exerciseIndex, int setIndex, int reps) {
@@ -278,12 +345,25 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
   }
 
   Future<void> _finishWorkout() async {
-    final result = await showDialog<Map<String, dynamic>?>(
-      context: context,
-      builder: (context) => _FinishWorkoutDialog(
-        workoutName: _workoutNameController.text,
-        elapsedTime: _elapsedTime,
-        exercises: _exercises,
+    final result = await Navigator.of(context).push<Map<String, dynamic>>(
+      PageRouteBuilder<Map<String, dynamic>>(
+        pageBuilder: (context, animation, secondaryAnimation) => _FinishWorkoutDialog(
+          workoutName: _workoutNameController.text,
+          elapsedTime: _elapsedTime,
+          exercises: _exercises,
+        ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.0, 1.0),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeInOut,
+            )),
+            child: child,
+          );
+        },
       ),
     );
 
@@ -291,14 +371,20 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
       setState(() => _isSaving = true);
 
       try {
-        // Update workout name if changed
-        final updatedName = result['workoutName'] as String?;
-        if (updatedName != null && updatedName != _workoutNameController.text) {
-          _workoutNameController.text = updatedName;
-          // Update workout name in database
+        // Get the final workout name from dialog
+        final finalWorkoutName = result['workoutName'] as String?;
+        debugPrint('🏋️ Final workout name from dialog: $finalWorkoutName');
+        debugPrint('🏋️ Current workout name in controller: ${_workoutNameController.text}');
+        
+        if (finalWorkoutName != null && finalWorkoutName.isNotEmpty) {
+          // Update the controller and database with the final name
+          _workoutNameController.text = finalWorkoutName;
+          
           if (_activeWorkoutId != null) {
             final workoutManager = ref.read(workoutManagerProvider);
-            await workoutManager.updateWorkoutName(_activeWorkoutId!, updatedName);
+            debugPrint('🏋️ Updating workout name in database: $_activeWorkoutId -> "$finalWorkoutName"');
+            await workoutManager.updateWorkoutName(_activeWorkoutId!, finalWorkoutName);
+            debugPrint('🏋️ Workout name updated successfully');
           }
         }
 
@@ -318,6 +404,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
           context.pop();
         }
       } catch (e) {
+        debugPrint('❌ Error finishing workout: $e');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -341,9 +428,26 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
 
     final workoutManager = ref.read(workoutManagerProvider);
 
-    // Save sets for each exercise (exercises already saved in _addExercise)
+    // First save all exercises to database (only when workout is completed)
+    for (int i = 0; i < _exercises.length; i++) {
+      final workoutExercise = _exercises[i];
+      
+      // Save exercise to database and get the exercise entry ID
+      final exerciseEntry = await workoutManager.addExerciseToWorkout(
+        _activeWorkoutId!,
+        workoutExercise.exercise.id,
+      );
+      
+      // Update the exercise with the database ID
+      _exercises[i] = WorkoutExercise(
+        exercise: workoutExercise.exercise,
+        sets: workoutExercise.sets,
+        exerciseEntryId: exerciseEntry.id,
+      );
+    }
+
+    // Now save all sets for each exercise
     for (final workoutExercise in _exercises) {
-      // Skip if exercise entry ID is not set
       if (workoutExercise.exerciseEntryId == null) continue;
 
       // Add each set
@@ -352,11 +456,11 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
 
         // Determine set type based on exercise
         String setType = 'strength';
-        if (workoutExercise.exercise.type == ExerciseType.cardio) {
+        if (workoutExercise.exercise.type == ui.ExerciseType.cardio) {
           setType = 'cardio';
-        } else if (workoutExercise.exercise.type == ExerciseType.hiit) {
+        } else if (workoutExercise.exercise.type == ui.ExerciseType.hiit) {
           setType = 'hiit';
-        } else if (workoutExercise.exercise.type == ExerciseType.bodyweight) {
+        } else if (workoutExercise.exercise.type == ui.ExerciseType.bodyweight) {
           setType = 'bodyweight';
         }
 
@@ -434,6 +538,178 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
     } else {
       return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
     }
+  }
+
+  // Enhanced exercise matching logic
+  bool _isExerciseMatch(String uiName, String dbName, ui.ExerciseType uiType) {
+    final uiNameLower = uiName.toLowerCase();
+    final dbNameLower = dbName.toLowerCase();
+    
+    // Direct match
+    if (uiNameLower == dbNameLower) return true;
+    
+    // Check for common exercise variations
+    final variations = _getExerciseVariations(uiNameLower);
+    if (variations.contains(dbNameLower)) return true;
+    
+    // Check for muscle group matching
+    final uiMuscleGroups = _extractMuscleGroups(uiNameLower);
+    final dbMuscleGroups = _extractMuscleGroups(dbNameLower);
+    
+    if (uiMuscleGroups.isNotEmpty && dbMuscleGroups.isNotEmpty) {
+      // If they share at least one muscle group and same exercise type, consider it a match
+      final hasCommonMuscleGroup = uiMuscleGroups.any((group) => dbMuscleGroups.contains(group));
+      return hasCommonMuscleGroup && _isSameExerciseType(uiType, dbName);
+    }
+    
+    return false;
+  }
+
+  Exercise? _findSimilarExercise(String uiName, List<Exercise> dbExercises) {
+    final uiNameLower = uiName.toLowerCase();
+    
+    // Try to find the best match based on keywords and muscle groups
+    Exercise? bestMatch;
+    int bestScore = 0;
+    
+    for (final dbExercise in dbExercises) {
+      int score = 0;
+      final dbNameLower = dbExercise.name.toLowerCase();
+      
+      // Exact match gets highest score
+      if (uiNameLower == dbNameLower) {
+        return dbExercise;
+      }
+      
+      // Contains match
+      if (uiNameLower.contains(dbNameLower) || dbNameLower.contains(uiNameLower)) {
+        score += 50;
+      }
+      
+      // Keyword matching
+      final uiKeywords = _extractKeywords(uiNameLower);
+      final dbKeywords = _extractKeywords(dbNameLower);
+      final commonKeywords = uiKeywords.where((keyword) => dbKeywords.contains(keyword)).length;
+      score += commonKeywords * 10;
+      
+      // Muscle group matching
+      final uiMuscleGroups = _extractMuscleGroups(uiNameLower);
+      final dbMuscleGroups = _extractMuscleGroups(dbNameLower);
+      final commonMuscleGroups = uiMuscleGroups.where((group) => dbMuscleGroups.contains(group)).length;
+      score += commonMuscleGroups * 20;
+      
+      // Category matching
+      if (uiMuscleGroups.contains('leg') && dbExercise.category.toLowerCase().contains('leg')) {
+        score += 15;
+      }
+      if (uiMuscleGroups.contains('arm') && (dbExercise.category.toLowerCase().contains('arm') || dbExercise.category.toLowerCase().contains('upper'))) {
+        score += 15;
+      }
+      
+      if (score > bestScore && score >= 30) { // Minimum threshold for matching
+        bestScore = score;
+        bestMatch = dbExercise;
+      }
+    }
+    
+    return bestMatch;
+  }
+
+  List<String> _getExerciseVariations(String exerciseName) {
+    final variations = <String>{};
+    
+    // Add common variations
+    if (exerciseName.contains('leg press')) {
+      variations.addAll(['squat', 'leg press', 'squat machine']);
+    }
+    if (exerciseName.contains('bicep curl')) {
+      variations.addAll(['bicep curl', 'dumbbell curl', 'barbell curl', 'curl']);
+    }
+    if (exerciseName.contains('tricep')) {
+      variations.addAll(['tricep', 'triceps', 'tricep extension', 'tricep pushdown']);
+    }
+    if (exerciseName.contains('shoulder')) {
+      variations.addAll(['shoulder press', 'overhead press', 'military press']);
+    }
+    if (exerciseName.contains('chest')) {
+      variations.addAll(['bench press', 'chest press', 'push up']);
+    }
+    if (exerciseName.contains('deadlift')) {
+      variations.addAll(['deadlift', 'squat', 'lift']);
+    }
+    
+    return variations.toList();
+  }
+
+  List<String> _extractKeywords(String exerciseName) {
+    final keywords = <String>{};
+    final allKeywords = [
+      'press', 'curl', 'extension', 'fly', 'raise', 'row', 'pull', 'push',
+      'squat', 'deadlift', 'lunge', 'plank', 'crunch', 'leg', 'arm', 'chest',
+      'back', 'shoulder', 'bicep', 'tricep', 'core', 'abs', 'glute', 'hip',
+      'calf', 'forearm', 'dumbbell', 'barbell', 'machine', 'cable'
+    ];
+    
+    for (final keyword in allKeywords) {
+      if (exerciseName.contains(keyword)) {
+        keywords.add(keyword);
+      }
+    }
+    
+    return keywords.toList();
+  }
+
+  List<String> _extractMuscleGroups(String exerciseName) {
+    final muscleGroups = <String>{};
+    
+    // Lower body
+    if (exerciseName.contains(RegExp(r'leg|squat|lunge|calf|glute|hip|quad|hamstring'))) {
+      muscleGroups.add('leg');
+    }
+    
+    // Upper body - arms
+    if (exerciseName.contains(RegExp(r'bicep|tricep|forearm|curl|extension'))) {
+      muscleGroups.add('arm');
+    }
+    
+    // Upper body - chest
+    if (exerciseName.contains(RegExp(r'chest|bench|press|fly|push'))) {
+      muscleGroups.add('chest');
+    }
+    
+    // Upper body - back
+    if (exerciseName.contains(RegExp(r'back|row|pull|deadlift|lat'))) {
+      muscleGroups.add('back');
+    }
+    
+    // Upper body - shoulders
+    if (exerciseName.contains(RegExp(r'shoulder|overhead|military|raise'))) {
+      muscleGroups.add('shoulder');
+    }
+    
+    // Core
+    if (exerciseName.contains(RegExp(r'core|abs|crunch|plank|sit'))) {
+      muscleGroups.add('core');
+    }
+    
+    return muscleGroups.toList();
+  }
+
+  bool _isSameExerciseType(ui.ExerciseType uiType, String dbName) {
+    final dbNameLower = dbName.toLowerCase();
+    
+    switch (uiType) {
+      case ui.ExerciseType.cardio:
+        return dbNameLower.contains(RegExp(r'run|cycle|cardio|row|walk|swim|bike'));
+      case ui.ExerciseType.strength:
+        return dbNameLower.contains(RegExp(r'press|curl|lift|squat|deadlift|row|pull'));
+      case ui.ExerciseType.bodyweight:
+        return dbNameLower.contains(RegExp(r'push.?up|pull.?up|plank|crunch|squat|lunge'));
+      case ui.ExerciseType.hiit:
+        return dbNameLower.contains(RegExp(r'hiit|interval|circuit'));
+    }
+    
+    return false;
   }
 
   @override
@@ -807,7 +1083,7 @@ class _ExerciseCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             // Sets header (only for strength exercises)
-            if (exercise.sets.isNotEmpty && exercise.exercise.type == ExerciseType.strength) ...[
+            if (exercise.sets.isNotEmpty && exercise.exercise.type == ui.ExerciseType.strength) ...[
               Row(
                 children: [
                   const SizedBox(width: 40),
@@ -855,7 +1131,7 @@ class _ExerciseCard extends StatelessWidget {
               // Render different set row based on exercise type
               Widget setWidget;
               switch (exerciseType) {
-                case ExerciseType.hiit:
+                case ui.ExerciseType.hiit:
                   // HIIT interval set
                   setWidget = IntervalSetRow(
                     key: ValueKey('${exerciseIndex}_hiit_$setIndex'),
@@ -868,7 +1144,7 @@ class _ExerciseCard extends StatelessWidget {
                     onUpdateRestDuration: (duration) => onUpdateRestDuration(setIndex, duration),
                   );
                   break;
-                case ExerciseType.cardio:
+                case ui.ExerciseType.cardio:
                   // Cardio set
                   setWidget = _CardioSetRow(
                     key: ValueKey('${exerciseIndex}_cardio_$setIndex'),
@@ -880,7 +1156,7 @@ class _ExerciseCard extends StatelessWidget {
                     onUpdateCalories: (calories) => onUpdateCalories(setIndex, calories),
                   );
                   break;
-                case ExerciseType.bodyweight:
+                case ui.ExerciseType.bodyweight:
                   // Bodyweight set (reps only)
                   setWidget = BodyweightSetRow(
                     key: ValueKey('${exerciseIndex}_bodyweight_$setIndex'),
@@ -891,7 +1167,7 @@ class _ExerciseCard extends StatelessWidget {
                     onUpdateReps: (reps) => onUpdateReps(setIndex, reps),
                   );
                   break;
-                case ExerciseType.strength:
+                case ui.ExerciseType.strength:
                 default:
                   // Strength/Resistance set (reps + weight)
                   setWidget = _SetRow(
@@ -924,7 +1200,7 @@ class _ExerciseCard extends StatelessWidget {
   }
 }
 
-class _SetRow extends StatelessWidget {
+class _SetRow extends StatefulWidget {
   final int setNumber;
   final ExerciseSet set;
   final VoidCallback onToggle;
@@ -943,6 +1219,46 @@ class _SetRow extends StatelessWidget {
   }) : super(key: key);
 
   @override
+  State<_SetRow> createState() => _SetRowState();
+}
+
+class _SetRowState extends State<_SetRow> {
+  late TextEditingController _repsController;
+  late TextEditingController _weightController;
+
+  @override
+  void initState() {
+    super.initState();
+    _repsController = TextEditingController(text: widget.set.reps.toString());
+    _weightController = TextEditingController(
+      text: widget.set.weight % 1 == 0 
+        ? widget.set.weight.toInt().toString()
+        : widget.set.weight.toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _repsController.dispose();
+    _weightController.dispose();
+    super.dispose();
+  }
+
+  void _onRepsChanged(String value) {
+    final newValue = int.tryParse(value) ?? widget.set.reps;
+    if (newValue > 0) {
+      widget.onUpdateReps(newValue);
+    }
+  }
+
+  void _onWeightChanged(String value) {
+    final newValue = double.tryParse(value) ?? widget.set.weight;
+    if (newValue >= 0) {
+      widget.onUpdateWeight(newValue);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -954,90 +1270,81 @@ class _SetRow extends StatelessWidget {
             child: Row(
               children: [
                 Checkbox(
-                  value: set.isCompleted,
-                  onChanged: (_) => onToggle(),
+                  value: widget.set.isCompleted,
+                  onChanged: (_) => widget.onToggle(),
                 ),
               ],
             ),
           ),
           // Reps input
           Expanded(
+            flex: 2,
             child: Container(
               height: 40,
               decoration: BoxDecoration(
-                color: set.isCompleted ? Colors.green.shade50 : Colors.white,
+                color: widget.set.isCompleted ? Colors.green.shade50 : Colors.white,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.grey.shade300),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    icon: Icon(Icons.remove, size: 16, color: Colors.grey.shade700),
-                    onPressed: set.reps > 1 ? () => onUpdateReps(set.reps - 1) : null,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                  ),
-                  Text(
-                    '${set.reps}',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                          decoration: set.isCompleted ? TextDecoration.lineThrough : null,
-                        ),
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.add, size: 16, color: Colors.grey.shade700),
-                    onPressed: () => onUpdateReps(set.reps + 1),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                  ),
-                ],
+              child: TextField(
+                controller: _repsController,
+                textAlign: TextAlign.center,
+                keyboardType: TextInputType.number,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                  decoration: widget.set.isCompleted ? TextDecoration.lineThrough : null,
+                ),
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  hintText: 'Reps',
+                  hintStyle: TextStyle(color: Colors.grey),
+                ),
+                onChanged: _onRepsChanged,
+                enabled: !widget.set.isCompleted,
               ),
             ),
           ),
           const SizedBox(width: 8),
           // Weight input
           Expanded(
+            flex: 2,
             child: Container(
               height: 40,
               decoration: BoxDecoration(
-                color: set.isCompleted ? Colors.green.shade50 : Colors.white,
+                color: widget.set.isCompleted ? Colors.green.shade50 : Colors.white,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.grey.shade300),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    icon: Icon(Icons.remove, size: 16, color: Colors.grey.shade700),
-                    onPressed: set.weight > 0 ? () => onUpdateWeight(set.weight - 2.5) : null,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                  ),
-                  Text(
-                    set.weight % 1 == 0 ? '${set.weight.toInt()}' : '${set.weight}',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                          decoration: set.isCompleted ? TextDecoration.lineThrough : null,
-                        ),
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.add, size: 16, color: Colors.grey.shade700),
-                    onPressed: () => onUpdateWeight(set.weight + 2.5),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                  ),
-                ],
+              child: TextField(
+                controller: _weightController,
+                textAlign: TextAlign.center,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                  decoration: widget.set.isCompleted ? TextDecoration.lineThrough : null,
+                ),
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  hintText: 'Weight',
+                  hintStyle: TextStyle(color: Colors.grey),
+                  suffixText: 'kg',
+                  suffixStyle: TextStyle(color: Colors.grey, fontSize: 12),
+                ),
+                onChanged: _onWeightChanged,
+                enabled: !widget.set.isCompleted,
               ),
             ),
           ),
+          const SizedBox(width: 8),
           // Subtotal (reps x weight)
           SizedBox(
-            width: 70,
+            width: 60,
             child: Text(
-              '${(set.reps * set.weight).toStringAsFixed(0)}',
+              '${(widget.set.reps * widget.set.weight).toStringAsFixed(0)}',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Colors.blue.shade700,
@@ -1047,11 +1354,13 @@ class _SetRow extends StatelessWidget {
           ),
           // Remove set button
           SizedBox(
-            width: 40,
+            width: 32,
             child: IconButton(
               icon: const Icon(Icons.close, size: 16),
-              onPressed: onRemove,
+              onPressed: widget.onRemove,
               color: Colors.grey.shade600,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             ),
           ),
         ],
@@ -1060,8 +1369,25 @@ class _SetRow extends StatelessWidget {
   }
 }
 
+// Hybrid exercise class that combines database Exercise properties with UI Exercise type
+class HybridExercise {
+  final String id;
+  final String name;
+  final String category;
+  final String equipment;
+  final ui.ExerciseType type;
+
+  HybridExercise({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.equipment,
+    required this.type,
+  });
+}
+
 class WorkoutExercise {
-  final Exercise exercise;
+  final HybridExercise exercise;
   final List<ExerciseSet> sets;
   final String? exerciseEntryId; // Database exercise entry ID
 
@@ -1202,234 +1528,250 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final screenSize = MediaQuery.of(context).size;
-    final dialogWidth = screenSize.width * 0.8;
-    final dialogHeight = screenSize.height * 0.75;
-
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Workout Complete!',
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: Colors.green.shade50,
+        foregroundColor: Colors.green.shade700,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
-      child: Container(
-        width: dialogWidth,
-        height: dialogHeight,
-        child: Column(
-          children: [
-            // Header
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.green.shade50,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(16),
-                  topRight: Radius.circular(16),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.check_circle, color: Colors.green.shade600, size: 32),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Workout Complete!',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.green.shade700,
-                            ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  // Editable workout name
-                  TextField(
-                    controller: _nameController,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                    decoration: InputDecoration(
-                      labelText: 'Workout Name',
-                      labelStyle: TextStyle(color: Colors.grey.shade700),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
-                    ),
-                  ),
-                ],
+      body: Column(
+        children: [
+          // Header with workout name
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.green.shade50,
+              border: Border(
+                bottom: BorderSide(color: Colors.green.shade200, width: 1),
               ),
             ),
-            // Summary stats with improved background
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.blue.shade200, width: 1),
-              ),
-              margin: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Text(
-                    'Workout Summary',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue.shade700,
-                        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.check_circle, color: Colors.green.shade600, size: 32),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Great job! Workout completed!',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.green.shade700,
+                          ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Editable workout name
+                TextField(
+                  controller: _nameController,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                  decoration: InputDecoration(
+                    labelText: 'Workout Name',
+                    labelStyle: TextStyle(color: Colors.grey.shade700),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: Colors.blue.shade400),
+                    ),
                   ),
+                ),
+              ],
+            ),
+          ),
+          // Summary stats with improved background
+          Container(
+            margin: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.blue.shade200, width: 1),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  'Workout Summary',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.blue.shade700,
+                      ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _SummaryStatCard(
+                      icon: Icons.timer,
+                      label: 'Duration',
+                      value: _formatDuration(widget.elapsedTime),
+                      color: Colors.blue,
+                    ),
+                    _SummaryStatCard(
+                      icon: Icons.fitness_center,
+                      label: 'Exercises',
+                      value: '${widget.exercises.length}',
+                      color: Colors.purple,
+                    ),
+                    _SummaryStatCard(
+                      icon: Icons.format_list_numbered,
+                      label: 'Sets',
+                      value: '${_getCompletedSets()}/${_getTotalSets()}',
+                      color: Colors.orange,
+                    ),
+                    _SummaryStatCard(
+                      icon: Icons.scale,
+                      label: 'Volume',
+                      value: '${_calculateTotalVolume().toStringAsFixed(0)} kg',
+                      color: Colors.green,
+                    ),
+                  ],
+                ),
+                // Add cardio metrics if there are cardio exercises
+                if (_hasCardioExercises()) ...[
                   const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       _SummaryStatCard(
                         icon: Icons.timer,
-                        label: 'Duration',
-                        value: _formatDuration(widget.elapsedTime),
-                        color: Colors.blue,
+                        label: 'Cardio Time',
+                        value: '${_getTotalCardioDuration().toStringAsFixed(0)} min',
+                        color: Colors.pink,
                       ),
                       _SummaryStatCard(
-                        icon: Icons.fitness_center,
-                        label: 'Exercises',
-                        value: '${widget.exercises.length}',
-                        color: Colors.purple,
-                      ),
-                      _SummaryStatCard(
-                        icon: Icons.format_list_numbered,
-                        label: 'Sets',
-                        value: '${_getCompletedSets()}/${_getTotalSets()}',
-                        color: Colors.orange,
-                      ),
-                      _SummaryStatCard(
-                        icon: Icons.scale,
-                        label: 'Volume',
-                        value: '${_calculateTotalVolume().toStringAsFixed(0)} kg',
-                        color: Colors.green,
+                        icon: Icons.local_fire_department,
+                        label: 'Calories',
+                        value: '${_getTotalCardioCalories()}',
+                        color: Colors.red,
                       ),
                     ],
                   ),
-                  // Add cardio metrics if there are cardio exercises
-                  if (_hasCardioExercises()) ...[
-                    const SizedBox(height: 16),
-                    const Divider(),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _SummaryStatCard(
-                          icon: Icons.timer,
-                          label: 'Cardio Time',
-                          value: '${_getTotalCardioDuration().toStringAsFixed(0)} min',
-                          color: Colors.pink,
-                        ),
-                        _SummaryStatCard(
-                          icon: Icons.local_fire_department,
-                          label: 'Calories',
-                          value: '${_getTotalCardioCalories()}',
-                          color: Colors.red,
-                        ),
-                      ],
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
-            const Divider(height: 1),
-            // Exercise list
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.all(20),
-                itemCount: widget.exercises.length,
-                itemBuilder: (context, index) {
-                  final exercise = widget.exercises[index];
-                  final completedSets = exercise.sets.where((s) => s.isCompleted).length;
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.fitness_center,
-                                color: Colors.blue.shade600,
-                                size: 20,
+          ),
+          const Divider(height: 1),
+          // Exercise list
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: widget.exercises.length,
+              itemBuilder: (context, index) {
+                final exercise = widget.exercises[index];
+                final completedSets = exercise.sets.where((s) => s.isCompleted).length;
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.fitness_center,
+                              color: Colors.blue.shade600,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                exercise.exercise.name,
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  exercise.exercise.name,
-                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.green.shade100,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '$completedSets/${exercise.sets.length} sets',
+                                style: TextStyle(
+                                  color: Colors.green.shade700,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12,
                                 ),
                               ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.green.shade100,
-                                  borderRadius: BorderRadius.circular(12),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        ...exercise.sets.asMap().entries.map((entry) {
+                          final setIndex = entry.key;
+                          final set = entry.value;
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 28, top: 4),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  set.isCompleted ? Icons.check_circle : Icons.circle_outlined,
+                                  size: 16,
+                                  color: set.isCompleted ? Colors.green : Colors.grey,
                                 ),
-                                child: Text(
-                                  '$completedSets/${exercise.sets.length} sets',
-                                  style: TextStyle(
-                                    color: Colors.green.shade700,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          ...exercise.sets.asMap().entries.map((entry) {
-                            final setIndex = entry.key;
-                            final set = entry.value;
-                            return Padding(
-                              padding: const EdgeInsets.only(left: 28, top: 4),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    set.isCompleted ? Icons.check_circle : Icons.circle_outlined,
-                                    size: 16,
-                                    color: set.isCompleted ? Colors.green : Colors.grey,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      set.isCardio
-                                          ? 'Duration: ${set.duration?.toStringAsFixed(0)} min | Calories: ${set.calories}'
-                                          : 'Set ${setIndex + 1}: ${set.reps} reps @ ${set.weight} kg',
-                                      style: TextStyle(
-                                        color: Colors.grey.shade700,
-                                        decoration: set.isCompleted ? null : TextDecoration.lineThrough,
-                                      ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    set.isCardio
+                                        ? 'Duration: ${set.duration?.toStringAsFixed(0)} min | Calories: ${set.calories}'
+                                        : 'Set ${setIndex + 1}: ${set.reps} reps @ ${set.weight} kg',
+                                    style: TextStyle(
+                                      color: Colors.grey.shade700,
+                                      decoration: set.isCompleted ? null : TextDecoration.lineThrough,
                                     ),
                                   ),
-                                ],
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+                      ],
                     ),
-                  );
-                },
+                  ),
+                );
+              },
+            ),
+          ),
+          // Actions
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade50,
+              border: Border(
+                top: BorderSide(color: Colors.grey.shade300),
               ),
             ),
-            // Actions
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade50,
-                border: Border(
-                  top: BorderSide(color: Colors.grey.shade300),
-                ),
-              ),
+            child: SafeArea(
+              top: false,
               child: Row(
                 children: [
                   Expanded(
@@ -1462,8 +1804,8 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1495,10 +1837,25 @@ class _CardioSetRowState extends State<_CardioSetRow> {
   Timer? _timer;
   Duration _currentDuration = Duration.zero;
   bool _isTimerRunning = false;
+  late TextEditingController _durationController;
+  late TextEditingController _caloriesController;
+
+  @override
+  void initState() {
+    super.initState();
+    _durationController = TextEditingController(
+      text: (widget.set.duration ?? 0).toStringAsFixed(0),
+    );
+    _caloriesController = TextEditingController(
+      text: (widget.set.calories ?? 0).toString(),
+    );
+  }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _durationController.dispose();
+    _caloriesController.dispose();
     super.dispose();
   }
 
@@ -1512,11 +1869,33 @@ class _CardioSetRowState extends State<_CardioSetRow> {
         setState(() {
           _currentDuration = Duration(seconds: _currentDuration.inSeconds + 1);
           // Update the set duration in real-time
-          widget.onUpdateDuration(_currentDuration.inMinutes.toDouble());
+          final newDuration = _currentDuration.inMinutes.toDouble();
+          widget.onUpdateDuration(newDuration);
+          _durationController.text = newDuration.toStringAsFixed(0);
         });
       });
     } else {
       _timer?.cancel();
+    }
+  }
+
+  void _onDurationChanged(String value) {
+    final newValue = double.tryParse(value) ?? 0;
+    if (newValue >= 0) {
+      widget.onUpdateDuration(newValue);
+      // Update timer display if not running
+      if (!_isTimerRunning) {
+        setState(() {
+          _currentDuration = Duration(minutes: newValue.toInt());
+        });
+      }
+    }
+  }
+
+  void _onCaloriesChanged(String value) {
+    final newValue = int.tryParse(value) ?? 0;
+    if (newValue >= 0) {
+      widget.onUpdateCalories(newValue);
     }
   }
 
@@ -1586,6 +1965,7 @@ class _CardioSetRowState extends State<_CardioSetRow> {
                             _currentDuration = Duration.zero;
                           });
                           widget.onUpdateDuration(0.0);
+                          _durationController.text = '0';
                         },
                         icon: const Icon(Icons.refresh),
                         label: const Text('Reset'),
@@ -1601,7 +1981,7 @@ class _CardioSetRowState extends State<_CardioSetRow> {
             ),
           ),
           const SizedBox(height: 8),
-          // Duration and Calories row
+          // Duration and Calories row with keyboard input
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
@@ -1614,90 +1994,66 @@ class _CardioSetRowState extends State<_CardioSetRow> {
                     onChanged: (_) => widget.onToggle(),
                   ),
                 ),
-                // Duration input
+                // Duration input with keyboard
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                    height: 40,
                     decoration: BoxDecoration(
                       color: widget.set.isCompleted ? Colors.green.shade50 : Colors.white,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: Colors.grey.shade300),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        IconButton(
-                          icon: Icon(Icons.remove, size: 14, color: Colors.grey.shade700),
-                          onPressed: (widget.set.duration ?? 0) > 1
-                            ? () => widget.onUpdateDuration((widget.set.duration ?? 1) - 1)
-                            : null,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                        ),
-                        Expanded(
-                          child: Text(
-                            '${(widget.set.duration ?? 0).toStringAsFixed(0)} min',
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black87,
-                                  decoration: widget.set.isCompleted ? TextDecoration.lineThrough : null,
-                                ),
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        IconButton(
-                          icon: Icon(Icons.add, size: 14, color: Colors.grey.shade700),
-                          onPressed: () => widget.onUpdateDuration((widget.set.duration ?? 0) + 1),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                        ),
-                      ],
+                    child: TextField(
+                      controller: _durationController,
+                      textAlign: TextAlign.center,
+                      keyboardType: TextInputType.number,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                        decoration: widget.set.isCompleted ? TextDecoration.lineThrough : null,
+                      ),
+                      decoration: const InputDecoration(
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        hintText: 'Min',
+                        hintStyle: TextStyle(color: Colors.grey),
+                        suffixText: 'min',
+                        suffixStyle: TextStyle(color: Colors.grey, fontSize: 12),
+                      ),
+                      onChanged: _onDurationChanged,
+                      enabled: !widget.set.isCompleted,
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                // Calories input
+                // Calories input with keyboard
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                    height: 40,
                     decoration: BoxDecoration(
                       color: widget.set.isCompleted ? Colors.green.shade50 : Colors.white,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: Colors.grey.shade300),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        IconButton(
-                          icon: Icon(Icons.remove, size: 14, color: Colors.grey.shade700),
-                          onPressed: (widget.set.calories ?? 0) > 10
-                            ? () => widget.onUpdateCalories((widget.set.calories ?? 10) - 10)
-                            : null,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                        ),
-                        Expanded(
-                          child: Text(
-                            '${widget.set.calories ?? 0} cal',
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black87,
-                                  decoration: widget.set.isCompleted ? TextDecoration.lineThrough : null,
-                                ),
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        IconButton(
-                          icon: Icon(Icons.add, size: 14, color: Colors.grey.shade700),
-                          onPressed: () => widget.onUpdateCalories((widget.set.calories ?? 0) + 10),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                        ),
-                      ],
+                    child: TextField(
+                      controller: _caloriesController,
+                      textAlign: TextAlign.center,
+                      keyboardType: TextInputType.number,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                        decoration: widget.set.isCompleted ? TextDecoration.lineThrough : null,
+                      ),
+                      decoration: const InputDecoration(
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        hintText: 'Cal',
+                        hintStyle: TextStyle(color: Colors.grey),
+                        suffixText: 'cal',
+                        suffixStyle: TextStyle(color: Colors.grey, fontSize: 12),
+                      ),
+                      onChanged: _onCaloriesChanged,
+                      enabled: !widget.set.isCompleted,
                     ),
                   ),
                 ),
