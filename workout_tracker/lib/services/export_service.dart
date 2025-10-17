@@ -113,8 +113,8 @@ class ExportService {
       if (workoutWithDetails != null) {
         workoutExports.add(await _createWorkoutExport(
           workoutWithDetails,
-          includeNotes,
-          includeSets,
+          includeNotes: includeNotes,
+          includeSets: includeSets,
         ));
       }
     }

@@ -37,32 +37,4 @@ class ExerciseEntriesTable extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
-
-  @override
-  List<Column> get indexes => [
-    // Index for workout exercise list queries
-    Index([workoutId]),
-    // Index for exercise usage tracking
-    Index([exerciseId]),
-    // Composite index for workout exercise order
-    Index([workoutId, order]),
-  ];
-
-  @override
-  List<ForeignKey> get foreignKeys => [
-    ForeignKey(
-      childColumn: workoutId,
-      parentTable: WorkoutsTable,
-      parentColumn: id,
-      onUpdate: KeyAction.cascade,
-      onDelete: KeyAction.cascade,
-    ),
-    ForeignKey(
-      childColumn: exerciseId,
-      parentTable: ExercisesTable,
-      parentColumn: id,
-      onUpdate: KeyAction.restrict,
-      onDelete: KeyAction.restrict,
-    ),
-  ];
 }

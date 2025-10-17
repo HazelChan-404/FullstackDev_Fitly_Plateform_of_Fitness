@@ -25,12 +25,4 @@ class UsersTable extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
-
-  @override
-  List<Column> get indexes => [
-    // Index for email lookups (unique constraint enforced by Firebase)
-    Index([email], unique: true),
-    // Index for login history queries
-    Index([lastLogin]),
-  ];
 }

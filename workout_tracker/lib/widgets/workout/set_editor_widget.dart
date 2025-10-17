@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/models/workout_set.dart';
-import 'package:workout_tracker/widgets/common/primary_button.dart';
+import 'package:drift/drift.dart' hide Column;
+import 'package:workout_tracker/database/app_database.dart';
 
 /// Set editor widget for managing exercise sets
 class SetEditorWidget extends ConsumerStatefulWidget {
@@ -83,24 +83,24 @@ class _SetEditorWidgetState extends ConsumerState<SetEditorWidget> {
 
   void _updateSet() {
     final updatedSet = widget.set.copyWith(
-      weight: _weightController.text.isNotEmpty
+      weight: Value(_weightController.text.isNotEmpty
           ? double.tryParse(_weightController.text)
-          : null,
-      reps: _repsController.text.isNotEmpty
+          : null),
+      reps: Value(_repsController.text.isNotEmpty
           ? int.tryParse(_repsController.text)
-          : null,
-      duration: _durationController.text.isNotEmpty
+          : null),
+      duration: Value(_durationController.text.isNotEmpty
           ? int.tryParse(_durationController.text)
-          : null,
-      distance: _distanceController.text.isNotEmpty
+          : null),
+      distance: Value(_distanceController.text.isNotEmpty
           ? double.tryParse(_distanceController.text)
-          : null,
-      workTime: _workTimeController.text.isNotEmpty
+          : null),
+      workTime: Value(_workTimeController.text.isNotEmpty
           ? int.tryParse(_workTimeController.text)
-          : null,
-      restTime: _restTimeController.text.isNotEmpty
+          : null),
+      restTime: Value(_restTimeController.text.isNotEmpty
           ? int.tryParse(_restTimeController.text)
-          : null,
+          : null),
     );
 
     if (updatedSet != widget.set) {

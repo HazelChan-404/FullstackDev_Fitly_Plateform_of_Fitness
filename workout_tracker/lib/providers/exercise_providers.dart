@@ -1,13 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/services/exercise_library.dart';
-import 'package:workout_tracker/services/statistics_service.dart';
+import 'package:workout_tracker/services/exercise_library.dart' as exercise_lib;
+import 'package:workout_tracker/services/statistics_service.dart' as stats;
 import 'package:workout_tracker/database/app_database.dart';
 import 'package:workout_tracker/models/exercise.dart';
+import 'package:workout_tracker/providers/database_providers.dart';
+import 'package:workout_tracker/providers/workout_providers.dart';
 
 /// Provider for ExerciseLibraryService
-final exerciseLibraryServiceProvider = Provider<ExerciseLibraryService>((ref) {
+final exerciseLibraryServiceProvider = Provider<exercise_lib.ExerciseLibraryService>((ref) {
   final database = ref.watch(databaseProvider);
-  return ExerciseLibraryService(database: database);
+  return exercise_lib.ExerciseLibraryService(database: database);
 });
 
 /// Provider for all exercises
@@ -29,7 +31,7 @@ final exerciseSearchProvider = FutureProvider.family<List<Exercise>, String>((re
 });
 
 /// Provider for advanced exercise search with multiple criteria
-final advancedExerciseSearchProvider = FutureProvider.family<List<Exercise>, ExerciseSearchCriteria>((ref, criteria) async {
+final advancedExerciseSearchProvider = FutureProvider.family<List<Exercise>, exercise_lib.ExerciseSearchCriteria>((ref, criteria) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
   return await exerciseLibrary.advancedSearchExercises(criteria);
 });
@@ -53,7 +55,7 @@ final exerciseByIdProvider = FutureProvider.family<Exercise?, String>((ref, exer
 });
 
 /// Provider for exercise with detailed information
-final exerciseWithDetailsProvider = FutureProvider.family<ExerciseWithDetails?, String>((ref, exerciseId) async {
+final exerciseWithDetailsProvider = FutureProvider.family<exercise_lib.ExerciseWithDetails?, String>((ref, exerciseId) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
   return await exerciseLibrary.getExerciseWithDetails(exerciseId);
 });
@@ -77,7 +79,7 @@ final favoriteExercisesProvider = FutureProvider<List<Exercise>>((ref) async {
 });
 
 /// Provider for exercises by workout type
-final exercisesByWorkoutTypeProvider = FutureProvider.family<List<Exercise>, WorkoutType>((ref, workoutType) async {
+final exercisesByWorkoutTypeProvider = FutureProvider.family<List<Exercise>, exercise_lib.WorkoutType>((ref, workoutType) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
   return await exerciseLibrary.getExercisesForWorkoutType(workoutType);
 });
@@ -93,24 +95,24 @@ final recommendedExercisesProvider = FutureProvider<List<Exercise>>((ref) async 
 });
 
 /// Provider for exercise statistics
-final exerciseStatisticsProvider = FutureProvider.family<ExerciseStatistics, String>((ref, exerciseId) async {
+final exerciseStatisticsProvider = FutureProvider.family<stats.ExerciseStatistics, String>((ref, exerciseId) async {
   final statisticsService = ref.watch(statisticsServiceProvider);
   final currentUserId = ref.watch(currentUserIdProvider);
 
   if (currentUserId == null) {
-    return ExerciseStatistics.empty(exerciseId);
+    return stats.ExerciseStatistics.empty(exerciseId);
   }
 
   return await statisticsService.getExerciseStatistics(currentUserId, exerciseId);
 });
 
 /// Provider for exercise statistics with date range
-final exerciseStatisticsWithRangeProvider = FutureProvider.family<ExerciseStatistics, ExerciseStatisticsParams>((ref, params) async {
+final exerciseStatisticsWithRangeProvider = FutureProvider.family<stats.ExerciseStatistics, ExerciseStatisticsParams>((ref, params) async {
   final statisticsService = ref.watch(statisticsServiceProvider);
   final currentUserId = ref.watch(currentUserIdProvider);
 
   if (currentUserId == null) {
-    return ExerciseStatistics.empty(params.exerciseId);
+    return stats.ExerciseStatistics.empty(params.exerciseId);
   }
 
   return await statisticsService.getExerciseStatistics(
@@ -147,13 +149,13 @@ class ExerciseStatisticsParams {
 }
 
 /// Provider for exercise library statistics
-final exerciseLibraryStatsProvider = FutureProvider<ExerciseStatistics>((ref) async {
+final exerciseLibraryStatsProvider = FutureProvider<exercise_lib.ExerciseStatistics>((ref) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
   return await exerciseLibrary.getExerciseStatistics();
 });
 
 /// Provider for all exercise categories
-final allCategoriesProvider = Provider<List<ExerciseCategory>>((ref) {
+final allCategoriesProvider = Provider<List<exercise_lib.ExerciseCategory>>((ref) {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
   return exerciseLibrary.getAllCategories();
 });
@@ -172,7 +174,7 @@ final allEquipmentTypesProvider = Provider<List<String>>((ref) {
 
 /// Exercise filter notifier for managing exercise filtering
 class ExerciseFilterNotifier extends StateNotifier<ExerciseFilterState> {
-  final ExerciseLibraryService _exerciseLibrary;
+  final exercise_lib.ExerciseLibraryService _exerciseLibrary;
 
   ExerciseFilterNotifier(this._exerciseLibrary) : super(const ExerciseFilterState.initial());
 
@@ -382,7 +384,7 @@ class ExerciseFilterState {
 
 /// Exercise notes notifier for managing exercise user notes
 class ExerciseNotesNotifier extends StateNotifier<Map<String, String>> {
-  final ExerciseLibraryService _exerciseLibrary;
+  final exercise_lib.ExerciseLibraryService _exerciseLibrary;
 
   ExerciseNotesNotifier(this._exerciseLibrary) : super({});
 

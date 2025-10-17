@@ -4,6 +4,7 @@ import 'package:workout_tracker/services/crash_recovery_service.dart';
 import 'package:workout_tracker/database/app_database.dart';
 import 'package:workout_tracker/services/workout_manager.dart';
 import 'package:workout_tracker/services/statistics_service.dart';
+import 'package:workout_tracker/providers/database_providers.dart';
 import 'package:workout_tracker/providers/workout_providers.dart';
 import 'package:workout_tracker/providers/statistics_providers.dart';
 

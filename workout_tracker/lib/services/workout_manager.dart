@@ -309,6 +309,18 @@ class WorkoutManager {
     );
   }
 
+  /// Update workout name
+  Future<void> updateWorkoutName(String workoutId, String name) async {
+    await _database.workoutDao.updateWorkout(
+      workoutId,
+      WorkoutsTableCompanion(
+        name: Value(name),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+    debugPrint('✏️ Updated workout name: $workoutId -> "$name"');
+  }
+
   /// Complete workout
   Future<void> completeWorkout(String workoutId, {String? notes}) async {
     final now = DateTime.now();

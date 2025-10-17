@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../providers/workout_providers.dart';
+import '../../../providers/database_providers.dart';
 import '../widgets/exercise_search_dialog.dart';
 import '../widgets/bodyweight_set_row.dart';
 import '../widgets/interval_set_row.dart';
@@ -24,12 +26,33 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
   Duration _elapsedTime = Duration.zero;
   Timer? _timer;
   final TextEditingController _workoutNameController = TextEditingController();
+  String? _activeWorkoutId; // Track workout ID for saving
+  bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
     _workoutNameController.text = widget.routineName ?? _getDefaultWorkoutName();
+    _initializeWorkout();
     _startTimer();
+  }
+
+  Future<void> _initializeWorkout() async {
+    try {
+      final workoutManager = ref.read(workoutManagerProvider);
+      final userId = ref.read(currentUserIdProvider) ?? 'user123';
+
+      // Check for existing active workout or create new one
+      var activeWorkout = await workoutManager.getActiveWorkout(userId);
+      activeWorkout ??= await workoutManager.createWorkout(userId);
+
+      setState(() {
+        _activeWorkoutId = activeWorkout!.id;
+        _workoutNameController.text = activeWorkout.name;
+      });
+    } catch (e) {
+      debugPrint('Error initializing workout: $e');
+    }
   }
 
   String _getDefaultWorkoutName() {
@@ -68,52 +91,81 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
       builder: (context) => const ExerciseSearchDialog(),
     );
 
-    if (selectedExercise != null) {
-      setState(() {
-        // Determine the default set based on exercise type
-        ExerciseSet defaultSet;
-        switch (selectedExercise.type) {
-          case ExerciseType.cardio:
-            defaultSet = ExerciseSet(
-              reps: 1,
-              weight: 0,
-              isCompleted: false,
-              duration: 30.0, // Default 30 minutes
-              calories: 200, // Default 200 calories
-            );
-            break;
-          case ExerciseType.hiit:
-            defaultSet = ExerciseSet(
-              reps: 1,
-              weight: 0,
-              isCompleted: false,
-              rounds: 3,
-              workDuration: 30.0, // 30 seconds work
-              restDuration: 15.0, // 15 seconds rest
-            );
-            break;
-          case ExerciseType.bodyweight:
-            defaultSet = ExerciseSet(
-              reps: 10,
-              weight: 0,
-              isCompleted: false,
-            );
-            break;
-          case ExerciseType.strength:
-          default:
-            defaultSet = ExerciseSet(
-              reps: 10,
-              weight: 0,
-              isCompleted: false,
-            );
-            break;
-        }
+    if (selectedExercise != null && _activeWorkoutId != null) {
+      try {
+        // Find matching exercise in database by name
+        final database = ref.read(databaseProvider);
+        final dbExercises = await database.exerciseDao.getAllExercises();
+        final dbExercise = dbExercises.firstWhere(
+          (e) => e.name.toLowerCase() == selectedExercise.name.toLowerCase(),
+          orElse: () => dbExercises.first, // Fallback to first exercise
+        );
 
-        _exercises.add(WorkoutExercise(
-          exercise: selectedExercise,
-          sets: [defaultSet],
-        ));
-      });
+        // Add exercise to workout in database
+        final workoutManager = ref.read(workoutManagerProvider);
+        final exerciseEntry = await workoutManager.addExerciseToWorkout(
+          _activeWorkoutId!,
+          dbExercise.id,
+        );
+
+        // Update UI state
+        setState(() {
+          // Determine the default set based on exercise type
+          ExerciseSet defaultSet;
+          switch (selectedExercise.type) {
+            case ExerciseType.cardio:
+              defaultSet = ExerciseSet(
+                reps: 1,
+                weight: 0,
+                isCompleted: false,
+                duration: 30.0, // Default 30 minutes
+                calories: 200, // Default 200 calories
+              );
+              break;
+            case ExerciseType.hiit:
+              defaultSet = ExerciseSet(
+                reps: 1,
+                weight: 0,
+                isCompleted: false,
+                rounds: 3,
+                workDuration: 30.0, // 30 seconds work
+                restDuration: 15.0, // 15 seconds rest
+              );
+              break;
+            case ExerciseType.bodyweight:
+              defaultSet = ExerciseSet(
+                reps: 10,
+                weight: 0,
+                isCompleted: false,
+              );
+              break;
+            case ExerciseType.strength:
+            default:
+              defaultSet = ExerciseSet(
+                reps: 10,
+                weight: 0,
+                isCompleted: false,
+              );
+              break;
+          }
+
+          _exercises.add(WorkoutExercise(
+            exercise: selectedExercise,
+            sets: [defaultSet],
+            exerciseEntryId: exerciseEntry.id, // Store the database ID
+          ));
+        });
+      } catch (e) {
+        debugPrint('Error adding exercise: $e');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Failed to add exercise: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
     }
   }
 
@@ -236,13 +288,99 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
     );
 
     if (result != null && result['confirmed'] == true && mounted) {
-      // Update workout name if changed
-      if (result['workoutName'] != null) {
-        _workoutNameController.text = result['workoutName'];
+      setState(() => _isSaving = true);
+
+      try {
+        // Update workout name if changed
+        final updatedName = result['workoutName'] as String?;
+        if (updatedName != null && updatedName != _workoutNameController.text) {
+          _workoutNameController.text = updatedName;
+          // Update workout name in database
+          if (_activeWorkoutId != null) {
+            final workoutManager = ref.read(workoutManagerProvider);
+            await workoutManager.updateWorkoutName(_activeWorkoutId!, updatedName);
+          }
+        }
+
+        // Save workout to database
+        await _saveWorkoutToDatabase();
+
+        // Invalidate workout history provider to refresh UI
+        ref.invalidate(workoutHistoryProvider);
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Workout saved successfully!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          context.pop();
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Failed to save workout: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      } finally {
+        if (mounted) {
+          setState(() => _isSaving = false);
+        }
       }
-      context.pop();
-      // TODO: Save workout data to storage
     }
+  }
+
+  Future<void> _saveWorkoutToDatabase() async {
+    if (_activeWorkoutId == null) {
+      throw Exception('No active workout to save');
+    }
+
+    final workoutManager = ref.read(workoutManagerProvider);
+
+    // Save sets for each exercise (exercises already saved in _addExercise)
+    for (final workoutExercise in _exercises) {
+      // Skip if exercise entry ID is not set
+      if (workoutExercise.exerciseEntryId == null) continue;
+
+      // Add each set
+      for (final set in workoutExercise.sets) {
+        if (!set.isCompleted) continue; // Only save completed sets
+
+        // Determine set type based on exercise
+        String setType = 'strength';
+        if (workoutExercise.exercise.type == ExerciseType.cardio) {
+          setType = 'cardio';
+        } else if (workoutExercise.exercise.type == ExerciseType.hiit) {
+          setType = 'hiit';
+        } else if (workoutExercise.exercise.type == ExerciseType.bodyweight) {
+          setType = 'bodyweight';
+        }
+
+        // Add set with appropriate parameters
+        final workoutSet = await workoutManager.addSetToExerciseEntry(
+          workoutExercise.exerciseEntryId!,
+          weight: set.weight,
+          reps: set.reps,
+          duration: set.duration?.toInt(),
+          workTime: set.workDuration?.toInt(),
+          restTime: set.restDuration?.toInt(),
+          setType: setType,
+        );
+
+        // Mark as completed
+        await workoutManager.completeSet(workoutSet.id);
+      }
+    }
+
+    // Complete the workout
+    await workoutManager.completeWorkout(
+      _activeWorkoutId!,
+      notes: null,
+    );
   }
 
   Future<void> _cancelWorkout() async {
@@ -270,7 +408,19 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
     );
 
     if (confirm == true && mounted) {
-      context.pop();
+      // Discard the workout in database
+      if (_activeWorkoutId != null) {
+        try {
+          final workoutManager = ref.read(workoutManagerProvider);
+          await workoutManager.discardWorkout(_activeWorkoutId!);
+        } catch (e) {
+          debugPrint('Error discarding workout: $e');
+        }
+      }
+
+      if (mounted) {
+        context.pop();
+      }
     }
   }
 
@@ -613,29 +763,35 @@ class _ExerciseCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.blue.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              exercise.exercise.category,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Colors.blue.shade700,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.blue.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                exercise.exercise.category,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Colors.blue.shade700,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            exercise.exercise.equipment,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Colors.grey.shade600,
-                                ),
+                          Flexible(
+                            child: Text(
+                              exercise.exercise.equipment,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Colors.grey.shade600,
+                                  ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                       ),
@@ -907,10 +1063,12 @@ class _SetRow extends StatelessWidget {
 class WorkoutExercise {
   final Exercise exercise;
   final List<ExerciseSet> sets;
+  final String? exerciseEntryId; // Database exercise entry ID
 
   WorkoutExercise({
     required this.exercise,
     required this.sets,
+    this.exerciseEntryId,
   });
 }
 
@@ -1089,9 +1247,11 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
                     controller: _nameController,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
+                          color: Colors.black87,
                         ),
                     decoration: InputDecoration(
                       labelText: 'Workout Name',
+                      labelStyle: TextStyle(color: Colors.grey.shade700),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),

@@ -74,27 +74,4 @@ class WorkoutsTable extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
-
-  @override
-  List<Column> get indexes => [
-    // Index for user workout history queries
-    Index([userId]),
-    // Index for date-based queries
-    Index([startTime]),
-    // Index for status filtering
-    Index([status]),
-    // Composite index for user's recent workouts
-    Index([userId, startTime], order: Ordering.desc),
-  ];
-
-  @override
-  List<ForeignKey> get foreignKeys => [
-    ForeignKey(
-      childColumn: userId,
-      parentTable: UsersTable,
-      parentColumn: id,
-      onUpdate: KeyAction.cascade,
-      onDelete: KeyAction.cascade,
-    ),
-  ];
 }

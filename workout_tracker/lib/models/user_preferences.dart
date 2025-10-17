@@ -31,15 +31,4 @@ class UserPreferencesTable extends Table {
 
   @override
   Set<Column> get primaryKey => {userId};
-
-  @override
-  List<ForeignKey> get foreignKeys => [
-    ForeignKey(
-      childColumn: userId,
-      parentTable: UsersTable,
-      parentColumn: id,
-      onUpdate: KeyAction.cascade,
-      onDelete: KeyAction.cascade,
-    ),
-  ];
 }

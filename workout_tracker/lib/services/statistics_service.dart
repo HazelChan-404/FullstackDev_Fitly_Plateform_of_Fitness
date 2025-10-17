@@ -116,8 +116,8 @@ class StatisticsService {
     final entries = await _database.exerciseEntryDao.getExerciseEntriesForUser(
       userId,
       exerciseId,
-      startDate,
-      endDate,
+      startDate: startDate,
+      endDate: endDate,
     );
 
     if (entries.isEmpty) {
@@ -138,16 +138,16 @@ class StatisticsService {
     // Calculate personal records
     final heaviestWeight = allSets
         .where((s) => s.weight != null)
-        .fold<double>(0, (max, s) => math.max(max, s.weight!));
+        .fold<double>(0, (maxVal, s) => max(maxVal, s.weight!));
 
     final mostReps = allSets
         .where((s) => s.reps != null)
-        .fold<int>(0, (max, s) => math.max(max, s.reps!));
+        .fold<int>(0, (maxVal, s) => max(maxVal, s.reps!));
 
     // Calculate best volume (weight × reps)
     final bestVolume = allSets
         .where((s) => s.weight != null && s.reps != null)
-        .fold<double>(0, (max, s) => math.max(max, s.weight! * s.reps!));
+        .fold<double>(0, (maxVal, s) => max(maxVal, s.weight! * s.reps!));
 
     // Calculate averages
     final avgWeight = allSets
@@ -508,13 +508,13 @@ class StatisticsService {
           continue;
         } else {
           // Break in streak
-          longestStreak = math.max(longestStreak, tempStreak);
+          longestStreak = max(longestStreak, tempStreak);
           tempStreak = 1;
         }
       }
     }
 
-    longestStreak = math.max(longestStreak, tempStreak);
+    longestStreak = max(longestStreak, tempStreak);
 
     // Check if current streak is still active
     final today = DateTime.now();
@@ -562,8 +562,8 @@ class StatisticsService {
     );
 
     final workoutChange = _calculatePercentageChange(
-      period1Stats.totalWorkouts,
-      period2Stats.totalWorkouts,
+      period1Stats.totalWorkouts.toDouble(),
+      period2Stats.totalWorkouts.toDouble(),
     );
 
     final volumeChange = _calculatePercentageChange(
@@ -705,6 +705,135 @@ class StatisticsService {
       return [];
     } catch (e) {
       return [];
+    }
+  }
+
+  /// Generate cache key
+  String _generateCacheKey(String type, String userId, DateTime? startDate, DateTime? endDate, [String? extra]) {
+    final buffer = StringBuffer()
+      ..write(type)
+      ..write('_')
+      ..write(userId);
+
+    if (startDate != null) {
+      buffer
+        ..write('_')
+        ..write(startDate.millisecondsSinceEpoch);
+    }
+
+    if (endDate != null) {
+      buffer
+        ..write('_')
+        ..write(endDate.millisecondsSinceEpoch);
+    }
+
+    if (extra != null) {
+      buffer
+        ..write('_')
+        ..write(extra);
+    }
+
+    return buffer.toString();
+  }
+
+  /// Check if cache is expired
+  bool _isCacheExpired(DateTime cacheTime, [int ttl = _cacheTTL]) {
+    final now = DateTime.now();
+    final difference = now.difference(cacheTime);
+    return difference.inMinutes > ttl;
+  }
+
+  /// Clear all caches
+  void clearAllCaches() {
+    _cache.clear();
+    _prCache.clear();
+    _trendsCache.clear();
+    _muscleGroupCache.clear();
+  }
+
+  /// Clear specific cache type
+  void clearCache<T>(Map<String, T> cache) {
+    cache.clear();
+  }
+
+  /// Get cache statistics
+  Map<String, int> getCacheStats() {
+    return {
+      'workout_stats': _cache.length,
+      'personal_records': _prCache.length,
+      'workout_trends': _trendsCache.length,
+      'muscle_group_stats': _muscleGroupCache.length,
+    };
+  }
+
+  /// Invalidate cache for specific user
+  void invalidateUserCache(String userId) {
+    final keysToRemove = <String>[];
+
+    // Remove all keys containing the user ID
+    for (final key in _cache.keys) {
+      if (key.contains(userId)) {
+        keysToRemove.add(key);
+      }
+    }
+    for (final key in _prCache.keys) {
+      if (key.contains(userId)) {
+        keysToRemove.add(key);
+      }
+    }
+    for (final key in _trendsCache.keys) {
+      if (key.contains(userId)) {
+        keysToRemove.add(key);
+      }
+    }
+    for (final key in _muscleGroupCache.keys) {
+      if (key.contains(userId)) {
+        keysToRemove.add(key);
+      }
+    }
+
+    for (final key in keysToRemove) {
+      _cache.remove(key);
+      _prCache.remove(key);
+      _trendsCache.remove(key);
+      _muscleGroupCache.remove(key);
+    }
+  }
+
+  /// Invalidate cache for specific date range
+  void invalidateDateRangeCache(DateTime startDate, DateTime endDate) {
+    final startMs = startDate.millisecondsSinceEpoch;
+    final endMs = endDate.millisecondsSinceEpoch;
+
+    final keysToRemove = <String>[];
+
+    // Remove keys with matching date ranges
+    for (final key in _cache.keys) {
+      if (key.contains(startMs.toString()) || key.contains(endMs.toString())) {
+        keysToRemove.add(key);
+      }
+    }
+    for (final key in _prCache.keys) {
+      if (key.contains(startMs.toString()) || key.contains(endMs.toString())) {
+        keysToRemove.add(key);
+      }
+    }
+    for (final key in _trendsCache.keys) {
+      if (key.contains(startMs.toString()) || key.contains(endMs.toString())) {
+        keysToRemove.add(key);
+      }
+    }
+    for (final key in _muscleGroupCache.keys) {
+      if (key.contains(startMs.toString()) || key.contains(endMs.toString())) {
+        keysToRemove.add(key);
+      }
+    }
+
+    for (final key in keysToRemove) {
+      _cache.remove(key);
+      _prCache.remove(key);
+      _trendsCache.remove(key);
+      _muscleGroupCache.remove(key);
     }
   }
 }
@@ -939,7 +1068,7 @@ class CachedStatistics {
 
 @immutable
 class CachedPersonalRecords {
-  final Map<String, PersonalRecord> data;
+  final List<PersonalRecord> data;
   final DateTime timestamp;
 
   const CachedPersonalRecords({
@@ -968,127 +1097,4 @@ class CachedMuscleGroupStats {
     required this.data,
     required this.timestamp,
   });
-}
-
-/// Helper methods for caching
-  String _generateCacheKey(String type, String userId, DateTime? startDate, DateTime? endDate) {
-    final buffer = StringBuffer()
-      ..write(type)
-      ..write('_')
-      ..write(userId);
-
-    if (startDate != null) {
-      buffer
-        ..write('_')
-        ..write(startDate.millisecondsSinceEpoch);
-    }
-
-    if (endDate != null) {
-      buffer
-        ..write('_')
-        ..write(endDate.millisecondsSinceEpoch);
-    }
-
-    return buffer.toString();
-  }
-
-  bool _isCacheExpired(DateTime cacheTime) {
-    final now = DateTime.now();
-    final difference = now.difference(cacheTime);
-    return difference.inMinutes > _cacheTTL;
-  }
-
-  /// Clear all caches
-  void clearAllCaches() {
-    _cache.clear();
-    _prCache.clear();
-    _trendsCache.clear();
-    _muscleGroupCache.clear();
-  }
-
-  /// Clear specific cache type
-  void clearCache<T>(Map<String, T> cache) {
-    cache.clear();
-  }
-
-  /// Get cache statistics
-  Map<String, int> getCacheStats() {
-    return {
-      'workout_stats': _cache.length,
-      'personal_records': _prCache.length,
-      'workout_trends': _trendsCache.length,
-      'muscle_group_stats': _muscleGroupCache.length,
-    };
-  }
-
-  /// Invalidate cache for specific user
-  void invalidateUserCache(String userId) {
-    final keysToRemove = <String>[];
-
-    // Remove all keys containing the user ID
-    for (final key in _cache.keys) {
-      if (key.contains(userId)) {
-        keysToRemove.add(key);
-      }
-    }
-    for (final key in _prCache.keys) {
-      if (key.contains(userId)) {
-        keysToRemove.add(key);
-      }
-    }
-    for (final key in _trendsCache.keys) {
-      if (key.contains(userId)) {
-        keysToRemove.add(key);
-      }
-    }
-    for (final key in _muscleGroupCache.keys) {
-      if (key.contains(userId)) {
-        keysToRemove.add(key);
-      }
-    }
-
-    for (final key in keysToRemove) {
-      _cache.remove(key);
-      _prCache.remove(key);
-      _trendsCache.remove(key);
-      _muscleGroupCache.remove(key);
-    }
-  }
-
-  /// Invalidate cache for specific date range
-  void invalidateDateRangeCache(DateTime startDate, DateTime endDate) {
-    final startMs = startDate.millisecondsSinceEpoch;
-    final endMs = endDate.millisecondsSinceEpoch;
-
-    final keysToRemove = <String>[];
-
-    // Remove keys with matching date ranges
-    for (final key in _cache.keys) {
-      if (key.contains(startMs.toString()) || key.contains(endMs.toString())) {
-        keysToRemove.add(key);
-      }
-    }
-    for (final key in _prCache.keys) {
-      if (key.contains(startMs.toString()) || key.contains(endMs.toString())) {
-        keysToRemove.add(key);
-      }
-    }
-    for (final key in _trendsCache.keys) {
-      if (key.contains(startMs.toString()) || key.contains(endMs.toString())) {
-        keysToRemove.add(key);
-      }
-    }
-    for (final key in _muscleGroupCache.keys) {
-      if (key.contains(startMs.toString()) || key.contains(endMs.toString())) {
-        keysToRemove.add(key);
-      }
-    }
-
-    for (final key in keysToRemove) {
-      _cache.remove(key);
-      _prCache.remove(key);
-      _trendsCache.remove(key);
-      _muscleGroupCache.remove(key);
-    }
-  }
 }

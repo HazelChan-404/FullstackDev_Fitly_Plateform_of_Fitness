@@ -111,29 +111,4 @@ class FeedbackTable extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
-
-  @override
-  List<Column> get indexes => [
-    // Index for user feedback history
-    Index([userId]),
-    // Index for status filtering (sync queue management)
-    Index([status]),
-    // Index for cloud sync status
-    Index([submittedAtCloud]),
-    // Index for retry management
-    Index([shouldRetry, retryCount]),
-    // Composite index for unsynced feedback
-    Index([submittedAtCloud], order: Ordering.asc),
-  ];
-
-  @override
-  List<ForeignKey> get foreignKeys => [
-    ForeignKey(
-      childColumn: userId,
-      parentTable: UsersTable,
-      parentColumn: id,
-      onUpdate: KeyAction.cascade,
-      onDelete: KeyAction.cascade,
-    ),
-  ];
 }

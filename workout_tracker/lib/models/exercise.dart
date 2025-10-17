@@ -68,16 +68,4 @@ class ExercisesTable extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
-
-  @override
-  List<Column> get indexes => [
-    // Index for category filtering
-    Index([category]),
-    // Index for name search
-    Index([name]),
-    // Index for muscle group searches (will be used with LIKE queries)
-    Index([muscleGroups]),
-    // Index for equipment filtering
-    Index([equipment]),
-  ];
 }

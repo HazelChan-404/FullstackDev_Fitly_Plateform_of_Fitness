@@ -45,7 +45,14 @@ class MockAuthState {
 
 // Mock authentication service
 class MockAuthService {
-  MockAuthState _authState = MockAuthState();
+  // Start with a logged-in mock user for development
+  MockAuthState _authState = MockAuthState(
+    user: MockUser(
+      uid: 'user123',
+      email: 'dev@workout-tracker.com',
+      name: 'Development User',
+    ),
+  );
 
   MockAuthState get authState => _authState;
 

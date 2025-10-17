@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/mock_providers.dart';
+import 'package:workout_tracker/providers/workout_providers.dart';
 
 class WorkoutHistoryCalendar extends ConsumerStatefulWidget {
   final Function(DateTime)? onDateSelected;
@@ -22,7 +23,16 @@ class _WorkoutHistoryCalendarState
 
   @override
   Widget build(BuildContext context) {
-    final workoutDates = ref.watch(workoutHistoryCalendarProvider);
+    // Fetch workout history for the focused month
+    final firstDayOfMonth = DateTime(_focusedMonth.year, _focusedMonth.month, 1);
+    final lastDayOfMonth = DateTime(_focusedMonth.year, _focusedMonth.month + 1, 0);
+
+    final workoutHistoryAsync = ref.watch(workoutHistoryProvider(
+      WorkoutHistoryParams(
+        startDate: firstDayOfMonth,
+        endDate: lastDayOfMonth,
+      ),
+    ));
 
     return Container(
       margin: const EdgeInsets.all(16),
@@ -41,8 +51,39 @@ class _WorkoutHistoryCalendarState
         children: [
           _buildHeader(),
           _buildWeekdayHeaders(),
-          _buildCalendarGrid(workoutDates),
+          workoutHistoryAsync.when(
+            data: (workouts) {
+              // Convert List<Workout> to Set<DateTime>
+              final workoutDates = workouts.map((workout) {
+                final date = workout.startTime ?? DateTime.now();
+                return DateTime(date.year, date.month, date.day);
+              }).toSet();
+              return _buildCalendarGrid(workoutDates);
+            },
+            loading: () => _buildLoadingCalendar(),
+            error: (error, _) => _buildErrorCalendar(),
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingCalendar() {
+    return Container(
+      height: 250,
+      padding: const EdgeInsets.all(16),
+      child: const Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+  }
+
+  Widget _buildErrorCalendar() {
+    return Container(
+      height: 250,
+      padding: const EdgeInsets.all(16),
+      child: const Center(
+        child: Text('Unable to load calendar'),
       ),
     );
   }

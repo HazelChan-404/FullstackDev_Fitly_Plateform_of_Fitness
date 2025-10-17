@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/mock_providers.dart';
+import 'package:workout_tracker/database/app_database.dart';
+import 'package:workout_tracker/providers/workout_providers.dart';
+import 'package:workout_tracker/services/statistics_service.dart';
 
 class WorkoutHistoryPanel extends ConsumerWidget {
-  final Function(WorkoutSession)? onWorkoutTapped;
+  final Function(dynamic)? onWorkoutTapped; // Accept both Workout and WorkoutSession
 
   const WorkoutHistoryPanel({
     super.key,
@@ -12,8 +15,20 @@ class WorkoutHistoryPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final workoutSessions = ref.watch(workoutSessionsProvider);
-    final stats = ref.watch(workoutStatsProvider);
+    // Fetch workout history from the last 2 weeks
+    // Normalize to date-only to prevent infinite loop from DateTime.now() microsecond changes
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final twoWeeksAgo = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 14));
+
+    final workoutHistoryAsync = ref.watch(workoutHistoryProvider(
+      WorkoutHistoryParams(
+        startDate: twoWeeksAgo,
+        endDate: today,
+      ),
+    ));
+
+    final workoutStreakAsync = ref.watch(workoutStreakProvider);
 
     return Container(
       margin: const EdgeInsets.all(16),
@@ -38,49 +53,183 @@ class WorkoutHistoryPanel extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 8),
-          _buildStatsRow(context, stats),
+          // Stats row with workout streak
+          workoutStreakAsync.when(
+            data: (streak) => _buildStatsRow(context, streak),
+            loading: () => _buildLoadingStatsRow(context),
+            error: (error, stack) {
+              // Log the error for debugging
+              debugPrint('⚠️ Error loading workout streak: $error');
+              debugPrint('Stack trace: $stack');
+              // Return a minimal stats row instead of blocking everything
+              return _buildStatsRow(context, const WorkoutStreak(
+                currentStreak: 0,
+                longestStreak: 0,
+                totalWorkouts: 0,
+              ));
+            },
+          ),
           const SizedBox(height: 16),
-          ...workoutSessions.take(5).map((session) {
-            return _WorkoutHistoryCard(
-              session: session,
-              onTap: () => onWorkoutTapped?.call(session),
-            );
-          }),
+          // Workout history cards
+          workoutHistoryAsync.when(
+            data: (workouts) {
+              if (workouts.isEmpty) {
+                return _buildEmptyState(context);
+              }
+              return Column(
+                children: workouts.take(5).map((workout) {
+                  return _WorkoutHistoryCardFromDatabase(
+                    workout: workout,
+                    onTap: () => onWorkoutTapped?.call(workout),
+                  );
+                }).toList(),
+              );
+            },
+            loading: () => _buildLoadingCards(),
+            error: (error, _) => _buildErrorState(context, error),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildStatsRow(BuildContext context, WorkoutStats stats) {
+  Widget _buildStatsRow(BuildContext context, WorkoutStreak streak) {
+    // Calculate this week and this month counts
+    // For now, use streak data since we don't have separate week/month counts from provider
     return Row(
       children: [
         Expanded(
           child: _StatCard(
-            label: 'This Week',
-            value: '${stats.workoutsThisWeek}',
-            icon: Icons.calendar_today,
+            label: 'Total',
+            value: '${streak.totalWorkouts}',
+            icon: Icons.fitness_center,
             color: Colors.blue,
           ),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: _StatCard(
-            label: 'This Month',
-            value: '${stats.workoutsThisMonth}',
-            icon: Icons.calendar_month,
-            color: Colors.green,
+            label: 'Streak',
+            value: '${streak.currentStreak}',
+            icon: Icons.local_fire_department,
+            color: Colors.orange,
           ),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: _StatCard(
-            label: 'Streak',
-            value: '${stats.currentStreak} days',
-            icon: Icons.local_fire_department,
-            color: Colors.orange,
+            label: 'Best',
+            value: '${streak.longestStreak}',
+            icon: Icons.emoji_events,
+            color: Colors.green,
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildLoadingStatsRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: _buildLoadingStatCard()),
+        const SizedBox(width: 8),
+        Expanded(child: _buildLoadingStatCard()),
+        const SizedBox(width: 8),
+        Expanded(child: _buildLoadingStatCard()),
+      ],
+    );
+  }
+
+  Widget _buildLoadingStatCard() {
+    return Container(
+      height: 80,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade200,
+        borderRadius: BorderRadius.circular(12),
+      ),
+    );
+  }
+
+  Widget _buildErrorStatsRow(BuildContext context) {
+    return const Text('Unable to load stats');
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          children: [
+            Icon(
+              Icons.fitness_center,
+              size: 64,
+              color: Colors.grey.shade400,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No workouts yet',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Colors.grey.shade600,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Start your first workout to see it here!',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.grey.shade500,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoadingCards() {
+    return Column(
+      children: List.generate(
+        3,
+        (index) => Container(
+          height: 120,
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            color: Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState(BuildContext context, Object error) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 64,
+              color: Colors.red.shade400,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Error loading workouts',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Colors.red.shade600,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              error.toString(),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.grey.shade600,
+                  ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -306,5 +455,131 @@ class _InfoChip extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Workout history card that uses Workout from database instead of mock WorkoutSession
+class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
+  final Workout workout;
+  final VoidCallback onTap;
+
+  const _WorkoutHistoryCardFromDatabase({
+    required this.workout,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          workout.name,
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _formatDate(workout.startTime ?? DateTime.now()),
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Colors.grey.shade600,
+                                  ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (workout.startTime != null && workout.endTime != null)
+                    Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.green.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        _formatDuration(
+                            workout.endTime!.difference(workout.startTime!)),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Colors.green.shade700,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  _InfoChip(
+                    icon: Icons.check_circle,
+                    label: workout.status,
+                    color: workout.status == 'completed' ? Colors.green : Colors.orange,
+                  ),
+                  if (workout.notes != null && workout.notes!.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    _InfoChip(
+                      icon: Icons.notes,
+                      label: 'Has notes',
+                      color: Colors.blue,
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final workoutDate = DateTime(date.year, date.month, date.day);
+
+    if (workoutDate == today) {
+      return 'Today';
+    } else if (workoutDate == yesterday) {
+      return 'Yesterday';
+    } else {
+      final daysAgo = today.difference(workoutDate).inDays;
+      if (daysAgo < 7) {
+        return '$daysAgo days ago';
+      } else {
+        return '${date.month}/${date.day}/${date.year}';
+      }
+    }
+  }
+
+  String _formatDuration(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes.remainder(60);
+    if (hours > 0) {
+      return '${hours}h ${minutes}m';
+    } else {
+      return '${minutes}m';
+    }
   }
 }
