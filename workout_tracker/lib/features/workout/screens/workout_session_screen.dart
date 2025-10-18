@@ -4,10 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../providers/workout_providers.dart';
 import '../../../providers/database_providers.dart';
-import '../widgets/exercise_search_dialog.dart' as ui;
+import '../widgets/exercise_search_dialog.dart';
 import '../widgets/bodyweight_set_row.dart';
 import '../widgets/interval_set_row.dart';
 import '../../../database/app_database.dart';
+import '../../../models/exercise.dart';
 
 class WorkoutSessionScreen extends ConsumerStatefulWidget {
   final String? routineName;
@@ -87,64 +88,20 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
   }
 
   Future<void> _addExercise() async {
-    final ui.Exercise? selectedExercise = await showDialog<ui.Exercise>(
+    final Exercise? selectedExercise = await showDialog<Exercise>(
       context: context,
-      builder: (context) => const ui.ExerciseSearchDialog(),
+      builder: (context) => const ExerciseSearchDialog(),
     );
 
     if (selectedExercise != null && _activeWorkoutId != null) {
       try {
-        // Find matching exercise in database by name
-        final database = ref.read(databaseProvider);
-        final dbExercises = await database.exerciseDao.getAllExercises();
-        
-        // Try to find exact match first, then partial match, then category-based matching
-        Exercise? dbExercise;
-        try {
-          dbExercise = dbExercises.firstWhere(
-            (e) => e.name.toLowerCase() == selectedExercise.name.toLowerCase(),
-          );
-        } catch (e) {
-          // If exact match not found, try partial match
-          try {
-            dbExercise = dbExercises.firstWhere(
-              (e) => e.name.toLowerCase().contains(selectedExercise.name.toLowerCase()) ||
-                     selectedExercise.name.toLowerCase().contains(e.name.toLowerCase()),
-            );
-          } catch (e) {
-            // If still not found, try category-based matching
-            try {
-              dbExercise = dbExercises.firstWhere(
-                (e) => _isExerciseMatch(selectedExercise.name, e.name, selectedExercise.type),
-              );
-            } catch (e) {
-              // If still not found, try to find a similar exercise by keywords
-              dbExercise = _findSimilarExercise(selectedExercise.name, dbExercises);
-              
-              if (dbExercise == null) {
-                debugPrint('❌ No matching exercise found for "${selectedExercise.name}" in database');
-                debugPrint('   Available exercises: ${dbExercises.map((e) => e.name).toList()}');
-                
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Exercise "${selectedExercise.name}" not found in database'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-                return;
-              }
-            }
-          }
-        }
-
         // Update UI state - DON'T save to database yet, only save when workout is completed
         setState(() {
           // Determine the default set based on exercise type
+          final exerciseType = ExerciseType.fromJson(selectedExercise.exerciseType);
           ExerciseSet defaultSet;
-          switch (selectedExercise.type) {
-            case ui.ExerciseType.cardio:
+          switch (exerciseType) {
+            case ExerciseType.cardio:
               defaultSet = ExerciseSet(
                 reps: 1,
                 weight: 0,
@@ -153,7 +110,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                 calories: 200, // Default 200 calories
               );
               break;
-            case ui.ExerciseType.hiit:
+            case ExerciseType.hiit:
               defaultSet = ExerciseSet(
                 reps: 1,
                 weight: 0,
@@ -163,14 +120,14 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                 restDuration: 15.0, // 15 seconds rest
               );
               break;
-            case ui.ExerciseType.bodyweight:
+            case ExerciseType.bodyweight:
               defaultSet = ExerciseSet(
                 reps: 10,
                 weight: 0,
                 isCompleted: false,
               );
               break;
-            case ui.ExerciseType.strength:
+            case ExerciseType.strength:
             default:
               defaultSet = ExerciseSet(
                 reps: 10,
@@ -180,13 +137,13 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
               break;
           }
 
-          // Create a hybrid exercise object that has both UI and database properties
+          // Create a hybrid exercise object that has both database and UI properties
           final hybridExercise = HybridExercise(
-            id: dbExercise!.id,
-            name: dbExercise.name,
-            category: dbExercise.category,
-            equipment: dbExercise.equipment ?? 'None',
-            type: selectedExercise.type,
+            id: selectedExercise.id,
+            name: selectedExercise.name,
+            category: selectedExercise.category,
+            equipment: selectedExercise.equipment ?? 'None',
+            type: exerciseType,
           );
 
           _exercises.add(WorkoutExercise(
@@ -224,7 +181,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
 
       // Create set based on exercise type
       switch (exerciseType) {
-        case ui.ExerciseType.cardio:
+        case ExerciseType.cardio:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: 1,
             weight: 0,
@@ -233,7 +190,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
             calories: previousSet?.calories ?? 200,
           ));
           break;
-        case ui.ExerciseType.hiit:
+        case ExerciseType.hiit:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: 1,
             weight: 0,
@@ -243,14 +200,14 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
             restDuration: previousSet?.restDuration ?? 15.0,
           ));
           break;
-        case ui.ExerciseType.bodyweight:
+        case ExerciseType.bodyweight:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: previousSet?.reps ?? 10,
             weight: 0,
             isCompleted: false,
           ));
           break;
-        case ui.ExerciseType.strength:
+        case ExerciseType.strength:
         default:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: previousSet?.reps ?? 10,
@@ -456,11 +413,11 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
 
         // Determine set type based on exercise
         String setType = 'strength';
-        if (workoutExercise.exercise.type == ui.ExerciseType.cardio) {
+        if (workoutExercise.exercise.type == ExerciseType.cardio) {
           setType = 'cardio';
-        } else if (workoutExercise.exercise.type == ui.ExerciseType.hiit) {
+        } else if (workoutExercise.exercise.type == ExerciseType.hiit) {
           setType = 'hiit';
-        } else if (workoutExercise.exercise.type == ui.ExerciseType.bodyweight) {
+        } else if (workoutExercise.exercise.type == ExerciseType.bodyweight) {
           setType = 'bodyweight';
         }
 
@@ -540,177 +497,8 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
     }
   }
 
-  // Enhanced exercise matching logic
-  bool _isExerciseMatch(String uiName, String dbName, ui.ExerciseType uiType) {
-    final uiNameLower = uiName.toLowerCase();
-    final dbNameLower = dbName.toLowerCase();
-    
-    // Direct match
-    if (uiNameLower == dbNameLower) return true;
-    
-    // Check for common exercise variations
-    final variations = _getExerciseVariations(uiNameLower);
-    if (variations.contains(dbNameLower)) return true;
-    
-    // Check for muscle group matching
-    final uiMuscleGroups = _extractMuscleGroups(uiNameLower);
-    final dbMuscleGroups = _extractMuscleGroups(dbNameLower);
-    
-    if (uiMuscleGroups.isNotEmpty && dbMuscleGroups.isNotEmpty) {
-      // If they share at least one muscle group and same exercise type, consider it a match
-      final hasCommonMuscleGroup = uiMuscleGroups.any((group) => dbMuscleGroups.contains(group));
-      return hasCommonMuscleGroup && _isSameExerciseType(uiType, dbName);
-    }
-    
-    return false;
-  }
-
-  Exercise? _findSimilarExercise(String uiName, List<Exercise> dbExercises) {
-    final uiNameLower = uiName.toLowerCase();
-    
-    // Try to find the best match based on keywords and muscle groups
-    Exercise? bestMatch;
-    int bestScore = 0;
-    
-    for (final dbExercise in dbExercises) {
-      int score = 0;
-      final dbNameLower = dbExercise.name.toLowerCase();
-      
-      // Exact match gets highest score
-      if (uiNameLower == dbNameLower) {
-        return dbExercise;
-      }
-      
-      // Contains match
-      if (uiNameLower.contains(dbNameLower) || dbNameLower.contains(uiNameLower)) {
-        score += 50;
-      }
-      
-      // Keyword matching
-      final uiKeywords = _extractKeywords(uiNameLower);
-      final dbKeywords = _extractKeywords(dbNameLower);
-      final commonKeywords = uiKeywords.where((keyword) => dbKeywords.contains(keyword)).length;
-      score += commonKeywords * 10;
-      
-      // Muscle group matching
-      final uiMuscleGroups = _extractMuscleGroups(uiNameLower);
-      final dbMuscleGroups = _extractMuscleGroups(dbNameLower);
-      final commonMuscleGroups = uiMuscleGroups.where((group) => dbMuscleGroups.contains(group)).length;
-      score += commonMuscleGroups * 20;
-      
-      // Category matching
-      if (uiMuscleGroups.contains('leg') && dbExercise.category.toLowerCase().contains('leg')) {
-        score += 15;
-      }
-      if (uiMuscleGroups.contains('arm') && (dbExercise.category.toLowerCase().contains('arm') || dbExercise.category.toLowerCase().contains('upper'))) {
-        score += 15;
-      }
-      
-      if (score > bestScore && score >= 30) { // Minimum threshold for matching
-        bestScore = score;
-        bestMatch = dbExercise;
-      }
-    }
-    
-    return bestMatch;
-  }
-
-  List<String> _getExerciseVariations(String exerciseName) {
-    final variations = <String>{};
-    
-    // Add common variations
-    if (exerciseName.contains('leg press')) {
-      variations.addAll(['squat', 'leg press', 'squat machine']);
-    }
-    if (exerciseName.contains('bicep curl')) {
-      variations.addAll(['bicep curl', 'dumbbell curl', 'barbell curl', 'curl']);
-    }
-    if (exerciseName.contains('tricep')) {
-      variations.addAll(['tricep', 'triceps', 'tricep extension', 'tricep pushdown']);
-    }
-    if (exerciseName.contains('shoulder')) {
-      variations.addAll(['shoulder press', 'overhead press', 'military press']);
-    }
-    if (exerciseName.contains('chest')) {
-      variations.addAll(['bench press', 'chest press', 'push up']);
-    }
-    if (exerciseName.contains('deadlift')) {
-      variations.addAll(['deadlift', 'squat', 'lift']);
-    }
-    
-    return variations.toList();
-  }
-
-  List<String> _extractKeywords(String exerciseName) {
-    final keywords = <String>{};
-    final allKeywords = [
-      'press', 'curl', 'extension', 'fly', 'raise', 'row', 'pull', 'push',
-      'squat', 'deadlift', 'lunge', 'plank', 'crunch', 'leg', 'arm', 'chest',
-      'back', 'shoulder', 'bicep', 'tricep', 'core', 'abs', 'glute', 'hip',
-      'calf', 'forearm', 'dumbbell', 'barbell', 'machine', 'cable'
-    ];
-    
-    for (final keyword in allKeywords) {
-      if (exerciseName.contains(keyword)) {
-        keywords.add(keyword);
-      }
-    }
-    
-    return keywords.toList();
-  }
-
-  List<String> _extractMuscleGroups(String exerciseName) {
-    final muscleGroups = <String>{};
-    
-    // Lower body
-    if (exerciseName.contains(RegExp(r'leg|squat|lunge|calf|glute|hip|quad|hamstring'))) {
-      muscleGroups.add('leg');
-    }
-    
-    // Upper body - arms
-    if (exerciseName.contains(RegExp(r'bicep|tricep|forearm|curl|extension'))) {
-      muscleGroups.add('arm');
-    }
-    
-    // Upper body - chest
-    if (exerciseName.contains(RegExp(r'chest|bench|press|fly|push'))) {
-      muscleGroups.add('chest');
-    }
-    
-    // Upper body - back
-    if (exerciseName.contains(RegExp(r'back|row|pull|deadlift|lat'))) {
-      muscleGroups.add('back');
-    }
-    
-    // Upper body - shoulders
-    if (exerciseName.contains(RegExp(r'shoulder|overhead|military|raise'))) {
-      muscleGroups.add('shoulder');
-    }
-    
-    // Core
-    if (exerciseName.contains(RegExp(r'core|abs|crunch|plank|sit'))) {
-      muscleGroups.add('core');
-    }
-    
-    return muscleGroups.toList();
-  }
-
-  bool _isSameExerciseType(ui.ExerciseType uiType, String dbName) {
-    final dbNameLower = dbName.toLowerCase();
-    
-    switch (uiType) {
-      case ui.ExerciseType.cardio:
-        return dbNameLower.contains(RegExp(r'run|cycle|cardio|row|walk|swim|bike'));
-      case ui.ExerciseType.strength:
-        return dbNameLower.contains(RegExp(r'press|curl|lift|squat|deadlift|row|pull'));
-      case ui.ExerciseType.bodyweight:
-        return dbNameLower.contains(RegExp(r'push.?up|pull.?up|plank|crunch|squat|lunge'));
-      case ui.ExerciseType.hiit:
-        return dbNameLower.contains(RegExp(r'hiit|interval|circuit'));
-    }
-    
-    return false;
-  }
+  // NOTE: Old exercise matching logic removed - now using direct database lookup
+  // These methods are no longer needed since we use the database as single source of truth
 
   @override
   Widget build(BuildContext context) {
@@ -1111,7 +899,7 @@ class _ExerciseCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             // Sets header (only for strength exercises)
-            if (exercise.sets.isNotEmpty && exercise.exercise.type == ui.ExerciseType.strength) ...[
+            if (exercise.sets.isNotEmpty && exercise.exercise.type == ExerciseType.strength) ...[
               Row(
                 children: [
                   const SizedBox(width: 40),
@@ -1159,7 +947,7 @@ class _ExerciseCard extends StatelessWidget {
               // Render different set row based on exercise type
               Widget setWidget;
               switch (exerciseType) {
-                case ui.ExerciseType.hiit:
+                case ExerciseType.hiit:
                   // HIIT interval set
                   setWidget = IntervalSetRow(
                     key: ValueKey('${exerciseIndex}_hiit_$setIndex'),
@@ -1172,7 +960,7 @@ class _ExerciseCard extends StatelessWidget {
                     onUpdateRestDuration: (duration) => onUpdateRestDuration(setIndex, duration),
                   );
                   break;
-                case ui.ExerciseType.cardio:
+                case ExerciseType.cardio:
                   // Cardio set
                   setWidget = _CardioSetRow(
                     key: ValueKey('${exerciseIndex}_cardio_$setIndex'),
@@ -1184,7 +972,7 @@ class _ExerciseCard extends StatelessWidget {
                     onUpdateCalories: (calories) => onUpdateCalories(setIndex, calories),
                   );
                   break;
-                case ui.ExerciseType.bodyweight:
+                case ExerciseType.bodyweight:
                   // Bodyweight set (reps only)
                   setWidget = BodyweightSetRow(
                     key: ValueKey('${exerciseIndex}_bodyweight_$setIndex'),
@@ -1195,7 +983,7 @@ class _ExerciseCard extends StatelessWidget {
                     onUpdateReps: (reps) => onUpdateReps(setIndex, reps),
                   );
                   break;
-                case ui.ExerciseType.strength:
+                case ExerciseType.strength:
                 default:
                   // Strength/Resistance set (reps + weight)
                   setWidget = _SetRow(
@@ -1399,13 +1187,13 @@ class _SetRowState extends State<_SetRow> {
   }
 }
 
-// Hybrid exercise class that combines database Exercise properties with UI Exercise type
+// Hybrid exercise class that combines database Exercise properties with ExerciseType
 class HybridExercise {
   final String id;
   final String name;
   final String category;
   final String equipment;
-  final ui.ExerciseType type;
+  final ExerciseType type;
 
   HybridExercise({
     required this.id,

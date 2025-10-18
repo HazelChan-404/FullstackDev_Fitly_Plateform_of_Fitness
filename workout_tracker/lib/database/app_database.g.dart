@@ -854,6 +854,12 @@ class $ExercisesTableTable extends ExercisesTable
   late final GeneratedColumn<String> category = GeneratedColumn<String>(
       'category', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _exerciseTypeMeta =
+      const VerificationMeta('exerciseType');
+  @override
+  late final GeneratedColumn<String> exerciseType = GeneratedColumn<String>(
+      'exercise_type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
   static const VerificationMeta _descriptionMeta =
       const VerificationMeta('description');
   @override
@@ -889,24 +895,60 @@ class $ExercisesTableTable extends ExercisesTable
   late final GeneratedColumn<String> userNotes = GeneratedColumn<String>(
       'user_notes', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _isUserCreatedMeta =
+      const VerificationMeta('isUserCreated');
+  @override
+  late final GeneratedColumn<bool> isUserCreated = GeneratedColumn<bool>(
+      'is_user_created', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_user_created" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
       'created_at', aliasedName, false,
-      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _isActiveMeta =
+      const VerificationMeta('isActive');
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+      'is_active', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
+      defaultValue: const Constant(true));
   @override
   List<GeneratedColumn> get $columns => [
         id,
         name,
         category,
+        exerciseType,
         description,
         instructions,
         equipment,
         muscleGroups,
         images,
         userNotes,
-        createdAt
+        isUserCreated,
+        userId,
+        createdAt,
+        updatedAt,
+        isActive
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -934,6 +976,14 @@ class $ExercisesTableTable extends ExercisesTable
           category.isAcceptableOrUnknown(data['category']!, _categoryMeta));
     } else if (isInserting) {
       context.missing(_categoryMeta);
+    }
+    if (data.containsKey('exercise_type')) {
+      context.handle(
+          _exerciseTypeMeta,
+          exerciseType.isAcceptableOrUnknown(
+              data['exercise_type']!, _exerciseTypeMeta));
+    } else if (isInserting) {
+      context.missing(_exerciseTypeMeta);
     }
     if (data.containsKey('description')) {
       context.handle(
@@ -973,11 +1023,31 @@ class $ExercisesTableTable extends ExercisesTable
       context.handle(_userNotesMeta,
           userNotes.isAcceptableOrUnknown(data['user_notes']!, _userNotesMeta));
     }
+    if (data.containsKey('is_user_created')) {
+      context.handle(
+          _isUserCreatedMeta,
+          isUserCreated.isAcceptableOrUnknown(
+              data['is_user_created']!, _isUserCreatedMeta));
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(_isActiveMeta,
+          isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
     }
     return context;
   }
@@ -994,6 +1064,8 @@ class $ExercisesTableTable extends ExercisesTable
           .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
       category: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}category'])!,
+      exerciseType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}exercise_type'])!,
       description: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}description'])!,
       instructions: attachedDatabase.typeMapping
@@ -1006,8 +1078,16 @@ class $ExercisesTableTable extends ExercisesTable
           .read(DriftSqlType.string, data['${effectivePrefix}images'])!,
       userNotes: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}user_notes']),
+      isUserCreated: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_user_created'])!,
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id']),
       createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+      isActive: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
     );
   }
 
@@ -1028,6 +1108,9 @@ class ExercisesTableData extends DataClass
   /// Exercise category
   final String category;
 
+  /// Exercise type (NEW in v2)
+  final String exerciseType;
+
   /// Exercise description
   final String description;
 
@@ -1037,34 +1120,52 @@ class ExercisesTableData extends DataClass
   /// Required equipment (JSON array)
   final String? equipment;
 
-  /// Target muscle groups (JSON array)
+  /// Target muscle groups (JSON array) - renamed from muscleGroups for consistency
   final String muscleGroups;
 
   /// Exercise images (JSON array of local paths)
   final String images;
 
-  /// User's personal notes about this exercise
+  /// User's personal notes about this exercise (renamed from userNotes for consistency)
   final String? userNotes;
 
-  /// When this exercise was added to the library
-  final DateTime createdAt;
+  /// Whether this exercise was created by a user (NEW in v2)
+  final bool isUserCreated;
+
+  /// User ID for user-created exercises (NEW in v2)
+  final String? userId;
+
+  /// When this exercise was added to the library (changed to Unix timestamp in v2)
+  final int createdAt;
+
+  /// When this exercise was last updated (NEW in v2)
+  final int updatedAt;
+
+  /// Whether this exercise is active (for soft deletion, NEW in v2)
+  final bool isActive;
   const ExercisesTableData(
       {required this.id,
       required this.name,
       required this.category,
+      required this.exerciseType,
       required this.description,
       required this.instructions,
       this.equipment,
       required this.muscleGroups,
       required this.images,
       this.userNotes,
-      required this.createdAt});
+      required this.isUserCreated,
+      this.userId,
+      required this.createdAt,
+      required this.updatedAt,
+      required this.isActive});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['category'] = Variable<String>(category);
+    map['exercise_type'] = Variable<String>(exerciseType);
     map['description'] = Variable<String>(description);
     map['instructions'] = Variable<String>(instructions);
     if (!nullToAbsent || equipment != null) {
@@ -1075,7 +1176,13 @@ class ExercisesTableData extends DataClass
     if (!nullToAbsent || userNotes != null) {
       map['user_notes'] = Variable<String>(userNotes);
     }
-    map['created_at'] = Variable<DateTime>(createdAt);
+    map['is_user_created'] = Variable<bool>(isUserCreated);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['is_active'] = Variable<bool>(isActive);
     return map;
   }
 
@@ -1084,6 +1191,7 @@ class ExercisesTableData extends DataClass
       id: Value(id),
       name: Value(name),
       category: Value(category),
+      exerciseType: Value(exerciseType),
       description: Value(description),
       instructions: Value(instructions),
       equipment: equipment == null && nullToAbsent
@@ -1094,7 +1202,12 @@ class ExercisesTableData extends DataClass
       userNotes: userNotes == null && nullToAbsent
           ? const Value.absent()
           : Value(userNotes),
+      isUserCreated: Value(isUserCreated),
+      userId:
+          userId == null && nullToAbsent ? const Value.absent() : Value(userId),
       createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isActive: Value(isActive),
     );
   }
 
@@ -1105,13 +1218,18 @@ class ExercisesTableData extends DataClass
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       category: serializer.fromJson<String>(json['category']),
+      exerciseType: serializer.fromJson<String>(json['exerciseType']),
       description: serializer.fromJson<String>(json['description']),
       instructions: serializer.fromJson<String>(json['instructions']),
       equipment: serializer.fromJson<String?>(json['equipment']),
       muscleGroups: serializer.fromJson<String>(json['muscleGroups']),
       images: serializer.fromJson<String>(json['images']),
       userNotes: serializer.fromJson<String?>(json['userNotes']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      isUserCreated: serializer.fromJson<bool>(json['isUserCreated']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
     );
   }
   @override
@@ -1121,13 +1239,18 @@ class ExercisesTableData extends DataClass
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'category': serializer.toJson<String>(category),
+      'exerciseType': serializer.toJson<String>(exerciseType),
       'description': serializer.toJson<String>(description),
       'instructions': serializer.toJson<String>(instructions),
       'equipment': serializer.toJson<String?>(equipment),
       'muscleGroups': serializer.toJson<String>(muscleGroups),
       'images': serializer.toJson<String>(images),
       'userNotes': serializer.toJson<String?>(userNotes),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'isUserCreated': serializer.toJson<bool>(isUserCreated),
+      'userId': serializer.toJson<String?>(userId),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'isActive': serializer.toJson<bool>(isActive),
     };
   }
 
@@ -1135,30 +1258,43 @@ class ExercisesTableData extends DataClass
           {String? id,
           String? name,
           String? category,
+          String? exerciseType,
           String? description,
           String? instructions,
           Value<String?> equipment = const Value.absent(),
           String? muscleGroups,
           String? images,
           Value<String?> userNotes = const Value.absent(),
-          DateTime? createdAt}) =>
+          bool? isUserCreated,
+          Value<String?> userId = const Value.absent(),
+          int? createdAt,
+          int? updatedAt,
+          bool? isActive}) =>
       ExercisesTableData(
         id: id ?? this.id,
         name: name ?? this.name,
         category: category ?? this.category,
+        exerciseType: exerciseType ?? this.exerciseType,
         description: description ?? this.description,
         instructions: instructions ?? this.instructions,
         equipment: equipment.present ? equipment.value : this.equipment,
         muscleGroups: muscleGroups ?? this.muscleGroups,
         images: images ?? this.images,
         userNotes: userNotes.present ? userNotes.value : this.userNotes,
+        isUserCreated: isUserCreated ?? this.isUserCreated,
+        userId: userId.present ? userId.value : this.userId,
         createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        isActive: isActive ?? this.isActive,
       );
   ExercisesTableData copyWithCompanion(ExercisesTableCompanion data) {
     return ExercisesTableData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       category: data.category.present ? data.category.value : this.category,
+      exerciseType: data.exerciseType.present
+          ? data.exerciseType.value
+          : this.exerciseType,
       description:
           data.description.present ? data.description.value : this.description,
       instructions: data.instructions.present
@@ -1170,7 +1306,13 @@ class ExercisesTableData extends DataClass
           : this.muscleGroups,
       images: data.images.present ? data.images.value : this.images,
       userNotes: data.userNotes.present ? data.userNotes.value : this.userNotes,
+      isUserCreated: data.isUserCreated.present
+          ? data.isUserCreated.value
+          : this.isUserCreated,
+      userId: data.userId.present ? data.userId.value : this.userId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
   }
 
@@ -1180,20 +1322,39 @@ class ExercisesTableData extends DataClass
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('category: $category, ')
+          ..write('exerciseType: $exerciseType, ')
           ..write('description: $description, ')
           ..write('instructions: $instructions, ')
           ..write('equipment: $equipment, ')
           ..write('muscleGroups: $muscleGroups, ')
           ..write('images: $images, ')
           ..write('userNotes: $userNotes, ')
-          ..write('createdAt: $createdAt')
+          ..write('isUserCreated: $isUserCreated, ')
+          ..write('userId: $userId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isActive: $isActive')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, category, description, instructions,
-      equipment, muscleGroups, images, userNotes, createdAt);
+  int get hashCode => Object.hash(
+      id,
+      name,
+      category,
+      exerciseType,
+      description,
+      instructions,
+      equipment,
+      muscleGroups,
+      images,
+      userNotes,
+      isUserCreated,
+      userId,
+      createdAt,
+      updatedAt,
+      isActive);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1201,84 +1362,116 @@ class ExercisesTableData extends DataClass
           other.id == this.id &&
           other.name == this.name &&
           other.category == this.category &&
+          other.exerciseType == this.exerciseType &&
           other.description == this.description &&
           other.instructions == this.instructions &&
           other.equipment == this.equipment &&
           other.muscleGroups == this.muscleGroups &&
           other.images == this.images &&
           other.userNotes == this.userNotes &&
-          other.createdAt == this.createdAt);
+          other.isUserCreated == this.isUserCreated &&
+          other.userId == this.userId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isActive == this.isActive);
 }
 
 class ExercisesTableCompanion extends UpdateCompanion<ExercisesTableData> {
   final Value<String> id;
   final Value<String> name;
   final Value<String> category;
+  final Value<String> exerciseType;
   final Value<String> description;
   final Value<String> instructions;
   final Value<String?> equipment;
   final Value<String> muscleGroups;
   final Value<String> images;
   final Value<String?> userNotes;
-  final Value<DateTime> createdAt;
+  final Value<bool> isUserCreated;
+  final Value<String?> userId;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<bool> isActive;
   final Value<int> rowid;
   const ExercisesTableCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.category = const Value.absent(),
+    this.exerciseType = const Value.absent(),
     this.description = const Value.absent(),
     this.instructions = const Value.absent(),
     this.equipment = const Value.absent(),
     this.muscleGroups = const Value.absent(),
     this.images = const Value.absent(),
     this.userNotes = const Value.absent(),
+    this.isUserCreated = const Value.absent(),
+    this.userId = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExercisesTableCompanion.insert({
     required String id,
     required String name,
     required String category,
+    required String exerciseType,
     required String description,
     required String instructions,
     this.equipment = const Value.absent(),
     required String muscleGroups,
     required String images,
     this.userNotes = const Value.absent(),
-    required DateTime createdAt,
+    this.isUserCreated = const Value.absent(),
+    this.userId = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
         category = Value(category),
+        exerciseType = Value(exerciseType),
         description = Value(description),
         instructions = Value(instructions),
         muscleGroups = Value(muscleGroups),
         images = Value(images),
-        createdAt = Value(createdAt);
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
   static Insertable<ExercisesTableData> custom({
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? category,
+    Expression<String>? exerciseType,
     Expression<String>? description,
     Expression<String>? instructions,
     Expression<String>? equipment,
     Expression<String>? muscleGroups,
     Expression<String>? images,
     Expression<String>? userNotes,
-    Expression<DateTime>? createdAt,
+    Expression<bool>? isUserCreated,
+    Expression<String>? userId,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<bool>? isActive,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (category != null) 'category': category,
+      if (exerciseType != null) 'exercise_type': exerciseType,
       if (description != null) 'description': description,
       if (instructions != null) 'instructions': instructions,
       if (equipment != null) 'equipment': equipment,
       if (muscleGroups != null) 'muscle_groups': muscleGroups,
       if (images != null) 'images': images,
       if (userNotes != null) 'user_notes': userNotes,
+      if (isUserCreated != null) 'is_user_created': isUserCreated,
+      if (userId != null) 'user_id': userId,
       if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isActive != null) 'is_active': isActive,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1287,25 +1480,35 @@ class ExercisesTableCompanion extends UpdateCompanion<ExercisesTableData> {
       {Value<String>? id,
       Value<String>? name,
       Value<String>? category,
+      Value<String>? exerciseType,
       Value<String>? description,
       Value<String>? instructions,
       Value<String?>? equipment,
       Value<String>? muscleGroups,
       Value<String>? images,
       Value<String?>? userNotes,
-      Value<DateTime>? createdAt,
+      Value<bool>? isUserCreated,
+      Value<String?>? userId,
+      Value<int>? createdAt,
+      Value<int>? updatedAt,
+      Value<bool>? isActive,
       Value<int>? rowid}) {
     return ExercisesTableCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       category: category ?? this.category,
+      exerciseType: exerciseType ?? this.exerciseType,
       description: description ?? this.description,
       instructions: instructions ?? this.instructions,
       equipment: equipment ?? this.equipment,
       muscleGroups: muscleGroups ?? this.muscleGroups,
       images: images ?? this.images,
       userNotes: userNotes ?? this.userNotes,
+      isUserCreated: isUserCreated ?? this.isUserCreated,
+      userId: userId ?? this.userId,
       createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isActive: isActive ?? this.isActive,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1321,6 +1524,9 @@ class ExercisesTableCompanion extends UpdateCompanion<ExercisesTableData> {
     }
     if (category.present) {
       map['category'] = Variable<String>(category.value);
+    }
+    if (exerciseType.present) {
+      map['exercise_type'] = Variable<String>(exerciseType.value);
     }
     if (description.present) {
       map['description'] = Variable<String>(description.value);
@@ -1340,8 +1546,20 @@ class ExercisesTableCompanion extends UpdateCompanion<ExercisesTableData> {
     if (userNotes.present) {
       map['user_notes'] = Variable<String>(userNotes.value);
     }
+    if (isUserCreated.present) {
+      map['is_user_created'] = Variable<bool>(isUserCreated.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
     if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1355,13 +1573,18 @@ class ExercisesTableCompanion extends UpdateCompanion<ExercisesTableData> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('category: $category, ')
+          ..write('exerciseType: $exerciseType, ')
           ..write('description: $description, ')
           ..write('instructions: $instructions, ')
           ..write('equipment: $equipment, ')
           ..write('muscleGroups: $muscleGroups, ')
           ..write('images: $images, ')
           ..write('userNotes: $userNotes, ')
+          ..write('isUserCreated: $isUserCreated, ')
+          ..write('userId: $userId, ')
           ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isActive: $isActive, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4668,13 +4891,18 @@ typedef $$ExercisesTableTableCreateCompanionBuilder = ExercisesTableCompanion
   required String id,
   required String name,
   required String category,
+  required String exerciseType,
   required String description,
   required String instructions,
   Value<String?> equipment,
   required String muscleGroups,
   required String images,
   Value<String?> userNotes,
-  required DateTime createdAt,
+  Value<bool> isUserCreated,
+  Value<String?> userId,
+  required int createdAt,
+  required int updatedAt,
+  Value<bool> isActive,
   Value<int> rowid,
 });
 typedef $$ExercisesTableTableUpdateCompanionBuilder = ExercisesTableCompanion
@@ -4682,13 +4910,18 @@ typedef $$ExercisesTableTableUpdateCompanionBuilder = ExercisesTableCompanion
   Value<String> id,
   Value<String> name,
   Value<String> category,
+  Value<String> exerciseType,
   Value<String> description,
   Value<String> instructions,
   Value<String?> equipment,
   Value<String> muscleGroups,
   Value<String> images,
   Value<String?> userNotes,
-  Value<DateTime> createdAt,
+  Value<bool> isUserCreated,
+  Value<String?> userId,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<bool> isActive,
   Value<int> rowid,
 });
 
@@ -4710,6 +4943,9 @@ class $$ExercisesTableTableFilterComposer
   ColumnFilters<String> get category => $composableBuilder(
       column: $table.category, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get exerciseType => $composableBuilder(
+      column: $table.exerciseType, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get description => $composableBuilder(
       column: $table.description, builder: (column) => ColumnFilters(column));
 
@@ -4728,8 +4964,20 @@ class $$ExercisesTableTableFilterComposer
   ColumnFilters<String> get userNotes => $composableBuilder(
       column: $table.userNotes, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+  ColumnFilters<bool> get isUserCreated => $composableBuilder(
+      column: $table.isUserCreated, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnFilters(column));
 }
 
 class $$ExercisesTableTableOrderingComposer
@@ -4749,6 +4997,10 @@ class $$ExercisesTableTableOrderingComposer
 
   ColumnOrderings<String> get category => $composableBuilder(
       column: $table.category, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get exerciseType => $composableBuilder(
+      column: $table.exerciseType,
+      builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get description => $composableBuilder(
       column: $table.description, builder: (column) => ColumnOrderings(column));
@@ -4770,8 +5022,21 @@ class $$ExercisesTableTableOrderingComposer
   ColumnOrderings<String> get userNotes => $composableBuilder(
       column: $table.userNotes, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+  ColumnOrderings<bool> get isUserCreated => $composableBuilder(
+      column: $table.isUserCreated,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnOrderings(column));
 }
 
 class $$ExercisesTableTableAnnotationComposer
@@ -4792,6 +5057,9 @@ class $$ExercisesTableTableAnnotationComposer
   GeneratedColumn<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
 
+  GeneratedColumn<String> get exerciseType => $composableBuilder(
+      column: $table.exerciseType, builder: (column) => column);
+
   GeneratedColumn<String> get description => $composableBuilder(
       column: $table.description, builder: (column) => column);
 
@@ -4810,8 +5078,20 @@ class $$ExercisesTableTableAnnotationComposer
   GeneratedColumn<String> get userNotes =>
       $composableBuilder(column: $table.userNotes, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
+  GeneratedColumn<bool> get isUserCreated => $composableBuilder(
+      column: $table.isUserCreated, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
 }
 
 class $$ExercisesTableTableTableManager extends RootTableManager<
@@ -4844,52 +5124,72 @@ class $$ExercisesTableTableTableManager extends RootTableManager<
             Value<String> id = const Value.absent(),
             Value<String> name = const Value.absent(),
             Value<String> category = const Value.absent(),
+            Value<String> exerciseType = const Value.absent(),
             Value<String> description = const Value.absent(),
             Value<String> instructions = const Value.absent(),
             Value<String?> equipment = const Value.absent(),
             Value<String> muscleGroups = const Value.absent(),
             Value<String> images = const Value.absent(),
             Value<String?> userNotes = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
+            Value<bool> isUserCreated = const Value.absent(),
+            Value<String?> userId = const Value.absent(),
+            Value<int> createdAt = const Value.absent(),
+            Value<int> updatedAt = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               ExercisesTableCompanion(
             id: id,
             name: name,
             category: category,
+            exerciseType: exerciseType,
             description: description,
             instructions: instructions,
             equipment: equipment,
             muscleGroups: muscleGroups,
             images: images,
             userNotes: userNotes,
+            isUserCreated: isUserCreated,
+            userId: userId,
             createdAt: createdAt,
+            updatedAt: updatedAt,
+            isActive: isActive,
             rowid: rowid,
           ),
           createCompanionCallback: ({
             required String id,
             required String name,
             required String category,
+            required String exerciseType,
             required String description,
             required String instructions,
             Value<String?> equipment = const Value.absent(),
             required String muscleGroups,
             required String images,
             Value<String?> userNotes = const Value.absent(),
-            required DateTime createdAt,
+            Value<bool> isUserCreated = const Value.absent(),
+            Value<String?> userId = const Value.absent(),
+            required int createdAt,
+            required int updatedAt,
+            Value<bool> isActive = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               ExercisesTableCompanion.insert(
             id: id,
             name: name,
             category: category,
+            exerciseType: exerciseType,
             description: description,
             instructions: instructions,
             equipment: equipment,
             muscleGroups: muscleGroups,
             images: images,
             userNotes: userNotes,
+            isUserCreated: isUserCreated,
+            userId: userId,
             createdAt: createdAt,
+            updatedAt: updatedAt,
+            isActive: isActive,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

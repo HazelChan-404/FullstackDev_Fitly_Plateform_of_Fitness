@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:workout_tracker/database/app_database.dart';
 import 'package:workout_tracker/models/user.dart';
@@ -78,7 +79,15 @@ class UserPreferencesDao extends DatabaseAccessor<AppDatabase> with _$UserPrefer
 class ExerciseDao extends DatabaseAccessor<AppDatabase> with _$ExerciseDaoMixin {
   ExerciseDao(AppDatabase db) : super(db);
 
-  /// Get all exercises
+  /// Get all active exercises (both default and user-created)
+  Future<List<Exercise>> getAllActiveExercises() {
+    return (select(exercisesTable)
+          ..where((tbl) => tbl.isActive.equals(true))
+          ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
+        .get();
+  }
+
+  /// Get all exercises (including inactive - for admin purposes)
   Future<List<Exercise>> getAllExercises() {
     return (select(exercisesTable)..orderBy([(tbl) => OrderingTerm.asc(tbl.name)])).get();
   }
@@ -86,23 +95,178 @@ class ExerciseDao extends DatabaseAccessor<AppDatabase> with _$ExerciseDaoMixin 
   /// Get exercises by category
   Future<List<Exercise>> getExercisesByCategory(String category) {
     return (select(exercisesTable)
-          ..where((tbl) => tbl.category.equals(category))
+          ..where((tbl) => tbl.category.equals(category) & tbl.isActive.equals(true))
           ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
         .get();
   }
 
-  /// Search exercises by name
-  Future<List<Exercise>> searchExercises(String query) {
+  /// Get exercises by type
+  Future<List<Exercise>> getExercisesByType(String exerciseType) {
     return (select(exercisesTable)
-          ..where((tbl) => tbl.name.contains(query))
+          ..where((tbl) => tbl.exerciseType.equals(exerciseType) & tbl.isActive.equals(true))
           ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
         .get();
+  }
+
+  /// Search exercises by name (searches active exercises only)
+  Future<List<Exercise>> searchExercises(String query) {
+    return (select(exercisesTable)
+          ..where((tbl) => tbl.name.contains(query) & tbl.isActive.equals(true))
+          ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
+        .get();
+  }
+
+  /// Search exercises with filters
+  Future<List<Exercise>> searchExercisesWithFilters({
+    String? query,
+    String? category,
+    String? exerciseType,
+    String? userId,
+    bool? isUserCreated,
+  }) {
+    var queryBuilder = select(exercisesTable)..where((tbl) => tbl.isActive.equals(true));
+    
+    if (query != null && query.isNotEmpty) {
+      queryBuilder = queryBuilder..where((tbl) => tbl.name.contains(query));
+    }
+    
+    if (category != null && category.isNotEmpty) {
+      queryBuilder = queryBuilder..where((tbl) => tbl.category.equals(category));
+    }
+    
+    if (exerciseType != null && exerciseType.isNotEmpty) {
+      queryBuilder = queryBuilder..where((tbl) => tbl.exerciseType.equals(exerciseType));
+    }
+    
+    if (userId != null && userId.isNotEmpty) {
+      queryBuilder = queryBuilder..where((tbl) => tbl.userId.equals(userId));
+    }
+    
+    if (isUserCreated != null) {
+      queryBuilder = queryBuilder..where((tbl) => tbl.isUserCreated.equals(isUserCreated));
+    }
+    
+    return (queryBuilder..orderBy([(tbl) => OrderingTerm.asc(tbl.name)])).get();
   }
 
   /// Get exercise by ID
   Future<Exercise?> getExerciseById(String exerciseId) {
     return (select(exercisesTable)..where((tbl) => tbl.id.equals(exerciseId)))
         .getSingleOrNull();
+  }
+
+  /// Get active exercise by ID
+  Future<Exercise?> getActiveExerciseById(String exerciseId) {
+    return (select(exercisesTable)
+          ..where((tbl) => tbl.id.equals(exerciseId) & tbl.isActive.equals(true)))
+        .getSingleOrNull();
+  }
+
+  /// Create a new custom exercise
+  Future<void> createCustomExercise({
+    required String id,
+    required String name,
+    required String category,
+    required String exerciseType,
+    required String description,
+    required List<String> instructions,
+    required List<String> muscleGroups,
+    List<String>? equipment,
+    List<String>? images,
+    required String userId,
+  }) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    
+    await into(exercisesTable).insert(
+      ExercisesTableCompanion.insert(
+        id: id,
+        name: name,
+        category: category,
+        exerciseType: exerciseType,
+        description: description,
+        instructions: jsonEncode(instructions),
+        equipment: equipment != null ? Value(jsonEncode(equipment)) : const Value(null),
+        muscleGroups: jsonEncode(muscleGroups),
+        images: images != null ? jsonEncode(images) : '[]',
+        userNotes: const Value(null),
+        isUserCreated: const Value(true),
+        userId: Value(userId),
+        createdAt: Value(now),
+        updatedAt: Value(now),
+        isActive: const Value(true),
+      ),
+    );
+  }
+
+  /// Update an existing custom exercise
+  Future<void> updateCustomExercise({
+    required String id,
+    required String name,
+    required String category,
+    required String exerciseType,
+    required String description,
+    required List<String> instructions,
+    required List<String> muscleGroups,
+    List<String>? equipment,
+    List<String>? images,
+  }) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    
+    await (update(exercisesTable)..where((tbl) => tbl.id.equals(id)))
+        .write(ExercisesTableCompanion(
+          name: Value(name),
+          category: Value(category),
+          exerciseType: Value(exerciseType),
+          description: Value(description),
+          instructions: Value(jsonEncode(instructions)),
+          equipment: equipment != null ? Value(jsonEncode(equipment)) : const Value(null),
+          muscleGroups: Value(jsonEncode(muscleGroups)),
+          images: images != null ? jsonEncode(images) : '[]',
+          updatedAt: Value(now),
+        ));
+  }
+
+  /// Soft delete an exercise (mark as inactive)
+  Future<void> softDeleteExercise(String exerciseId) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    
+    await (update(exercisesTable)..where((tbl) => tbl.id.equals(exerciseId)))
+        .write(ExercisesTableCompanion(
+          isActive: const Value(false),
+          updatedAt: Value(now),
+        ));
+  }
+
+  /// Restore a soft-deleted exercise
+  Future<void> restoreExercise(String exerciseId) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    
+    await (update(exercisesTable)..where((tbl) => tbl.id.equals(exerciseId)))
+        .write(ExercisesTableCompanion(
+          isActive: const Value(true),
+          updatedAt: Value(now),
+        ));
+  }
+
+  /// Permanently delete an exercise (use with caution)
+  Future<void> permanentlyDeleteExercise(String exerciseId) {
+    return (delete(exercisesTable)..where((tbl) => tbl.id.equals(exerciseId))).go();
+  }
+
+  /// Get exercises for a specific user
+  Future<List<Exercise>> getUserExercises(String userId) {
+    return (select(exercisesTable)
+          ..where((tbl) => tbl.userId.equals(userId) & tbl.isActive.equals(true))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.updatedAt)]))
+        .get();
+  }
+
+  /// Get default exercises (not user-created)
+  Future<List<Exercise>> getDefaultExercises() {
+    return (select(exercisesTable)
+          ..where((tbl) => tbl.isUserCreated.equals(false) & tbl.isActive.equals(true))
+          ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
+        .get();
   }
 
   /// Update user notes for exercise
@@ -121,7 +285,7 @@ class ExerciseDao extends DatabaseAccessor<AppDatabase> with _$ExerciseDaoMixin 
               final check = tbl.muscleGroups.like('%"$mg"%');
               condition = condition == null ? check : (condition | check);
             }
-            return condition!;
+            return condition! & tbl.isActive.equals(true);
           })
           ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
         .get();
@@ -130,8 +294,44 @@ class ExerciseDao extends DatabaseAccessor<AppDatabase> with _$ExerciseDaoMixin 
   /// Get exercises by list of IDs
   Future<List<Exercise>> getExercisesByIds(List<String> exerciseIds) {
     return (select(exercisesTable)
-          ..where((tbl) => tbl.id.isIn(exerciseIds)))
+          ..where((tbl) => tbl.id.isIn(exerciseIds) & tbl.isActive.equals(true)))
         .get();
+  }
+
+  /// Check if an exercise name already exists for a user
+  Future<bool> doesExerciseNameExist(String name, String? userId) {
+    final query = select(exercisesTable)
+      ..where((tbl) => 
+        tbl.name.equals(name.toLowerCase()) & 
+        tbl.isActive.equals(true) &
+        (userId != null 
+          ? (tbl.userId.equals(userId) | tbl.isUserCreated.equals(false))
+          : tbl.isUserCreated.equals(false)
+        )
+      );
+    
+    return query.get().then((exercises) => exercises.isNotEmpty);
+  }
+
+  /// Get exercise statistics
+  Future<Map<String, int>> getExerciseStatistics() async {
+    final result = await customSelect('''
+      SELECT 
+        COUNT(*) as total_exercises,
+        COUNT(CASE WHEN is_user_created = 1 THEN 1 END) as user_created,
+        COUNT(CASE WHEN is_user_created = 0 THEN 1 END) as default_exercises,
+        COUNT(CASE WHEN is_active = 1 THEN 1 END) as active_exercises,
+        COUNT(CASE WHEN is_active = 0 THEN 1 END) as inactive_exercises
+      FROM exercises
+    ''').getSingle();
+    
+    return {
+      'total_exercises': result.read<int>('total_exercises'),
+      'user_created': result.read<int>('user_created'),
+      'default_exercises': result.read<int>('default_exercises'),
+      'active_exercises': result.read<int>('active_exercises'),
+      'inactive_exercises': result.read<int>('inactive_exercises'),
+    };
   }
 }
 
