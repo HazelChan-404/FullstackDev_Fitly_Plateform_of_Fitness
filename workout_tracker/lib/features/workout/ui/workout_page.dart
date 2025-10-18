@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import '../widgets/workout_history_panel.dart';
 import 'package:workout_tracker/providers/workout_providers.dart';
 import 'package:workout_tracker/database/app_database.dart';
 import '../screens/workout_details_screen.dart';
+import 'package:workout_tracker/utils/workout_data_fixer.dart';
 
 class WorkoutPage extends ConsumerWidget {
   const WorkoutPage({super.key});
@@ -20,6 +22,35 @@ class WorkoutPage extends ConsumerWidget {
       child: Column(
         children: [
           const SizedBox(height: 16),
+          // Debug button to fix workout durations (only in debug mode)
+          if (kDebugMode) ...[
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              child: ElevatedButton.icon(
+                onPressed: () => _fixWorkoutDurations(context, ref),
+                icon: const Icon(Icons.build, size: 16),
+                label: const Text('Fix Workout Durations'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              child: ElevatedButton.icon(
+                onPressed: () => _clearAllWorkoutData(context, ref),
+                icon: const Icon(Icons.delete_sweep, size: 16),
+                label: const Text('Clear All Workout Data'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           // Start Workout Button
           StartWorkoutButton(
             onPressed: () {
@@ -317,5 +348,83 @@ class WorkoutPage extends ConsumerWidget {
     } else {
       return '${minutes}m';
     }
+  }
+
+  void _fixWorkoutDurations(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Fix Workout Durations'),
+        content: const Text(
+          'This will fix any workouts with unrealistic durations (more than 6 hours). '
+          'The workouts will be updated with more realistic end times based on their type and content.\n\n'
+          'Continue?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              WorkoutDataFixer.fixWorkoutDurations().then((_) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Workout durations fixed! Check the console for details.'),
+                    duration: Duration(seconds: 3),
+                  ),
+                );
+                // Refresh the workout history
+                ref.invalidate(workoutHistoryProvider);
+              });
+            },
+            child: const Text('Fix'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _clearAllWorkoutData(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear All Workout Data'),
+        content: const Text(
+          'This will permanently delete ALL workout data including:\n'
+          '• All workouts\n'
+          '• All exercise entries\n'
+          '• All workout sets\n\n'
+          'This action cannot be undone. Are you sure you want to continue?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              WorkoutDataFixer.clearAllWorkoutData().then((_) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('All workout data cleared!'),
+                    duration: Duration(seconds: 3),
+                  ),
+                );
+                // Refresh the workout history
+                ref.invalidate(workoutHistoryProvider);
+              });
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Clear All'),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -940,6 +940,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
     }
     return total;
   }
+
 }
 
 class _StatChip extends StatelessWidget {
@@ -1010,6 +1011,33 @@ class _ExerciseCard extends StatelessWidget {
     required this.onUpdateRestDuration,
   });
 
+  // Static method to format equipment text
+  static String _formatEquipment(String? equipment) {
+    if (equipment == null || equipment.isEmpty || equipment == 'None') {
+      return 'None';
+    }
+    
+    // Try to parse as JSON array
+    try {
+      // Remove brackets and quotes, split by comma
+      if (equipment.startsWith('[') && equipment.endsWith(']')) {
+        final cleanEquipment = equipment.substring(1, equipment.length - 1);
+        final items = cleanEquipment.split(',').map((item) => 
+          item.trim().replaceAll('"', '').replaceAll("'", '')
+        ).where((item) => item.isNotEmpty).toList();
+        
+        if (items.isNotEmpty) {
+          return items.join(', ');
+        }
+      }
+    } catch (e) {
+      debugPrint('Error parsing equipment: $e');
+    }
+    
+    // If parsing fails, return as is
+    return equipment;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -1062,7 +1090,7 @@ class _ExerciseCard extends StatelessWidget {
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
-                              exercise.exercise.equipment,
+                              _formatEquipment(exercise.exercise.equipment),
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: Colors.grey.shade600,
                                   ),
@@ -1261,17 +1289,19 @@ class _SetRowState extends State<_SetRow> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 4), // Reduced spacing
       child: Row(
         children: [
-          // Set number and checkbox
+          // Set number and checkbox - increased width
           SizedBox(
-            width: 40,
+            width: 48,
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Checkbox(
                   value: widget.set.isCompleted,
                   onChanged: (_) => widget.onToggle(),
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
               ],
             ),
@@ -1775,12 +1805,16 @@ class _FinishWorkoutDialogState extends State<_FinishWorkoutDialog> {
               child: Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
+                    flex: 2,
+                    child: FilledButton.icon(
                       onPressed: () => Navigator.pop(context),
-                      style: OutlinedButton.styleFrom(
+                      icon: const Icon(Icons.play_arrow),
+                      label: const Text('Continue Workout'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.blue.shade600,
+                        foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
-                      child: const Text('Continue Workout'),
                     ),
                   ),
                   const SizedBox(width: 12),

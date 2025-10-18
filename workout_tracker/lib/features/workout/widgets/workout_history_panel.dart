@@ -591,12 +591,18 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
                                       ),
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                  _formatDuration(workout.endTime!.difference(workout.startTime!)),
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                        color: Colors.green.shade600,
-                                        fontWeight: FontWeight.w500,
-                                      ),
+                                Builder(
+                                  builder: (context) {
+                                    final duration = workout.endTime!.difference(workout.startTime!);
+                                    debugPrint('Workout ${workout.id}: start=${workout.startTime}, end=${workout.endTime}, duration=$duration');
+                                    return Text(
+                                      _formatDuration(duration),
+                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                            color: Colors.green.shade600,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                    );
+                                  },
                                 ),
                               ],
                             ],
@@ -636,7 +642,7 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
         return Column(
           children: exercises.map((exercise) {
             return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 4), // Reduced spacing
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
@@ -666,11 +672,11 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black87,
-                              ),
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8), // Reduced spacing
                     // Exercise details based on type
                     exercise['type'] == 'strength'
                         ? _buildStrengthExerciseSummary(context, exercise['sets'])
@@ -687,40 +693,71 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
 
   Future<List<Map<String, dynamic>>> _loadExerciseData() async {
     try {
-      // For now, return mock data until we properly integrate with the database
-      // TODO: Implement actual database query to load exercise entries and sets for this workout
+      // Load actual exercise data from database
       debugPrint('Loading exercise data for workout: ${workout.id}');
       
-      // Mock data - replace with actual database query
-      return [
-        {
-          'name': 'Indoor Cycling',
-          'type': 'cardio',
-          'duration': '20 min',
-          'calories': 200,
-        },
-        {
-          'name': 'Bench Press',
-          'type': 'strength',
-          'sets': [
-            {'set': 1, 'reps': 10, 'weight': 60},
-            {'set': 2, 'reps': 10, 'weight': 60},
-            {'set': 3, 'reps': 8, 'weight': 60},
-          ]
-        },
-        {
-          'name': 'Squats',
-          'type': 'strength',
-          'sets': [
-            {'set': 1, 'reps': 12, 'weight': 80},
-            {'set': 2, 'reps': 12, 'weight': 80},
-            {'set': 3, 'reps': 10, 'weight': 80},
-          ]
-        },
-      ];
+      // Get the database instance
+      final database = AppDatabase();
+      
+      // Load exercise entries for this workout, ordered by the 'order' field
+      final exerciseEntries = await database.exerciseEntryDao.getWorkoutExerciseEntries(workout.id);
+      
+      final List<Map<String, dynamic>> exercises = [];
+      
+      for (final entry in exerciseEntries) {
+        // Get exercise details
+        final exercise = await database.exerciseDao.getExerciseById(entry.exerciseId);
+        if (exercise == null) continue;
+        
+        // Get sets for this exercise entry, ordered by the 'order' field
+        final sets = await database.workoutSetDao.getExerciseEntrySets(entry.id);
+        
+        if (exercise.category.toLowerCase() == 'cardio') {
+          // For cardio exercises, use duration and calories from the first set or entry
+          final firstSet = sets.isNotEmpty ? sets.first : null;
+          exercises.add({
+            'name': exercise.name,
+            'type': 'cardio',
+            'duration': firstSet?.duration != null && firstSet!.duration! > 0 
+                ? '${firstSet.duration}s' 
+                : entry.notes?.isNotEmpty == true 
+                    ? entry.notes! 
+                    : 'N/A',
+            'calories': 0, // WorkoutSet doesn't have caloriesBurned field
+            'order': entry.order, // Include order for proper sorting
+          });
+        } else {
+          // For strength exercises, collect all sets
+          final setsData = sets.map((set) => {
+            'set': set.order,
+            'reps': set.reps ?? 0,
+            'weight': set.weight ?? 0.0,
+          }).toList();
+          
+          exercises.add({
+            'name': exercise.name,
+            'type': 'strength',
+            'sets': setsData,
+            'order': entry.order, // Include order for proper sorting
+          });
+        }
+      }
+      
+      // Sort exercises by their order field to ensure proper sequence
+      exercises.sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
+      
+      debugPrint('Loaded ${exercises.length} exercises for workout ${workout.id}');
+      return exercises;
+      
     } catch (e) {
       debugPrint('Error loading exercise data: $e');
-      return [];
+      // Fallback to minimal data if database fails
+      return [{
+        'name': 'Error loading exercises',
+        'type': 'error',
+        'error': e.toString(),
+        'order': 0,
+      }];
     }
   }
 
@@ -791,7 +828,7 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
     // Calculate totals
     final totalSets = sets.length;
     final totalReps = sets.fold<int>(0, (sum, set) => sum + (set['reps'] as int));
-    final totalWeight = sets.fold<int>(0, (sum, set) => sum + (set['reps'] as int) * (set['weight'] as int));
+    final totalWeight = sets.fold<double>(0, (sum, set) => sum + (set['reps'] as int) * (set['weight'] as double));
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -988,7 +1025,7 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
     // Mock cardio exercises data
     final cardioExercises = <Map<String, dynamic>>[
       {'name': 'Running', 'duration': '20 min', 'calories': 200},
-      {'name': 'Cycling', 'duration': '15 min', 'calories': 150},
+      {'name': 'Indoor Cycling', 'duration': '15 min', 'calories': 150},
     ];
 
     return Column(
