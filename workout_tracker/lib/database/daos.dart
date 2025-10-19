@@ -182,7 +182,7 @@ class ExerciseDao extends DatabaseAccessor<AppDatabase> with _$ExerciseDaoMixin 
         id: id,
         name: name,
         category: category,
-        exerciseType: exerciseType,
+        exerciseType: Value(exerciseType),
         description: description,
         instructions: jsonEncode(instructions),
         equipment: equipment != null ? Value(jsonEncode(equipment)) : const Value(null),
@@ -191,7 +191,7 @@ class ExerciseDao extends DatabaseAccessor<AppDatabase> with _$ExerciseDaoMixin 
         userNotes: const Value(null),
         isUserCreated: const Value(true),
         userId: Value(userId),
-        createdAt: Value(now),
+        createdAt: now,
         updatedAt: Value(now),
         isActive: const Value(true),
       ),
@@ -221,7 +221,7 @@ class ExerciseDao extends DatabaseAccessor<AppDatabase> with _$ExerciseDaoMixin 
           instructions: Value(jsonEncode(instructions)),
           equipment: equipment != null ? Value(jsonEncode(equipment)) : const Value(null),
           muscleGroups: Value(jsonEncode(muscleGroups)),
-          images: images != null ? jsonEncode(images) : '[]',
+          images: images != null ? Value(jsonEncode(images)) : const Value('[]'),
           updatedAt: Value(now),
         ));
   }
@@ -311,6 +311,17 @@ class ExerciseDao extends DatabaseAccessor<AppDatabase> with _$ExerciseDaoMixin 
       );
     
     return query.get().then((exercises) => exercises.isNotEmpty);
+  }
+
+  /// Insert exercise (for testing purposes)
+  Future<void> insertExercise(ExercisesTableCompanion exercise) {
+    return into(exercisesTable).insert(exercise);
+  }
+
+  /// Update exercise (for testing purposes)
+  Future<void> updateExercise(ExercisesTableCompanion exercise) {
+    return (update(exercisesTable)..where((tbl) => tbl.id.equals(exercise.id.value)))
+        .write(exercise);
   }
 
   /// Get exercise statistics

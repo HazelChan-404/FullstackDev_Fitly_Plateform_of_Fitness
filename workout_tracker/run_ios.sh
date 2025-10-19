@@ -9,6 +9,29 @@ echo "🧹 Cleaning build artifacts..."
 flutter clean
 
 echo ""
+echo "🗑️  Deleting old database to force fresh seed..."
+# Find iPhone 16 Pro device ID
+DEVICE_ID=$(xcrun simctl list devices | grep "iPhone 16 Pro" | grep -v "unavailable" | head -1 | grep -o '[A-F0-9-]\{36\}')
+
+if [ -n "$DEVICE_ID" ]; then
+    # Find and delete the database file
+    DB_PATH=$(find ~/Library/Developer/CoreSimulator/Devices/$DEVICE_ID/data/Containers/Data/Application -name "workout_tracker.sqlite*" 2>/dev/null)
+
+    if [ -n "$DB_PATH" ]; then
+        echo "Found database files:"
+        echo "$DB_PATH" | while read file; do
+            echo "  Deleting: $file"
+            rm -f "$file"
+        done
+        echo "✅ Database deleted successfully"
+    else
+        echo "ℹ️  No existing database found (will be created fresh)"
+    fi
+else
+    echo "⚠️  iPhone 16 Pro simulator not found, skipping database deletion"
+fi
+
+echo ""
 echo "📦 Getting Flutter dependencies..."
 flutter pub get
 

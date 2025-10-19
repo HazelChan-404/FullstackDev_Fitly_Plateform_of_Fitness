@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/providers/exercise_providers_mock.dart';
+import 'package:workout_tracker/providers/exercise_providers.dart';
+import 'package:workout_tracker/models/exercise.dart';
 import 'package:workout_tracker/widgets/app_bar.dart';
 import 'package:workout_tracker/widgets/bottom_navigation.dart';
 import 'package:workout_tracker/widgets/loading_widget.dart';
@@ -30,17 +31,10 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final searchParams = ExerciseSearchParams(
-      searchQuery: _searchController.text.isEmpty ? null : _searchController.text,
-      category: _selectedCategory,
-      muscleGroup: _selectedMuscleGroup,
-      equipment: _selectedEquipment,
-    );
-
-    final exercisesAsync = ref.watch(exerciseSearchProvider(searchParams));
+    final exercisesAsync = ref.watch(exerciseFilterNotifierProvider);
     final categoriesAsync = ref.watch(exerciseCategoriesProvider);
     final muscleGroupsAsync = ref.watch(muscleGroupsProvider);
-    final equipmentTypesAsync = ref.watch(equipmentTypesProvider);
+    final equipmentTypesAsync = ref.watch(equipmentProvider);
 
     return Scaffold(
       appBar: AppAppBar(
@@ -97,29 +91,11 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 12),
-                  _buildFilterSection(
-                    context,
-                    'Category',
-                    categoriesAsync,
-                    _selectedCategory,
-                    (value) => setState(() => _selectedCategory = value),
-                  ),
+                  _buildCategoryFilterSection(context),
                   const SizedBox(height: 12),
-                  _buildFilterSection(
-                    context,
-                    'Muscle Group',
-                    muscleGroupsAsync,
-                    _selectedMuscleGroup,
-                    (value) => setState(() => _selectedMuscleGroup = value),
-                  ),
+                  _buildMuscleGroupFilterSection(context),
                   const SizedBox(height: 12),
-                  _buildFilterSection(
-                    context,
-                    'Equipment',
-                    equipmentTypesAsync,
-                    _selectedEquipment,
-                    (value) => setState(() => _selectedEquipment = value),
-                  ),
+                  _buildEquipmentFilterSection(context),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -176,14 +152,7 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
 
           // Exercise list
           Expanded(
-            child: exercisesAsync.when(
-              data: (exercises) => _buildExerciseList(context, exercises),
-              loading: () => const LoadingWidget(message: 'Loading exercises...'),
-              error: (error, stackTrace) => AppErrorWidget(
-                message: error.toString(),
-                onRetry: () => ref.refresh(exerciseSearchProvider(searchParams)),
-              ),
-            ),
+            child: _buildExerciseListFromState(context, exercisesAsync),
           ),
         ],
       ),
@@ -249,7 +218,22 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
         _selectedEquipment != null;
   }
 
-  Widget _buildExerciseList(BuildContext context, List<SimpleExercise> exercises) {
+  Widget _buildExerciseListFromState(BuildContext context, ExerciseFilterState filterState) {
+    if (filterState.isLoading) {
+      return const LoadingWidget(message: 'Loading exercises...');
+    }
+
+    if (filterState.error != null) {
+      return AppErrorWidget(
+        message: filterState.error!,
+        onRetry: () => ref.refresh(exerciseFilterNotifierProvider),
+      );
+    }
+
+    return _buildExerciseList(context, filterState.filteredExercises);
+  }
+
+  Widget _buildExerciseList(BuildContext context, List<Exercise> exercises) {
     if (exercises.isEmpty) {
       return Center(
         child: Column(
@@ -298,7 +282,7 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
     );
   }
 
-  Widget _buildExerciseCard(BuildContext context, SimpleExercise exercise) {
+  Widget _buildExerciseCard(BuildContext context, Exercise exercise) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
@@ -323,13 +307,13 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: _getCategoryColor(exercise.category).withValues(alpha: 0.1),
+                      color: _getCategoryColor(exercise.category.name).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      exercise.category.toUpperCase(),
+                      exercise.category.name.toUpperCase(),
                       style: TextStyle(
-                        color: _getCategoryColor(exercise.category),
+                        color: _getCategoryColor(exercise.category.name),
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
                       ),
@@ -339,7 +323,7 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                exercise.description,
+                exercise.notes ?? 'No description available',
                 style: Theme.of(context).textTheme.bodyMedium,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -355,12 +339,12 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      exercise.muscleGroups.join(', '),
+                      exercise.muscleGroups.map((mg) => mg.name).join(', '),
                       style: Theme.of(context).textTheme.bodySmall,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (exercise.equipment != null) ...[
+                  if (exercise.equipment.isNotEmpty) ...[
                     Icon(
                       Icons.hardware,
                       size: 16,
@@ -368,7 +352,7 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      exercise.equipment!,
+                      exercise.equipment.map((e) => e.name).join(', '),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -398,7 +382,7 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
     }
   }
 
-  void _showExerciseDetails(BuildContext context, SimpleExercise exercise) {
+  void _showExerciseDetails(BuildContext context, Exercise exercise) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -435,13 +419,13 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: _getCategoryColor(exercise.category).withValues(alpha: 0.1),
+                      color: _getCategoryColor(exercise.category.name).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      exercise.category.toUpperCase(),
+                      exercise.category.name.toUpperCase(),
                       style: TextStyle(
-                        color: _getCategoryColor(exercise.category),
+                        color: _getCategoryColor(exercise.category.name),
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -451,40 +435,38 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                exercise.description,
+                exercise.notes ?? 'No description available',
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 24),
               const Divider(),
               const SizedBox(height: 16),
               Text(
-                'Instructions',
+                'Muscle Groups',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
               Text(
-                exercise.instructions,
+                exercise.muscleGroups.map((mg) => mg.name).join(', '),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 24),
               const Divider(),
               const SizedBox(height: 16),
-              _buildDetailSection(
-                context,
-                'Muscle Groups',
-                exercise.muscleGroups,
-                Icons.fitness_center,
-              ),
-              if (exercise.equipment != null) ...[
-                const SizedBox(height: 16),
-                _buildDetailSection(
-                  context,
+              if (exercise.equipment.isNotEmpty) ...[
+                Text(
                   'Equipment',
-                  [exercise.equipment!],
-                  Icons.hardware,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  exercise.equipment.map((e) => e.name).join(', '),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 24),
+                const Divider(),
+                const SizedBox(height: 16),
               ],
-              const SizedBox(height: 16),
               const Spacer(),
               Row(
                 children: [
@@ -515,6 +497,111 @@ class _ExerciseLibraryScreenState extends ConsumerState<ExerciseLibraryScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildCategoryFilterSection(BuildContext context) {
+    final categories = ref.watch(exerciseCategoriesProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Category',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: categories.map((category) {
+            final isSelected = _selectedCategory == category.displayName;
+            return FilterChip(
+              label: Text(category.displayName),
+              selected: isSelected,
+              onSelected: (selected) {
+                setState(() {
+                  _selectedCategory = selected ? category.displayName : null;
+                });
+              },
+              backgroundColor: Colors.grey[200],
+              selectedColor: Theme.of(context).primaryColor.withValues(alpha: 0.2),
+              checkmarkColor: Theme.of(context).primaryColor,
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMuscleGroupFilterSection(BuildContext context) {
+    final muscleGroups = ref.watch(muscleGroupsProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Muscle Group',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: muscleGroups.map((muscleGroup) {
+            final isSelected = _selectedMuscleGroup == muscleGroup.displayName;
+            return FilterChip(
+              label: Text(muscleGroup.displayName),
+              selected: isSelected,
+              onSelected: (selected) {
+                setState(() {
+                  _selectedMuscleGroup = selected ? muscleGroup.displayName : null;
+                });
+              },
+              backgroundColor: Colors.grey[200],
+              selectedColor: Theme.of(context).primaryColor.withValues(alpha: 0.2),
+              checkmarkColor: Theme.of(context).primaryColor,
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEquipmentFilterSection(BuildContext context) {
+    final equipment = ref.watch(equipmentProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Equipment',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: equipment.map((equipmentItem) {
+            final isSelected = _selectedEquipment == equipmentItem.displayName;
+            return FilterChip(
+              label: Text(equipmentItem.displayName),
+              selected: isSelected,
+              onSelected: (selected) {
+                setState(() {
+                  _selectedEquipment = selected ? equipmentItem.displayName : null;
+                });
+              },
+              backgroundColor: Colors.grey[200],
+              selectedColor: Theme.of(context).primaryColor.withValues(alpha: 0.2),
+              checkmarkColor: Theme.of(context).primaryColor,
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 

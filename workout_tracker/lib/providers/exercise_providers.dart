@@ -155,9 +155,8 @@ final exerciseLibraryStatsProvider = FutureProvider<exercise_lib.ExerciseStatist
 });
 
 /// Provider for all exercise categories
-final allCategoriesProvider = Provider<List<exercise_lib.ExerciseCategory>>((ref) {
-  final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
-  return exerciseLibrary.getAllCategories();
+final allCategoriesProvider = Provider<List<ExerciseCategory>>((ref) {
+  return ExerciseCategory.values;
 });
 
 /// Provider for all muscle groups
@@ -448,10 +447,14 @@ String _getCategoryDisplayName(ExerciseCategory category) {
       return 'Cardio';
     case ExerciseCategory.bodyweight:
       return 'Bodyweight';
-    case ExerciseCategory.timeBased:
-      return 'Time-based';
     case ExerciseCategory.flexibility:
       return 'Flexibility';
+    case ExerciseCategory.hiit:
+      return 'HIIT';
+    case ExerciseCategory.circuit:
+      return 'Circuit Training';
+    case ExerciseCategory.crossfit:
+      return 'CrossFit';
   }
 }
 
@@ -464,10 +467,14 @@ String _getCategoryIcon(ExerciseCategory category) {
       return '🏃';
     case ExerciseCategory.bodyweight:
       return '🤸';
-    case ExerciseCategory.timeBased:
-      return '⏱️';
     case ExerciseCategory.flexibility:
       return '🧘';
+    case ExerciseCategory.hiit:
+      return '⚡';
+    case ExerciseCategory.circuit:
+      return '🔄';
+    case ExerciseCategory.crossfit:
+      return '🏋️';
   }
 }
 

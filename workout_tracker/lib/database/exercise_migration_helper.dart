@@ -12,7 +12,7 @@ class ExerciseMigrationHelper {
     try {
       debugPrint('🔄 Starting exercise migration from v1 to v2...');
       
-      // Step 1: Add new columns
+      // Step 1: Add new columns using Drift's migration API
       await m.addColumn(database.exercisesTable, database.exercisesTable.exerciseType);
       await m.addColumn(database.exercisesTable, database.exercisesTable.isUserCreated);
       await m.addColumn(database.exercisesTable, database.exercisesTable.userId);
@@ -97,12 +97,12 @@ class ExerciseMigrationHelper {
     debugPrint('🔍 Creating performance indexes...');
     
     try {
-      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_category ON exercises(category)');
-      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_type ON exercises(exercise_type)');
-      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_user_id ON exercises(user_id)');
-      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_active ON exercises(is_active)');
-      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_name ON exercises(name)');
-      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_created_at ON exercises(created_at)');
+      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_category ON exercises_table(category)');
+      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_type ON exercises_table(exercise_type)');
+      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_user_id ON exercises_table(user_id)');
+      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_active ON exercises_table(is_active)');
+      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_name ON exercises_table(name)');
+      await database.customStatement('CREATE INDEX IF NOT EXISTS idx_exercises_created_at ON exercises_table(created_at)');
       
       debugPrint('✅ All indexes created successfully');
       
@@ -124,7 +124,7 @@ class ExerciseMigrationHelper {
           COUNT(CASE WHEN is_active = 1 THEN 1 END) as active_exercises,
           COUNT(CASE WHEN created_at IS NOT NULL THEN 1 END) as with_created_at,
           COUNT(CASE WHEN updated_at IS NOT NULL THEN 1 END) as with_updated_at
-        FROM exercises
+        FROM exercises_table
       ''').getSingle();
       
       final totalExercises = result.read<int>('total_exercises');
@@ -179,7 +179,7 @@ class ExerciseMigrationHelper {
     
     try {
       // Delete all user-created exercises first
-      await database.customStatement('DELETE FROM exercises WHERE is_user_created = 1');
+      await database.customStatement('DELETE FROM exercises_table WHERE is_user_created = 1');
       
       // Drop new indexes
       await database.customStatement('DROP INDEX IF EXISTS idx_exercises_type');
@@ -203,7 +203,7 @@ class ExerciseMigrationHelper {
     try {
       // Get current schema info
       final schemaInfo = await database.customSelect('''
-        PRAGMA table_info(exercises)
+        PRAGMA table_info(exercises_table)
       ''').get();
       
       buffer.writeln('📋 Exercise Table Schema:');
@@ -218,7 +218,7 @@ class ExerciseMigrationHelper {
       
       // Get index info
       final indexInfo = await database.customSelect('''
-        PRAGMA index_list(exercises)
+        PRAGMA index_list(exercises_table)
       ''').get();
       
       buffer.writeln('\n📋 Exercise Table Indexes:');
@@ -237,7 +237,7 @@ class ExerciseMigrationHelper {
           COUNT(CASE WHEN is_active = 1 THEN 1 END) as active_count,
           COUNT(DISTINCT category) as category_count,
           COUNT(DISTINCT exercise_type) as type_count
-        FROM exercises
+        FROM exercises_table
       ''').getSingle();
       
       buffer.writeln('\n📊 Exercise Data Statistics:');
@@ -251,7 +251,7 @@ class ExerciseMigrationHelper {
       // Sample some exercises
       final samples = await database.customSelect('''
         SELECT id, name, category, exercise_type, is_user_created, is_active
-        FROM exercises 
+        FROM exercises_table 
         ORDER BY created_at DESC 
         LIMIT 5
       ''').get();

@@ -859,7 +859,9 @@ class $ExercisesTableTable extends ExercisesTable
   @override
   late final GeneratedColumn<String> exerciseType = GeneratedColumn<String>(
       'exercise_type', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('strength'));
   static const VerificationMeta _descriptionMeta =
       const VerificationMeta('description');
   @override
@@ -921,7 +923,9 @@ class $ExercisesTableTable extends ExercisesTable
   @override
   late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
       'updated_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   static const VerificationMeta _isActiveMeta =
       const VerificationMeta('isActive');
   @override
@@ -982,8 +986,6 @@ class $ExercisesTableTable extends ExercisesTable
           _exerciseTypeMeta,
           exerciseType.isAcceptableOrUnknown(
               data['exercise_type']!, _exerciseTypeMeta));
-    } else if (isInserting) {
-      context.missing(_exerciseTypeMeta);
     }
     if (data.containsKey('description')) {
       context.handle(
@@ -1042,8 +1044,6 @@ class $ExercisesTableTable extends ExercisesTable
     if (data.containsKey('updated_at')) {
       context.handle(_updatedAtMeta,
           updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('is_active')) {
       context.handle(_isActiveMeta,
@@ -1415,7 +1415,7 @@ class ExercisesTableCompanion extends UpdateCompanion<ExercisesTableData> {
     required String id,
     required String name,
     required String category,
-    required String exerciseType,
+    this.exerciseType = const Value.absent(),
     required String description,
     required String instructions,
     this.equipment = const Value.absent(),
@@ -1425,19 +1425,17 @@ class ExercisesTableCompanion extends UpdateCompanion<ExercisesTableData> {
     this.isUserCreated = const Value.absent(),
     this.userId = const Value.absent(),
     required int createdAt,
-    required int updatedAt,
+    this.updatedAt = const Value.absent(),
     this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
         category = Value(category),
-        exerciseType = Value(exerciseType),
         description = Value(description),
         instructions = Value(instructions),
         muscleGroups = Value(muscleGroups),
         images = Value(images),
-        createdAt = Value(createdAt),
-        updatedAt = Value(updatedAt);
+        createdAt = Value(createdAt);
   static Insertable<ExercisesTableData> custom({
     Expression<String>? id,
     Expression<String>? name,
@@ -4891,7 +4889,7 @@ typedef $$ExercisesTableTableCreateCompanionBuilder = ExercisesTableCompanion
   required String id,
   required String name,
   required String category,
-  required String exerciseType,
+  Value<String> exerciseType,
   required String description,
   required String instructions,
   Value<String?> equipment,
@@ -4901,7 +4899,7 @@ typedef $$ExercisesTableTableCreateCompanionBuilder = ExercisesTableCompanion
   Value<bool> isUserCreated,
   Value<String?> userId,
   required int createdAt,
-  required int updatedAt,
+  Value<int> updatedAt,
   Value<bool> isActive,
   Value<int> rowid,
 });
@@ -5160,7 +5158,7 @@ class $$ExercisesTableTableTableManager extends RootTableManager<
             required String id,
             required String name,
             required String category,
-            required String exerciseType,
+            Value<String> exerciseType = const Value.absent(),
             required String description,
             required String instructions,
             Value<String?> equipment = const Value.absent(),
@@ -5170,7 +5168,7 @@ class $$ExercisesTableTableTableManager extends RootTableManager<
             Value<bool> isUserCreated = const Value.absent(),
             Value<String?> userId = const Value.absent(),
             required int createdAt,
-            required int updatedAt,
+            Value<int> updatedAt = const Value.absent(),
             Value<bool> isActive = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>

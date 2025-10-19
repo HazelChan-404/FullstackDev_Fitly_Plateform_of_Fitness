@@ -191,7 +191,7 @@ class ExercisesTable extends Table {
   TextColumn get category => text()(); // ExerciseCategory enum as string
 
   /// Exercise type (NEW in v2)
-  TextColumn get exerciseType => text()(); // ExerciseType enum as string
+  TextColumn get exerciseType => text().withDefault(const Constant('strength'))(); // ExerciseType enum as string
 
   /// Exercise description
   TextColumn get description => text()();
@@ -221,7 +221,7 @@ class ExercisesTable extends Table {
   IntColumn get createdAt => integer()();
 
   /// When this exercise was last updated (NEW in v2)
-  IntColumn get updatedAt => integer()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
 
   /// Whether this exercise is active (for soft deletion, NEW in v2)
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();

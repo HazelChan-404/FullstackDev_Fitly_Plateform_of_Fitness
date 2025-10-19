@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:workout_tracker/database/app_database.dart';
 import 'package:workout_tracker/models/exercise.dart';
+import 'package:workout_tracker/providers/exercise_providers.dart';
 
 class ExerciseSearchDialog extends ConsumerStatefulWidget {
   const ExerciseSearchDialog({super.key});
@@ -14,7 +15,6 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   String? _selectedCategory;
-  String? _selectedExerciseType;
   bool? _isUserCreated;
 
   @override
@@ -33,12 +33,38 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
   }
 
   List<Exercise> get _filteredExercises {
-    // TODO: Get exercises from provider
-    return [];
+    final exerciseState = ref.read(exerciseFilterNotifierProvider);
+
+    List<Exercise> exercises = exerciseState.filteredExercises;
+
+    // Apply category filter
+    if (_selectedCategory != null) {
+      exercises = exercises.where((e) => e.category == _selectedCategory).toList();
+    }
+
+    // Apply user-created filter
+    if (_isUserCreated != null) {
+      exercises = exercises.where((e) => e.isUserCreated == _isUserCreated).toList();
+    }
+
+    return exercises;
   }
 
   void _performSearch() {
-    // TODO: Implement search with provider
+    final filterNotifier = ref.read(exerciseFilterNotifierProvider.notifier);
+
+    // Update search query in the filter notifier
+    if (_searchQuery.isNotEmpty) {
+      filterNotifier.updateSearchQuery(_searchQuery);
+    }
+
+    // Apply category filter if selected
+    if (_selectedCategory != null) {
+      filterNotifier.updateCategories([_selectedCategory!]);
+    }
+
+    // Trigger UI update
+    setState(() {});
   }
 
   void _clearFilters() {
@@ -46,16 +72,57 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
       _searchController.clear();
       _searchQuery = '';
       _selectedCategory = null;
-      _selectedExerciseType = null;
       _isUserCreated = null;
     });
-    // TODO: Clear search with provider
+
+    // Clear filters in the notifier
+    final filterNotifier = ref.read(exerciseFilterNotifierProvider.notifier);
+    filterNotifier.clearFilters();
   }
 
   Widget _buildExerciseList() {
-    // TODO: Replace with actual data from ExerciseProvider
+    final exerciseState = ref.watch(exerciseFilterNotifierProvider);
     final exercises = _filteredExercises;
     
+    // Show loading state
+    if (exerciseState.isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+    
+    // Show error state
+    if (exerciseState.error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 64,
+              color: Colors.red.shade400,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Error loading exercises',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Colors.red.shade600,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              exerciseState.error!,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.red.shade500,
+                  ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    }
+    
+    // Show empty state
     if (exercises.isEmpty) {
       return Center(
         child: Column(
@@ -68,14 +135,16 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
             ),
             const SizedBox(height: 16),
             Text(
-              'No exercises available',
+              'No exercises found',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Colors.grey.shade600,
                   ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Database integration in progress',
+              exerciseState.hasActiveFilters 
+                  ? 'Try adjusting your filters'
+                  : 'No exercises available in the database',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.grey.shade500,
                   ),
@@ -109,13 +178,18 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
             icon: const Icon(Icons.close),
             onPressed: () => Navigator.pop(context),
           ),
+          toolbarHeight: 48, // Reduced from 56 to make banner smaller
+          titleSpacing: 8, // Reduced title spacing
           actions: [
-            if (_searchQuery.isNotEmpty || _selectedCategory != null || 
-                _selectedExerciseType != null || _isUserCreated != null)
+            if (_searchQuery.isNotEmpty || _selectedCategory != null || _isUserCreated != null)
               TextButton.icon(
                 onPressed: _clearFilters,
                 icon: const Icon(Icons.clear_all),
                 label: const Text('Clear'),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8), // Reduced padding
+                  minimumSize: const Size(0, 32), // Smaller minimum size
+                ),
               ),
           ],
         ),
@@ -123,7 +197,7 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
           children: [
             // Search and filters
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 6), // Reduced vertical padding
               child: Column(
                 children: [
                   // Search bar
@@ -167,7 +241,7 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
                       ),
                       filled: true,
                       fillColor: Colors.blue.shade50,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16), // Reduced vertical padding
                     ),
                     onChanged: (value) {
                       setState(() {
@@ -176,61 +250,181 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
                       _performSearch();
                     },
                   ),
-                  const SizedBox(height: 12),
-                  
-                  // Filter chips
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        // Category filter
-                        FilterChip(
-                          label: const Text('Category'),
-                          selected: _selectedCategory != null,
-                          onSelected: (selected) {
-                            setState(() {
-                              _selectedCategory = selected ? 'strength' : null;
-                            });
-                            _performSearch();
-                          },
-                          avatar: _selectedCategory != null 
-                              ? const Icon(Icons.filter_list, size: 16)
-                              : null,
-                        ),
-                        const SizedBox(width: 8),
-                        
-                        // Exercise type filter
-                        FilterChip(
-                          label: const Text('Type'),
-                          selected: _selectedExerciseType != null,
-                          onSelected: (selected) {
-                            setState(() {
-                              _selectedExerciseType = selected ? 'strength' : null;
-                            });
-                            _performSearch();
-                          },
-                          avatar: _selectedExerciseType != null 
-                              ? const Icon(Icons.fitness_center, size: 16)
-                              : null,
-                        ),
-                        const SizedBox(width: 8),
-                        
-                        // User-created filter
-                        FilterChip(
-                          label: const Text('My Exercises'),
-                          selected: _isUserCreated == true,
-                          onSelected: (selected) {
-                            setState(() {
-                              _isUserCreated = selected ? true : null;
-                            });
-                            _performSearch();
-                          },
-                          avatar: _isUserCreated == true 
-                              ? const Icon(Icons.person, size: 16)
-                              : null,
-                        ),
-                      ],
-                    ),
+                  const SizedBox(height: 4), // Reduced from 8 to 4
+
+                  // Filter chips (multi-row wrap)
+                  Wrap(
+                    spacing: 4, // Reduced from 6 to 4
+                    runSpacing: 4, // Reduced from 6 to 4
+                    children: [
+                      // My Exercises filter
+                      FilterChip(
+                        label: const Text('My Exercises'),
+                        selected: _isUserCreated == true,
+                        onSelected: (selected) {
+                          setState(() {
+                            _isUserCreated = selected ? true : null;
+                          });
+                          _performSearch();
+                        },
+                        backgroundColor: Colors.grey.shade100,
+                        selectedColor: Colors.purple.shade100,
+                        checkmarkColor: Colors.purple.shade700,
+                        avatar: _isUserCreated == true
+                            ? Icon(Icons.person, size: 14, color: Colors.purple.shade700)
+                            : null,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        labelStyle: const TextStyle(fontSize: 12),
+                      ),
+
+                      // Strength filter
+                      FilterChip(
+                        label: const Text('Strength'),
+                        selected: _selectedCategory == 'strength',
+                        onSelected: (selected) {
+                          setState(() {
+                            _selectedCategory = selected ? 'strength' : null;
+                          });
+                          _performSearch();
+                        },
+                        backgroundColor: Colors.blue.shade50,
+                        selectedColor: Colors.blue.shade100,
+                        checkmarkColor: Colors.blue.shade700,
+                        avatar: _selectedCategory == 'strength'
+                            ? Icon(Icons.fitness_center, size: 14, color: Colors.blue.shade700)
+                            : null,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        labelStyle: const TextStyle(fontSize: 12),
+                      ),
+
+                      // Cardio filter
+                      FilterChip(
+                        label: const Text('Cardio'),
+                        selected: _selectedCategory == 'cardio',
+                        onSelected: (selected) {
+                          setState(() {
+                            _selectedCategory = selected ? 'cardio' : null;
+                          });
+                          _performSearch();
+                        },
+                        backgroundColor: Colors.pink.shade50,
+                        selectedColor: Colors.pink.shade100,
+                        checkmarkColor: Colors.pink.shade700,
+                        avatar: _selectedCategory == 'cardio'
+                            ? Icon(Icons.directions_run, size: 14, color: Colors.pink.shade700)
+                            : null,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        labelStyle: const TextStyle(fontSize: 12),
+                      ),
+
+                      // Bodyweight filter
+                      FilterChip(
+                        label: const Text('Bodyweight'),
+                        selected: _selectedCategory == 'bodyweight',
+                        onSelected: (selected) {
+                          setState(() {
+                            _selectedCategory = selected ? 'bodyweight' : null;
+                          });
+                          _performSearch();
+                        },
+                        backgroundColor: Colors.purple.shade50,
+                        selectedColor: Colors.purple.shade100,
+                        checkmarkColor: Colors.purple.shade700,
+                        avatar: _selectedCategory == 'bodyweight'
+                            ? Icon(Icons.accessibility_new, size: 14, color: Colors.purple.shade700)
+                            : null,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        labelStyle: const TextStyle(fontSize: 12),
+                      ),
+
+                      // Flexibility filter
+                      FilterChip(
+                        label: const Text('Flexibility'),
+                        selected: _selectedCategory == 'flexibility',
+                        onSelected: (selected) {
+                          setState(() {
+                            _selectedCategory = selected ? 'flexibility' : null;
+                          });
+                          _performSearch();
+                        },
+                        backgroundColor: Colors.teal.shade50,
+                        selectedColor: Colors.teal.shade100,
+                        checkmarkColor: Colors.teal.shade700,
+                        avatar: _selectedCategory == 'flexibility'
+                            ? Icon(Icons.self_improvement, size: 14, color: Colors.teal.shade700)
+                            : null,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        labelStyle: const TextStyle(fontSize: 12),
+                      ),
+
+                      // HIIT filter
+                      FilterChip(
+                        label: const Text('HIIT'),
+                        selected: _selectedCategory == 'hiit',
+                        onSelected: (selected) {
+                          setState(() {
+                            _selectedCategory = selected ? 'hiit' : null;
+                          });
+                          _performSearch();
+                        },
+                        backgroundColor: Colors.orange.shade50,
+                        selectedColor: Colors.orange.shade100,
+                        checkmarkColor: Colors.orange.shade700,
+                        avatar: _selectedCategory == 'hiit'
+                            ? Icon(Icons.electric_bolt, size: 14, color: Colors.orange.shade700)
+                            : null,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        labelStyle: const TextStyle(fontSize: 12),
+                      ),
+
+                      // Circuit filter
+                      FilterChip(
+                        label: const Text('Circuit'),
+                        selected: _selectedCategory == 'circuit',
+                        onSelected: (selected) {
+                          setState(() {
+                            _selectedCategory = selected ? 'circuit' : null;
+                          });
+                          _performSearch();
+                        },
+                        backgroundColor: Colors.green.shade50,
+                        selectedColor: Colors.green.shade100,
+                        checkmarkColor: Colors.green.shade700,
+                        avatar: _selectedCategory == 'circuit'
+                            ? Icon(Icons.loop, size: 14, color: Colors.green.shade700)
+                            : null,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        labelStyle: const TextStyle(fontSize: 12),
+                      ),
+
+                      // CrossFit filter
+                      FilterChip(
+                        label: const Text('CrossFit'),
+                        selected: _selectedCategory == 'crossfit',
+                        onSelected: (selected) {
+                          setState(() {
+                            _selectedCategory = selected ? 'crossfit' : null;
+                          });
+                          _performSearch();
+                        },
+                        backgroundColor: Colors.red.shade50,
+                        selectedColor: Colors.red.shade100,
+                        checkmarkColor: Colors.red.shade700,
+                        avatar: _selectedCategory == 'crossfit'
+                            ? Icon(Icons.sports_gymnastics, size: 14, color: Colors.red.shade700)
+                            : null,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        labelStyle: const TextStyle(fontSize: 12),
+                      ),
+                    ],
                   ),
                 ],
               ),

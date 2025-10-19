@@ -33,10 +33,24 @@ class _IntervalSetRowState extends State<IntervalSetRow> {
   bool _isTimerRunning = false;
   bool _isWorkPhase = true; // true = work, false = rest
   int _currentRound = 1;
+  late TextEditingController _roundsController;
+  late TextEditingController _workDurationController;
+  late TextEditingController _restDurationController;
+
+  @override
+  void initState() {
+    super.initState();
+    _roundsController = TextEditingController(text: (widget.set.rounds ?? 1).toString());
+    _workDurationController = TextEditingController(text: (widget.set.workDuration ?? 30).toInt().toString());
+    _restDurationController = TextEditingController(text: (widget.set.restDuration ?? 15).toInt().toString());
+  }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _roundsController.dispose();
+    _workDurationController.dispose();
+    _restDurationController.dispose();
     super.dispose();
   }
 
@@ -152,29 +166,31 @@ class _IntervalSetRowState extends State<IntervalSetRow> {
                 ),
                 const SizedBox(height: 12),
                 // Timer controls
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ElevatedButton.icon(
-                      onPressed: _toggleTimer,
-                      icon: Icon(_isTimerRunning ? Icons.pause : Icons.play_arrow),
-                      label: Text(_isTimerRunning ? 'Pause' : 'Start'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _isTimerRunning ? Colors.orange : Colors.green,
-                        foregroundColor: Colors.white,
+                Center(
+                  child: Wrap(
+                    spacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      ElevatedButton.icon(
+                        onPressed: _toggleTimer,
+                        icon: Icon(_isTimerRunning ? Icons.pause : Icons.play_arrow),
+                        label: Text(_isTimerRunning ? 'Pause' : 'Start'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _isTimerRunning ? Colors.orange : Colors.green,
+                          foregroundColor: Colors.white,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton.icon(
-                      onPressed: _resetTimer,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Reset'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.grey.shade600,
-                        foregroundColor: Colors.white,
+                      ElevatedButton.icon(
+                        onPressed: _resetTimer,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Reset'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.grey.shade600,
+                          foregroundColor: Colors.white,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -183,143 +199,138 @@ class _IntervalSetRowState extends State<IntervalSetRow> {
           // Configuration row
           Row(
             children: [
-              // Checkbox
-              SizedBox(
-                width: 40,
-                child: Checkbox(
-                  value: widget.set.isCompleted,
-                  onChanged: (_) => widget.onToggle(),
-                ),
+              // Checkbox (compact, no fixed width to avoid overflow)
+              Checkbox(
+                value: widget.set.isCompleted,
+                onChanged: (_) => widget.onToggle(),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
               ),
-              // Rounds
+              const SizedBox(width: 4),
+              // Rounds input with keyboard
               Expanded(
                 child: Container(
                   height: 40,
                   decoration: BoxDecoration(
                     color: widget.set.isCompleted
-                        ? Colors.green.withOpacity(0.1)
-                        : Colors.grey.shade100,
+                        ? Colors.green.shade50
+                        : Colors.white,
                     borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.grey.shade300),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.remove, size: 16),
-                        onPressed: (widget.set.rounds ?? 1) > 1
-                            ? () => widget.onUpdateRounds((widget.set.rounds ?? 1) - 1)
-                            : null,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      ),
-                      Text(
-                        '${widget.set.rounds ?? 1} rnds',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              decoration:
-                                  widget.set.isCompleted ? TextDecoration.lineThrough : null,
-                            ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.add, size: 16),
-                        onPressed: () => widget.onUpdateRounds((widget.set.rounds ?? 1) + 1),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      ),
-                    ],
+                  child: TextField(
+                    controller: _roundsController,
+                    textAlign: TextAlign.center,
+                    keyboardType: TextInputType.number,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          decoration: widget.set.isCompleted ? TextDecoration.lineThrough : null,
+                          color: Colors.black87,
+                        ),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      hintText: 'Rnds',
+                      hintStyle: TextStyle(color: Colors.grey),
+                      suffixText: 'rnds',
+                      suffixStyle: TextStyle(color: Colors.grey, fontSize: 11),
+                    ),
+                    onChanged: (value) {
+                      final newValue = int.tryParse(value) ?? 1;
+                      if (newValue > 0) {
+                        widget.onUpdateRounds(newValue);
+                      }
+                    },
+                    enabled: !widget.set.isCompleted,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              // Work duration (in seconds)
+              const SizedBox(width: 4),
+              // Work duration input with keyboard
               Expanded(
                 child: Container(
                   height: 40,
                   decoration: BoxDecoration(
                     color: widget.set.isCompleted
-                        ? Colors.green.withOpacity(0.1)
-                        : Colors.grey.shade100,
+                        ? Colors.green.shade50
+                        : Colors.white,
                     borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.grey.shade300),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.remove, size: 16),
-                        onPressed: (widget.set.workDuration ?? 30) > 5
-                            ? () => widget.onUpdateWorkDuration((widget.set.workDuration ?? 30) - 5)
-                            : null,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      ),
-                      Text(
-                        '${widget.set.workDuration?.toInt() ?? 30}s',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              decoration:
-                                  widget.set.isCompleted ? TextDecoration.lineThrough : null,
-                            ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.add, size: 16),
-                        onPressed: () =>
-                            widget.onUpdateWorkDuration((widget.set.workDuration ?? 30) + 5),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      ),
-                    ],
+                  child: TextField(
+                    controller: _workDurationController,
+                    textAlign: TextAlign.center,
+                    keyboardType: TextInputType.number,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          decoration: widget.set.isCompleted ? TextDecoration.lineThrough : null,
+                          color: Colors.black87,
+                        ),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      hintText: 'Work',
+                      hintStyle: TextStyle(color: Colors.grey),
+                      suffixText: 's',
+                      suffixStyle: TextStyle(color: Colors.grey, fontSize: 11),
+                    ),
+                    onChanged: (value) {
+                      final newValue = double.tryParse(value) ?? 30.0;
+                      if (newValue > 0) {
+                        widget.onUpdateWorkDuration(newValue);
+                      }
+                    },
+                    enabled: !widget.set.isCompleted,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              // Rest duration (in seconds)
+              const SizedBox(width: 4),
+              // Rest duration input with keyboard
               Expanded(
                 child: Container(
                   height: 40,
                   decoration: BoxDecoration(
                     color: widget.set.isCompleted
-                        ? Colors.green.withOpacity(0.1)
-                        : Colors.grey.shade100,
+                        ? Colors.green.shade50
+                        : Colors.white,
                     borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.grey.shade300),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.remove, size: 16),
-                        onPressed: (widget.set.restDuration ?? 15) > 5
-                            ? () => widget.onUpdateRestDuration((widget.set.restDuration ?? 15) - 5)
-                            : null,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      ),
-                      Text(
-                        '${widget.set.restDuration?.toInt() ?? 15}s',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              decoration:
-                                  widget.set.isCompleted ? TextDecoration.lineThrough : null,
-                            ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.add, size: 16),
-                        onPressed: () =>
-                            widget.onUpdateRestDuration((widget.set.restDuration ?? 15) + 5),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      ),
-                    ],
+                  child: TextField(
+                    controller: _restDurationController,
+                    textAlign: TextAlign.center,
+                    keyboardType: TextInputType.number,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          decoration: widget.set.isCompleted ? TextDecoration.lineThrough : null,
+                          color: Colors.black87,
+                        ),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      hintText: 'Rest',
+                      hintStyle: TextStyle(color: Colors.grey),
+                      suffixText: 's',
+                      suffixStyle: TextStyle(color: Colors.grey, fontSize: 11),
+                    ),
+                    onChanged: (value) {
+                      final newValue = double.tryParse(value) ?? 15.0;
+                      if (newValue > 0) {
+                        widget.onUpdateRestDuration(newValue);
+                      }
+                    },
+                    enabled: !widget.set.isCompleted,
                   ),
                 ),
               ),
+              const SizedBox(width: 4),
               // Remove set button
-              SizedBox(
-                width: 40,
-                child: IconButton(
-                  icon: const Icon(Icons.close, size: 16),
-                  onPressed: widget.onRemove,
-                  color: Colors.grey.shade600,
-                ),
+              IconButton(
+                icon: const Icon(Icons.close, size: 16),
+                onPressed: widget.onRemove,
+                color: Colors.grey.shade600,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
               ),
             ],
           ),
