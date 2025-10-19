@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:workout_tracker/database/app_database.dart';
 import 'package:workout_tracker/models/user.dart';
 import 'package:workout_tracker/models/user_preferences.dart';
-import 'package:workout_tracker/models/exercise.dart';
+import 'package:workout_tracker/models/exercise.dart' as exercise_model;
 import 'package:workout_tracker/models/workout.dart';
 import 'package:workout_tracker/models/exercise_entry.dart';
 import 'package:workout_tracker/models/workout_set.dart';
@@ -75,7 +75,7 @@ class UserPreferencesDao extends DatabaseAccessor<AppDatabase> with _$UserPrefer
 }
 
 /// Exercise Data Access Object
-@DriftAccessor(tables: [ExercisesTable])
+@DriftAccessor(tables: [exercise_model.ExercisesTable])
 class ExerciseDao extends DatabaseAccessor<AppDatabase> with _$ExerciseDaoMixin {
   ExerciseDao(AppDatabase db) : super(db);
 

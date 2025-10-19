@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/exercise.dart';
+import 'package:workout_tracker/models/exercise.dart' as models;
 import 'package:workout_tracker/features/workout/widgets/bodyweight_set_row.dart';
 import 'package:workout_tracker/features/workout/widgets/interval_set_row.dart';
 import 'package:workout_tracker/features/workout/screens/workout_session_screen.dart';
@@ -23,7 +23,7 @@ class ExerciseVisualTestScreen extends ConsumerStatefulWidget {
 
 class _ExerciseVisualTestScreenState extends ConsumerState<ExerciseVisualTestScreen> {
   final List<WorkoutExercise> _exercises = [];
-  List<Exercise> _allExercises = [];
+  List<models.Exercise> _allExercises = [];
   bool _isLoading = true;
   String? _filterType;
   bool _autoAddInProgress = false;
@@ -42,22 +42,22 @@ class _ExerciseVisualTestScreenState extends ConsumerState<ExerciseVisualTestScr
     final exercises = await database.exerciseDao.getAllExercises();
 
     setState(() {
-      _allExercises = exercises;
+      _allExercises = exercises.map((e) => models.Exercise.fromTableData(e)).toList();
       _isLoading = false;
     });
   }
 
-  List<Exercise> get _filteredExercises {
+  List<models.Exercise> get _filteredExercises {
     if (_filterType == null) return _allExercises;
     return _allExercises.where((e) => e.exerciseType == _filterType).toList();
   }
 
-  void _addExercise(Exercise exercise) {
-    final exerciseType = ExerciseType.fromJson(exercise.exerciseType);
+  void _addExercise(models.Exercise exercise) {
+    final exerciseType = models.ExerciseType.fromJson(exercise.exerciseType);
     ExerciseSet defaultSet;
 
     switch (exerciseType) {
-      case ExerciseType.cardio:
+      case models.ExerciseType.cardio:
         defaultSet = ExerciseSet(
           reps: 1,
           weight: 0,
@@ -66,7 +66,7 @@ class _ExerciseVisualTestScreenState extends ConsumerState<ExerciseVisualTestScr
           calories: 200,
         );
         break;
-      case ExerciseType.hiit:
+      case models.ExerciseType.hiit:
         defaultSet = ExerciseSet(
           reps: 1,
           weight: 0,
@@ -76,14 +76,14 @@ class _ExerciseVisualTestScreenState extends ConsumerState<ExerciseVisualTestScr
           restDuration: 15.0,
         );
         break;
-      case ExerciseType.bodyweight:
+      case models.ExerciseType.bodyweight:
         defaultSet = ExerciseSet(
           reps: 10,
           weight: 0,
           isCompleted: false,
         );
         break;
-      case ExerciseType.strength:
+      case models.ExerciseType.strength:
       default:
         defaultSet = ExerciseSet(
           reps: 10,
@@ -471,7 +471,7 @@ class _ExerciseTestCard extends StatelessWidget {
     final exerciseType = exercise.exercise.type;
 
     switch (exerciseType) {
-      case ExerciseType.hiit:
+      case models.ExerciseType.hiit:
         return IntervalSetRow(
           setNumber: 1,
           set: set,
@@ -481,7 +481,7 @@ class _ExerciseTestCard extends StatelessWidget {
           onUpdateWorkDuration: (duration) {},
           onUpdateRestDuration: (duration) {},
         );
-      case ExerciseType.bodyweight:
+      case models.ExerciseType.bodyweight:
         return BodyweightSetRow(
           setNumber: 1,
           set: set,
@@ -489,7 +489,7 @@ class _ExerciseTestCard extends StatelessWidget {
           onRemove: () {},
           onUpdateReps: (reps) {},
         );
-      case ExerciseType.cardio:
+      case models.ExerciseType.cardio:
         return Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -509,7 +509,7 @@ class _ExerciseTestCard extends StatelessWidget {
             ],
           ),
         );
-      case ExerciseType.strength:
+      case models.ExerciseType.strength:
       default:
         return Container(
           padding: const EdgeInsets.all(12),

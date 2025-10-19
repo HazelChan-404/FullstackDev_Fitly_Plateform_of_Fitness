@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:workout_tracker/services/exercise_library.dart' as exercise_lib;
 import 'package:workout_tracker/services/statistics_service.dart' as stats;
 import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/exercise.dart';
+import 'package:workout_tracker/models/exercise.dart' as exercise_model;
 import 'package:workout_tracker/providers/database_providers.dart';
 import 'package:workout_tracker/providers/workout_providers.dart';
 
@@ -13,27 +13,31 @@ final exerciseLibraryServiceProvider = Provider<exercise_lib.ExerciseLibraryServ
 });
 
 /// Provider for all exercises
-final allExercisesProvider = FutureProvider<List<Exercise>>((ref) async {
+final allExercisesProvider = FutureProvider<List<exercise_model.Exercise>>((ref) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
-  return await exerciseLibrary.getAllExercises();
+  final exercises = await exerciseLibrary.getAllExercises();
+  return exercises.map((e) => exercise_model.Exercise.fromTableData(e)).toList();
 });
 
 /// Provider for exercises by category
-final exercisesByCategoryProvider = FutureProvider.family<List<Exercise>, String>((ref, category) async {
+final exercisesByCategoryProvider = FutureProvider.family<List<exercise_model.Exercise>, String>((ref, category) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
-  return await exerciseLibrary.getExercisesByCategory(category);
+  final exercises = await exerciseLibrary.getExercisesByCategory(category);
+  return exercises.map((e) => exercise_model.Exercise.fromTableData(e)).toList();
 });
 
 /// Provider for exercise search results
-final exerciseSearchProvider = FutureProvider.family<List<Exercise>, String>((ref, query) async {
+final exerciseSearchProvider = FutureProvider.family<List<exercise_model.Exercise>, String>((ref, query) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
-  return await exerciseLibrary.searchExercises(query);
+  final exercises = await exerciseLibrary.searchExercises(query);
+  return exercises.map((e) => exercise_model.Exercise.fromTableData(e)).toList();
 });
 
 /// Provider for advanced exercise search with multiple criteria
-final advancedExerciseSearchProvider = FutureProvider.family<List<Exercise>, exercise_lib.ExerciseSearchCriteria>((ref, criteria) async {
+final advancedExerciseSearchProvider = FutureProvider.family<List<exercise_model.Exercise>, exercise_lib.ExerciseSearchCriteria>((ref, criteria) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
-  return await exerciseLibrary.advancedSearchExercises(criteria);
+  final exercises = await exerciseLibrary.advancedSearchExercises(criteria);
+  return exercises.map((e) => exercise_model.Exercise.fromTableData(e)).toList();
 });
 
 /// Provider for search suggestions
@@ -49,9 +53,10 @@ final popularSearchesProvider = FutureProvider<List<String>>((ref) async {
 });
 
 /// Provider for exercise details by ID
-final exerciseByIdProvider = FutureProvider.family<Exercise?, String>((ref, exerciseId) async {
+final exerciseByIdProvider = FutureProvider.family<exercise_model.Exercise?, String>((ref, exerciseId) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
-  return await exerciseLibrary.getExerciseById(exerciseId);
+  final exercise = await exerciseLibrary.getExerciseById(exerciseId);
+  return exercise != null ? exercise_model.Exercise.fromTableData(exercise) : null;
 });
 
 /// Provider for exercise with detailed information
@@ -61,37 +66,42 @@ final exerciseWithDetailsProvider = FutureProvider.family<exercise_lib.ExerciseW
 });
 
 /// Provider for exercises by muscle groups
-final exercisesByMuscleGroupsProvider = FutureProvider.family<List<Exercise>, List<String>>((ref, muscleGroups) async {
+final exercisesByMuscleGroupsProvider = FutureProvider.family<List<exercise_model.Exercise>, List<String>>((ref, muscleGroups) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
-  return await exerciseLibrary.getExercisesByMuscleGroups(muscleGroups);
+  final exercises = await exerciseLibrary.getExercisesByMuscleGroups(muscleGroups);
+  return exercises.map((e) => exercise_model.Exercise.fromTableData(e)).toList();
 });
 
 /// Provider for exercises by equipment
-final exercisesByEquipmentProvider = FutureProvider.family<List<Exercise>, List<String>>((ref, equipment) async {
+final exercisesByEquipmentProvider = FutureProvider.family<List<exercise_model.Exercise>, List<String>>((ref, equipment) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
-  return await exerciseLibrary.getExercisesByEquipment(equipment);
+  final exercises = await exerciseLibrary.getExercisesByEquipment(equipment);
+  return exercises.map((e) => exercise_model.Exercise.fromTableData(e)).toList();
 });
 
 /// Provider for favorite exercises
-final favoriteExercisesProvider = FutureProvider<List<Exercise>>((ref) async {
+final favoriteExercisesProvider = FutureProvider<List<exercise_model.Exercise>>((ref) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
-  return await exerciseLibrary.getFavoriteExercises();
+  final exercises = await exerciseLibrary.getFavoriteExercises();
+  return exercises.map((e) => exercise_model.Exercise.fromTableData(e)).toList();
 });
 
 /// Provider for exercises by workout type
-final exercisesByWorkoutTypeProvider = FutureProvider.family<List<Exercise>, exercise_lib.WorkoutType>((ref, workoutType) async {
+final exercisesByWorkoutTypeProvider = FutureProvider.family<List<exercise_model.Exercise>, exercise_lib.WorkoutType>((ref, workoutType) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
-  return await exerciseLibrary.getExercisesForWorkoutType(workoutType);
+  final exercises = await exerciseLibrary.getExercisesForWorkoutType(workoutType);
+  return exercises.map((e) => exercise_model.Exercise.fromTableData(e)).toList();
 });
 
 /// Provider for recommended exercises
-final recommendedExercisesProvider = FutureProvider<List<Exercise>>((ref) async {
+final recommendedExercisesProvider = FutureProvider<List<exercise_model.Exercise>>((ref) async {
   final exerciseLibrary = ref.watch(exerciseLibraryServiceProvider);
   final currentUserId = ref.watch(currentUserIdProvider);
 
   if (currentUserId == null) return [];
 
-  return await exerciseLibrary.getRecommendedExercises(currentUserId);
+  final exercises = await exerciseLibrary.getRecommendedExercises(currentUserId);
+  return exercises.map((e) => exercise_model.Exercise.fromTableData(e)).toList();
 });
 
 /// Provider for exercise statistics
@@ -155,8 +165,8 @@ final exerciseLibraryStatsProvider = FutureProvider<exercise_lib.ExerciseStatist
 });
 
 /// Provider for all exercise categories
-final allCategoriesProvider = Provider<List<ExerciseCategory>>((ref) {
-  return ExerciseCategory.values;
+final allCategoriesProvider = Provider<List<exercise_model.ExerciseCategory>>((ref) {
+  return exercise_model.ExerciseCategory.values;
 });
 
 /// Provider for all muscle groups
@@ -226,8 +236,13 @@ class ExerciseFilterNotifier extends StateNotifier<ExerciseFilterState> {
         requiresEquipment: state.requiresEquipment,
       );
 
+      // Convert ExercisesTableData to Exercise model
+      final convertedExercises = filteredExercises
+          .map((e) => exercise_model.Exercise.fromTableData(e))
+          .toList();
+
       state = state.copyWith(
-        filteredExercises: filteredExercises,
+        filteredExercises: convertedExercises,
         isLoading: false,
       );
     } catch (e) {
@@ -244,9 +259,15 @@ class ExerciseFilterNotifier extends StateNotifier<ExerciseFilterState> {
 
     try {
       final allExercises = await _exerciseLibrary.getAllExercises();
+      
+      // Convert ExercisesTableData to Exercise model
+      final convertedExercises = allExercises
+          .map((e) => exercise_model.Exercise.fromTableData(e))
+          .toList();
+      
       state = state.copyWith(
-        allExercises: allExercises,
-        filteredExercises: allExercises,
+        allExercises: convertedExercises,
+        filteredExercises: convertedExercises,
         isLoading: false,
       );
     } catch (e) {
@@ -271,8 +292,8 @@ final exerciseFilterNotifierProvider = StateNotifierProvider<ExerciseFilterNotif
 
 /// Exercise filter state class
 class ExerciseFilterState {
-  final List<Exercise> allExercises;
-  final List<Exercise> filteredExercises;
+  final List<exercise_model.Exercise> allExercises;
+  final List<exercise_model.Exercise> filteredExercises;
   final String searchQuery;
   final List<String> selectedCategories;
   final List<String> selectedMuscleGroups;
@@ -305,8 +326,8 @@ class ExerciseFilterState {
         error = null;
 
   ExerciseFilterState copyWith({
-    List<Exercise>? allExercises,
-    List<Exercise>? filteredExercises,
+    List<exercise_model.Exercise>? allExercises,
+    List<exercise_model.Exercise>? filteredExercises,
     String? searchQuery,
     List<String>? selectedCategories,
     List<String>? selectedMuscleGroups,
@@ -416,7 +437,7 @@ final exerciseNotesNotifierProvider = StateNotifierProvider<ExerciseNotesNotifie
 
 /// Exercise categories provider for filtering UI
 final exerciseCategoriesProvider = Provider<List<ExerciseCategoryItem>>((ref) {
-  return ExerciseCategory.values.map((category) {
+  return exercise_model.ExerciseCategory.values.map((category) {
     return ExerciseCategoryItem(
       category: category,
       displayName: _getCategoryDisplayName(category),
@@ -427,7 +448,7 @@ final exerciseCategoriesProvider = Provider<List<ExerciseCategoryItem>>((ref) {
 
 /// Exercise category item for UI
 class ExerciseCategoryItem {
-  final ExerciseCategory category;
+  final exercise_model.ExerciseCategory category;
   final String displayName;
   final String icon;
 
@@ -439,41 +460,41 @@ class ExerciseCategoryItem {
 }
 
 /// Get display name for exercise category
-String _getCategoryDisplayName(ExerciseCategory category) {
+String _getCategoryDisplayName(exercise_model.ExerciseCategory category) {
   switch (category) {
-    case ExerciseCategory.strength:
+    case exercise_model.ExerciseCategory.strength:
       return 'Strength Training';
-    case ExerciseCategory.cardio:
+    case exercise_model.ExerciseCategory.cardio:
       return 'Cardio';
-    case ExerciseCategory.bodyweight:
+    case exercise_model.ExerciseCategory.bodyweight:
       return 'Bodyweight';
-    case ExerciseCategory.flexibility:
+    case exercise_model.ExerciseCategory.flexibility:
       return 'Flexibility';
-    case ExerciseCategory.hiit:
+    case exercise_model.ExerciseCategory.hiit:
       return 'HIIT';
-    case ExerciseCategory.circuit:
+    case exercise_model.ExerciseCategory.circuit:
       return 'Circuit Training';
-    case ExerciseCategory.crossfit:
+    case exercise_model.ExerciseCategory.crossfit:
       return 'CrossFit';
   }
 }
 
 /// Get icon for exercise category
-String _getCategoryIcon(ExerciseCategory category) {
+String _getCategoryIcon(exercise_model.ExerciseCategory category) {
   switch (category) {
-    case ExerciseCategory.strength:
+    case exercise_model.ExerciseCategory.strength:
       return '💪';
-    case ExerciseCategory.cardio:
+    case exercise_model.ExerciseCategory.cardio:
       return '🏃';
-    case ExerciseCategory.bodyweight:
+    case exercise_model.ExerciseCategory.bodyweight:
       return '🤸';
-    case ExerciseCategory.flexibility:
+    case exercise_model.ExerciseCategory.flexibility:
       return '🧘';
-    case ExerciseCategory.hiit:
+    case exercise_model.ExerciseCategory.hiit:
       return '⚡';
-    case ExerciseCategory.circuit:
+    case exercise_model.ExerciseCategory.circuit:
       return '🔄';
-    case ExerciseCategory.crossfit:
+    case exercise_model.ExerciseCategory.crossfit:
       return '🏋️';
   }
 }

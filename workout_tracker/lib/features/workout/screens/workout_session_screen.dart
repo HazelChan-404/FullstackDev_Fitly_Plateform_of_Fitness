@@ -8,7 +8,7 @@ import '../widgets/exercise_search_dialog.dart';
 import '../widgets/bodyweight_set_row.dart';
 import '../widgets/interval_set_row.dart';
 import '../../../database/app_database.dart';
-import '../../../models/exercise.dart';
+import '../../../models/exercise.dart' as exercise_model;
 
 class WorkoutSessionScreen extends ConsumerStatefulWidget {
   final String? routineName;
@@ -88,7 +88,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
   }
 
   Future<void> _addExercise() async {
-    final Exercise? selectedExercise = await showDialog<Exercise>(
+    final exercise_model.Exercise? selectedExercise = await showDialog<exercise_model.Exercise>(
       context: context,
       builder: (context) => const ExerciseSearchDialog(),
     );
@@ -98,10 +98,10 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
         // Update UI state - DON'T save to database yet, only save when workout is completed
         setState(() {
           // Determine the default set based on exercise type
-          final exerciseType = ExerciseType.fromJson(selectedExercise.exerciseType);
+          final exerciseType = exercise_model.ExerciseType.fromJson(selectedExercise.exerciseType);
           ExerciseSet defaultSet;
           switch (exerciseType) {
-            case ExerciseType.cardio:
+            case exercise_model.ExerciseType.cardio:
               defaultSet = ExerciseSet(
                 reps: 1,
                 weight: 0,
@@ -110,7 +110,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                 calories: 200, // Default 200 calories
               );
               break;
-            case ExerciseType.hiit:
+            case exercise_model.ExerciseType.hiit:
               defaultSet = ExerciseSet(
                 reps: 1,
                 weight: 0,
@@ -120,14 +120,14 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                 restDuration: 15.0, // 15 seconds rest
               );
               break;
-            case ExerciseType.bodyweight:
+            case exercise_model.ExerciseType.bodyweight:
               defaultSet = ExerciseSet(
                 reps: 10,
                 weight: 0,
                 isCompleted: false,
               );
               break;
-            case ExerciseType.strength:
+            case exercise_model.ExerciseType.strength:
             default:
               defaultSet = ExerciseSet(
                 reps: 10,
@@ -181,7 +181,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
 
       // Create set based on exercise type
       switch (exerciseType) {
-        case ExerciseType.cardio:
+        case exercise_model.ExerciseType.cardio:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: 1,
             weight: 0,
@@ -190,7 +190,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
             calories: previousSet?.calories ?? 200,
           ));
           break;
-        case ExerciseType.hiit:
+        case exercise_model.ExerciseType.hiit:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: 1,
             weight: 0,
@@ -200,14 +200,14 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
             restDuration: previousSet?.restDuration ?? 15.0,
           ));
           break;
-        case ExerciseType.bodyweight:
+        case exercise_model.ExerciseType.bodyweight:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: previousSet?.reps ?? 10,
             weight: 0,
             isCompleted: false,
           ));
           break;
-        case ExerciseType.strength:
+        case exercise_model.ExerciseType.strength:
         default:
           _exercises[exerciseIndex].sets.add(ExerciseSet(
             reps: previousSet?.reps ?? 10,
@@ -413,11 +413,11 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
 
         // Determine set type based on exercise
         String setType = 'strength';
-        if (workoutExercise.exercise.type == ExerciseType.cardio) {
+        if (workoutExercise.exercise.type == exercise_model.ExerciseType.cardio) {
           setType = 'cardio';
-        } else if (workoutExercise.exercise.type == ExerciseType.hiit) {
+        } else if (workoutExercise.exercise.type == exercise_model.ExerciseType.hiit) {
           setType = 'hiit';
-        } else if (workoutExercise.exercise.type == ExerciseType.bodyweight) {
+        } else if (workoutExercise.exercise.type == exercise_model.ExerciseType.bodyweight) {
           setType = 'bodyweight';
         }
 
@@ -899,7 +899,7 @@ class _ExerciseCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             // Sets header (only for strength exercises)
-            if (exercise.sets.isNotEmpty && exercise.exercise.type == ExerciseType.strength) ...[
+            if (exercise.sets.isNotEmpty && exercise.exercise.type == exercise_model.ExerciseType.strength) ...[
               Row(
                 children: [
                   const SizedBox(width: 40),
@@ -947,7 +947,7 @@ class _ExerciseCard extends StatelessWidget {
               // Render different set row based on exercise type
               Widget setWidget;
               switch (exerciseType) {
-                case ExerciseType.hiit:
+                case exercise_model.ExerciseType.hiit:
                   // HIIT interval set
                   setWidget = IntervalSetRow(
                     key: ValueKey('${exerciseIndex}_hiit_$setIndex'),
@@ -960,7 +960,7 @@ class _ExerciseCard extends StatelessWidget {
                     onUpdateRestDuration: (duration) => onUpdateRestDuration(setIndex, duration),
                   );
                   break;
-                case ExerciseType.cardio:
+                case exercise_model.ExerciseType.cardio:
                   // Cardio set
                   setWidget = _CardioSetRow(
                     key: ValueKey('${exerciseIndex}_cardio_$setIndex'),
@@ -972,7 +972,7 @@ class _ExerciseCard extends StatelessWidget {
                     onUpdateCalories: (calories) => onUpdateCalories(setIndex, calories),
                   );
                   break;
-                case ExerciseType.bodyweight:
+                case exercise_model.ExerciseType.bodyweight:
                   // Bodyweight set (reps only)
                   setWidget = BodyweightSetRow(
                     key: ValueKey('${exerciseIndex}_bodyweight_$setIndex'),
@@ -983,7 +983,7 @@ class _ExerciseCard extends StatelessWidget {
                     onUpdateReps: (reps) => onUpdateReps(setIndex, reps),
                   );
                   break;
-                case ExerciseType.strength:
+                case exercise_model.ExerciseType.strength:
                 default:
                   // Strength/Resistance set (reps + weight)
                   setWidget = _SetRow(
@@ -1193,7 +1193,7 @@ class HybridExercise {
   final String name;
   final String category;
   final String equipment;
-  final ExerciseType type;
+  final exercise_model.ExerciseType type;
 
   HybridExercise({
     required this.id,

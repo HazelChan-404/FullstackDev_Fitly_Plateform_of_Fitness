@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/exercise.dart';
+import 'package:workout_tracker/models/exercise.dart' as exercise_model;
 
 /// Exercise Library Service
 ///
@@ -351,8 +351,8 @@ class ExerciseLibraryService {
   }
 
   /// Get all exercise categories
-  List<ExerciseCategory> getAllCategories() {
-    return ExerciseCategory.values;
+  List<exercise_model.ExerciseCategory> getAllCategories() {
+    return exercise_model.ExerciseCategory.values;
   }
 
   /// Get all muscle groups
@@ -544,7 +544,7 @@ class ExerciseWithDetails {
     required this.images,
   });
 
-  ExerciseCategory get category => ExerciseCategory.fromString(exercise.category);
+  exercise_model.ExerciseCategory get category => exercise_model.ExerciseCategory.fromString(exercise.category);
 
   bool get hasEquipment => equipment.isNotEmpty && !equipment.contains('none');
 

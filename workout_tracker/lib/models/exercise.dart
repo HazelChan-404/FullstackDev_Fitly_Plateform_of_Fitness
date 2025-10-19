@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/material.dart' hide Table, Column;
+import 'package:workout_tracker/database/app_database.dart';
 
 /// Exercise categories enum
 enum ExerciseCategory {
@@ -174,6 +175,111 @@ enum ExerciseType {
         return Colors.orange;
     }
   }
+}
+
+/// Exercise model class
+/// 
+/// Wraps ExercisesTableData for easier use throughout the app
+class Exercise {
+  final String id;
+  final String name;
+  final String category;
+  final String exerciseType;
+  final String description;
+  final String instructions;
+  final String? equipment;
+  final String muscleGroups;
+  final String images;
+  final String? userNotes;
+  final bool isUserCreated;
+  final String? userId;
+  final int createdAt;
+  final int updatedAt;
+  final bool isActive;
+
+  const Exercise({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.exerciseType,
+    required this.description,
+    required this.instructions,
+    this.equipment,
+    required this.muscleGroups,
+    required this.images,
+    this.userNotes,
+    required this.isUserCreated,
+    this.userId,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isActive,
+  });
+
+  /// Create Exercise from ExercisesTableData
+  factory Exercise.fromTableData(ExercisesTableData data) {
+    return Exercise(
+      id: data.id,
+      name: data.name,
+      category: data.category,
+      exerciseType: data.exerciseType,
+      description: data.description,
+      instructions: data.instructions,
+      equipment: data.equipment,
+      muscleGroups: data.muscleGroups,
+      images: data.images,
+      userNotes: data.userNotes,
+      isUserCreated: data.isUserCreated,
+      userId: data.userId,
+      createdAt: data.createdAt,
+      updatedAt: data.updatedAt,
+      isActive: data.isActive,
+    );
+  }
+
+  /// Convert to ExercisesTableData
+  ExercisesTableData toTableData() {
+    return ExercisesTableData(
+      id: id,
+      name: name,
+      category: category,
+      exerciseType: exerciseType,
+      description: description,
+      instructions: instructions,
+      equipment: equipment,
+      muscleGroups: muscleGroups,
+      images: images,
+      userNotes: userNotes,
+      isUserCreated: isUserCreated,
+      userId: userId,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      isActive: isActive,
+    );
+  }
+
+  /// Get exercise category as enum
+  ExerciseCategory get categoryEnum {
+    return ExerciseCategory.fromString(category);
+  }
+
+  /// Get exercise type as enum
+  ExerciseType get typeEnum {
+    return ExerciseType.fromJson(exerciseType);
+  }
+
+  @override
+  String toString() {
+    return 'Exercise(id: $id, name: $name, category: $category, type: $exerciseType)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is Exercise && other.id == id;
+  }
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 /// Exercise library table definition

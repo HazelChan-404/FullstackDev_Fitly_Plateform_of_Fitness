@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/exercise.dart';
+import 'package:workout_tracker/models/exercise.dart' as models;
 import 'package:workout_tracker/providers/exercise_providers.dart';
+import 'package:workout_tracker/features/workout/widgets/custom_exercise_dialog.dart';
 
 class ExerciseSearchDialog extends ConsumerStatefulWidget {
   const ExerciseSearchDialog({super.key});
@@ -32,10 +33,10 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
     super.dispose();
   }
 
-  List<Exercise> get _filteredExercises {
+  List<models.Exercise> get _filteredExercises {
     final exerciseState = ref.read(exerciseFilterNotifierProvider);
 
-    List<Exercise> exercises = exerciseState.filteredExercises;
+    List<models.Exercise> exercises = exerciseState.filteredExercises;
 
     // Apply category filter
     if (_selectedCategory != null) {
@@ -78,6 +79,25 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
     // Clear filters in the notifier
     final filterNotifier = ref.read(exerciseFilterNotifierProvider.notifier);
     filterNotifier.clearFilters();
+  }
+
+  void _showCreateExerciseDialog() async {
+    final exercise = await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => CustomExerciseDialog(
+          initialExerciseName: _searchQuery.isNotEmpty ? _searchQuery : null,
+          onExerciseCreated: (exercise) {
+            // Callback not used in full-screen mode, return via Navigator.pop
+          },
+        ),
+        fullscreenDialog: true,
+      ),
+    );
+
+    // If an exercise was created, close the search dialog and return it
+    if (exercise != null && mounted) {
+      Navigator.of(context).pop(exercise);
+    }
   }
 
   Widget _buildExerciseList() {
@@ -149,6 +169,39 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
                     color: Colors.grey.shade500,
                   ),
             ),
+            if (_searchQuery.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(
+                'Create "$_searchQuery" as a new exercise?',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.blue.shade600,
+                      fontWeight: FontWeight.w500,
+                    ),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                onPressed: () => _showCreateExerciseDialog(),
+                icon: const Icon(Icons.add),
+                label: const Text('Create Exercise'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue.shade600,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                ),
+              ),
+            ] else if (!exerciseState.hasActiveFilters) ...[
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () => _showCreateExerciseDialog(),
+                icon: const Icon(Icons.add),
+                label: const Text('Create New Exercise'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue.shade600,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                ),
+              ),
+            ],
           ],
         ),
       );
@@ -442,7 +495,7 @@ class _ExerciseSearchDialogState extends ConsumerState<ExerciseSearchDialog> {
 }
 
 class _ExerciseListItem extends StatelessWidget {
-  final Exercise exercise;
+  final models.Exercise exercise;
   final VoidCallback onTap;
 
   const _ExerciseListItem({
@@ -452,7 +505,7 @@ class _ExerciseListItem extends StatelessWidget {
 
   Color _getCategoryColor(String category) {
     try {
-      final exerciseCategory = ExerciseCategory.fromString(category);
+      final exerciseCategory = models.ExerciseCategory.fromString(category);
       return exerciseCategory.color;
     } catch (e) {
       return Colors.grey;
@@ -505,7 +558,7 @@ class _ExerciseListItem extends StatelessWidget {
 
   IconData _getExerciseTypeIcon(String exerciseType) {
     try {
-      final type = ExerciseType.fromJson(exerciseType);
+      final type = models.ExerciseType.fromJson(exerciseType);
       return type.icon;
     } catch (e) {
       return Icons.fitness_center;
@@ -515,7 +568,7 @@ class _ExerciseListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categoryColor = _getCategoryColor(exercise.category);
-    final exerciseType = ExerciseType.fromJson(exercise.exerciseType);
+    final exerciseType = models.ExerciseType.fromJson(exercise.exerciseType);
     
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
