@@ -12,7 +12,7 @@ class FitnessTrackerApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
 
     return MaterialApp.router(
-      title: 'Fitness Tracker',
+      title: 'Fitly',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
       theme: AppTheme.light(),

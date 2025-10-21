@@ -8,9 +8,12 @@ import '../widgets/routine_template_panel.dart';
 import '../widgets/workout_history_calendar.dart';
 import '../widgets/workout_history_panel.dart';
 import 'package:workout_tracker/providers/workout_providers.dart';
+import 'package:workout_tracker/features/main/providers/workout_metrics_provider.dart';
 import 'package:workout_tracker/database/app_database.dart';
 import '../screens/workout_details_screen.dart';
 import 'package:workout_tracker/screens/exercise_visual_test_screen.dart';
+import '../services/debug_data_generator.dart';
+import 'package:workout_tracker/providers/database_providers.dart';
 
 class WorkoutPage extends ConsumerWidget {
   const WorkoutPage({super.key});
@@ -42,6 +45,40 @@ class WorkoutPage extends ConsumerWidget {
                   foregroundColor: Colors.white,
                   minimumSize: const Size(double.infinity, 48),
                 ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            // Debug Data Controls
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => _injectDebugData(context, ref),
+                      icon: const Icon(Icons.add_circle_outline, size: 18),
+                      label: const Text('Inject Data'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.orange,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => _clearDebugData(context, ref),
+                      icon: const Icon(Icons.delete_outline, size: 18),
+                      label: const Text('Clear Data'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 8),
@@ -342,6 +379,150 @@ class WorkoutPage extends ConsumerWidget {
       return '${hours}h ${minutes}m';
     } else {
       return '${minutes}m';
+    }
+  }
+
+  /// Inject random workout history data for testing (debug mode only)
+  Future<void> _injectDebugData(BuildContext context, WidgetRef ref) async {
+    if (!DebugDataGenerator.isDebugMode) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Debug data injection only available in debug mode'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // Show loading
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Injecting debug data...'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+
+    try {
+      final database = ref.read(databaseProvider);
+      final userId = ref.read(currentUserIdProvider);
+
+      if (userId == null) {
+        throw Exception('No user logged in');
+      }
+
+      final generator = DebugDataGenerator(database: database);
+
+      await generator.generateWorkoutHistory(
+        userId: userId,
+        numberOfWorkouts: 20,
+        daysBack: 30,
+      );
+
+      // Invalidate providers to refresh UI
+      ref.invalidate(workoutHistoryProvider);
+      ref.invalidate(workoutMetricsProvider);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('✓ Successfully injected 20 workouts'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error injecting data: $e'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
+  }
+
+  /// Clear all workout history data for testing (debug mode only)
+  Future<void> _clearDebugData(BuildContext context, WidgetRef ref) async {
+    if (!DebugDataGenerator.isDebugMode) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Debug data clearing only available in debug mode'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // Show confirmation dialog
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear All Workout Data?'),
+        content: const Text(
+          'This will permanently delete all workout sessions, exercises, and sets. This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Delete All'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !context.mounted) return;
+
+    // Show loading
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Clearing workout data...'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+
+    try {
+      final database = ref.read(databaseProvider);
+      final userId = ref.read(currentUserIdProvider);
+
+      if (userId == null) {
+        throw Exception('No user logged in');
+      }
+
+      final generator = DebugDataGenerator(database: database);
+
+      await generator.clearWorkoutHistory(userId: userId);
+
+      // Invalidate providers to refresh UI
+      ref.invalidate(workoutHistoryProvider);
+      ref.invalidate(workoutMetricsProvider);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('✓ All workout data cleared'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error clearing data: $e'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
     }
   }
 }

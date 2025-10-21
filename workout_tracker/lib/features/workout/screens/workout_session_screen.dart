@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../providers/workout_providers.dart';
 import '../../../providers/database_providers.dart';
+import '../../../features/main/providers/workout_metrics_provider.dart';
 import '../widgets/exercise_search_dialog.dart';
 import '../widgets/bodyweight_set_row.dart';
 import '../widgets/interval_set_row.dart';
@@ -350,6 +351,9 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
 
         // Invalidate workout history provider to refresh UI
         ref.invalidate(workoutHistoryProvider);
+
+        // Invalidate workout metrics provider to refresh metrics on Main tab
+        ref.invalidate(workoutMetricsProvider);
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

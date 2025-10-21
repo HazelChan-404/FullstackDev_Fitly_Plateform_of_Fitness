@@ -124,7 +124,7 @@ class ScaffoldWithBottomNavBar extends ConsumerWidget {
     switch (tab) {
       case AppTab.main:
         return AppBar(
-          title: const Text('Fitness Tracker'),
+          title: const Text('Fitly'),
           elevation: 0,
         );
       case AppTab.diet:
@@ -162,13 +162,8 @@ class ScaffoldWithBottomNavBar extends ConsumerWidget {
   Widget? _getFloatingActionButton(AppTab tab) {
     switch (tab) {
       case AppTab.main:
-        return FloatingActionButton.extended(
-          onPressed: () {
-            // Quick Entry - will be implemented later
-          },
-          icon: const Icon(Icons.add),
-          label: const Text('Quick Entry'),
-        );
+        // No FAB for main tab - cleaner design
+        return null;
       case AppTab.diet:
         return FloatingActionButton.extended(
           onPressed: () {
