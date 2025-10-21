@@ -55,21 +55,48 @@ class WorkoutMetricsCard extends ConsumerWidget {
                   ),
                 ),
                 const Spacer(),
-                SegmentedButton<MetricTimeRange>(
-                  segments: const [
-                    ButtonSegment<MetricTimeRange>(
-                      value: MetricTimeRange.week,
-                      label: Text('This Week'),
-                    ),
-                    ButtonSegment<MetricTimeRange>(
-                      value: MetricTimeRange.month,
-                      label: Text('This Month'),
-                    ),
-                  ],
-                  selected: {timeRange},
-                  onSelectionChanged: (Set<MetricTimeRange> selection) {
-                    ref.read(metricsTimeRangeProvider.notifier).state = selection.first;
+                PopupMenuButton<MetricTimeRange>(
+                  tooltip: 'Select time range',
+                  onSelected: (MetricTimeRange selected) {
+                    ref.read(metricsTimeRangeProvider.notifier).state = selected;
                   },
+                  itemBuilder: (BuildContext context) {
+                    return MetricTimeRange.values.map((MetricTimeRange range) {
+                      return PopupMenuItem<MetricTimeRange>(
+                        value: range,
+                        child: Row(
+                          children: [
+                            if (timeRange == range)
+                              Icon(Icons.check, size: 16, color: Theme.of(context).colorScheme.primary)
+                            else
+                              SizedBox(width: 16),
+                            const SizedBox(width: 8),
+                            Text(range.displayName),
+                          ],
+                        ),
+                      );
+                    }).toList();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey.shade300),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.calendar_today, size: 16),
+                        const SizedBox(width: 4),
+                        Text(
+                          timeRange.displayName,
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(Icons.arrow_drop_down, size: 16),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -142,9 +169,7 @@ class WorkoutMetricsCard extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              timeRange == MetricTimeRange.week 
-                  ? 'No workouts this week'
-                  : 'No workouts this month',
+              'No workouts in ${timeRange.displayName.toLowerCase()}',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w500,

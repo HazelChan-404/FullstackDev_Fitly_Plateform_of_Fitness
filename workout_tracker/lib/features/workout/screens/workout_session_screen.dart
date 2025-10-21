@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../providers/workout_providers.dart';
 import '../../../providers/database_providers.dart';
 import '../../../features/main/providers/workout_metrics_provider.dart';
+import '../../../features/main/providers/today_workouts_provider.dart';
 import '../widgets/exercise_search_dialog.dart';
 import '../widgets/bodyweight_set_row.dart';
 import '../widgets/interval_set_row.dart';
@@ -354,6 +355,11 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
 
         // Invalidate workout metrics provider to refresh metrics on Main tab
         ref.invalidate(workoutMetricsProvider);
+
+        // Invalidate today's workouts providers to refresh Home tab
+        ref.invalidate(todayWorkoutsProvider);
+        ref.invalidate(todayCaloriesProvider);
+        ref.invalidate(todayWorkoutStatsProvider);
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
