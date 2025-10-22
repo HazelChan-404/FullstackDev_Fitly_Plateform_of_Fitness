@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../shared/metric_tile.dart';
+import '../shared/interactive_card.dart';
+import '../shared/loading_skeleton.dart';
 import '../../models/today_progress_data.dart';
 import '../../providers/today_progress_provider.dart';
 
@@ -31,7 +33,7 @@ class TodayProgressSection extends StatelessWidget {
 
             return todayProgressAsync.when(
               loading: () => _buildLoadingState(context),
-              error: (_, __) => _buildErrorState(context),
+              error: (error, stack) => _buildErrorState(context),
               data: (todayProgress) => _buildProgressGrid(context, todayProgress),
             );
           },
@@ -41,11 +43,7 @@ class TodayProgressSection extends StatelessWidget {
   }
 
   Widget _buildLoadingState(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 40.0),
-      alignment: Alignment.center,
-      child: const CircularProgressIndicator(),
-    );
+    return const TodayProgressSkeleton();
   }
 
   Widget _buildErrorState(BuildContext context) {
@@ -123,11 +121,14 @@ class TodayProgressSection extends StatelessWidget {
   }
 
   String _formatDuration(Duration duration) {
+    if (duration.inSeconds == 0) return "0m";
+    
     final hours = duration.inHours;
-    final minutes = duration.inMinutes.remainder(hours);
+    final minutes = duration.inMinutes;
     
     if (hours > 0) {
-      return "${hours}h ${minutes}m";
+      final displayMinutes = minutes - (hours * 60);
+      return "${hours}h ${displayMinutes}m";
     } else {
       return "${minutes}m";
     }

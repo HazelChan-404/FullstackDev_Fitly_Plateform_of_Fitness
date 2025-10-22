@@ -40,28 +40,35 @@ class MetricTile extends StatelessWidget {
             Icon(
               icon,
               size: 20.0,
-              color: color ?? Theme.of(context).primaryColor,
+              color: Colors.black87,
             ),
             const SizedBox(width: 12.0),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     label,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: color ?? Theme.of(context).primaryColor,
+                      color: Colors.black87,
                       fontWeight: FontWeight.w500,
+                      fontSize: 10.0,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2.0),
+                  const SizedBox(height: 1.0),
                   Text(
                     value,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: color ?? Theme.of(context).primaryColor,
+                      color: Colors.black,
                       fontWeight: FontWeight.bold,
+                      fontSize: 14.0,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
+import 'package:workout_tracker/providers/statistics_providers_mock.dart';
 import 'package:workout_tracker/widgets/common/loading_widget.dart';
 import 'package:workout_tracker/widgets/common/error_widget.dart';
 import 'package:workout_tracker/widgets/navigation/app_bar.dart';
@@ -209,9 +209,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen>
       return const SizedBox.shrink();
     }
 
-    final statsState = ref.watch(
-      workoutStatsProvider(_selectedDateRange!.start, _selectedDateRange!.end),
-    );
+    final statsState = ref.watch(workoutStatsProvider);
 
     return statsState.when(
       data: (stats) {
@@ -244,7 +242,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen>
                 Expanded(
                   child: StatsSummaryCard(
                     title: 'Duration',
-                    value: _formatDuration(stats.totalDuration),
+                    value: _formatDuration(Duration(minutes: stats.totalDuration.round())),
                     icon: Icons.access_time,
                     color: Colors.orange,
                   ),
@@ -252,9 +250,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen>
                 const SizedBox(width: 12),
                 Expanded(
                   child: StatsSummaryCard(
-                    title: 'Calories',
-                    value: '${stats.totalCalories}',
-                    icon: Icons.local_fire_department,
+                    title: 'Personal Records',
+                    value: '${stats.personalRecords}',
+                    icon: Icons.emoji_events,
                     color: Colors.red,
                   ),
                 ),
@@ -267,9 +265,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen>
       error: (error, stack) => ErrorDisplayWidget(
         message: 'Failed to load statistics',
         details: error.toString(),
-        onRetry: () => ref.refresh(
-          workoutStatsProvider(_selectedDateRange!.start, _selectedDateRange!.end),
-        ),
+        onRetry: () => ref.refresh(workoutStatsProvider),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/workout_streak_provider.dart';
+import '../../../../screens/stats/statistics_screen.dart';
 
 /// Widget that displays the active workout streak with motivational messaging
 /// Shows current streak, longest streak, and provides access to streak history
@@ -160,8 +161,12 @@ class ActiveStreakBanner extends ConsumerWidget {
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: () {
-                // TODO: Navigate to detailed streak history
                 HapticFeedback.lightImpact();
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const StatisticsScreen(),
+                  ),
+                );
               },
               icon: const Icon(Icons.history),
               label: const Text('View Detailed History'),

@@ -260,7 +260,7 @@ class PersonalRecordsWidget extends ConsumerWidget {
               'Bench pressed 100kg for the first time',
               '15 March 2024',
               Icons.emoji_events,
-              Colors.gold,
+              const Color(0xFFFFD700), // Gold
             ),
             _buildAchievementItem(
               context,
@@ -268,7 +268,7 @@ class PersonalRecordsWidget extends ConsumerWidget {
               'Ran 5K under 25 minutes',
               '20 March 2024',
               Icons.speed,
-              Colors.silver,
+              const Color(0xFFC0C0C0), // Silver
             ),
             _buildAchievementItem(
               context,
@@ -276,7 +276,7 @@ class PersonalRecordsWidget extends ConsumerWidget {
               'Worked out 7 days in a row',
               '25 March 2024',
               Icons.whatshot,
-              Colors.bronze,
+              const Color(0xFFCD7F32), // Bronze
             ),
           ],
         ),
