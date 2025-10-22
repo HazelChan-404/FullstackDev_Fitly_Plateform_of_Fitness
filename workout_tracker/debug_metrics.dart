@@ -34,8 +34,8 @@ void main() async {
     // Test statistics service
     print('\n📈 Testing statistics service...');
     
-    final weekRange = MetricTimeRange.week.getDateRange();
-    final monthRange = MetricTimeRange.month.getDateRange();
+    final weekRange = MetricTimeRange.lastWeek.getDateRange();
+    final monthRange = MetricTimeRange.lastMonth.getDateRange();
 
     print('Week range: ${weekRange.start} to ${weekRange.end}');
     print('Month range: ${monthRange.start} to ${monthRange.end}');

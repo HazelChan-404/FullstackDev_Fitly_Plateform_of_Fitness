@@ -57,15 +57,19 @@ class WorkoutDurationPoint {
     required this.workoutName,
   });
 
-  /// Format date for display (e.g., "Mon 20")
+  /// Format date for display - first row (e.g., "20")
   String get dateLabel {
-    final weekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][date.weekday - 1];
-    return '$weekday ${date.day}';
+    return '${date.day}';
+  }
+
+  /// Format month for display - second row (e.g., "Oct")
+  String get monthLabel {
+    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[date.month - 1];
   }
 
   /// Format full date (e.g., "Oct 20")
   String get fullDateLabel {
-    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${months[date.month - 1]} ${date.day}';
+    return '${monthLabel} ${date.day}';
   }
 }

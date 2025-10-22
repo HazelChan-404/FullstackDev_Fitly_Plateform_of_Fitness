@@ -6,7 +6,7 @@ import '../models/metric_time_range.dart';
 /// Changing this value will trigger WorkoutMetricsProvider to rebuild
 /// with the new date range.
 ///
-/// Default: This Week (MetricTimeRange.week)
+/// Default: Last Week (MetricTimeRange.lastWeek)
 final metricsTimeRangeProvider = StateProvider<MetricTimeRange>((ref) {
-  return MetricTimeRange.week;
+  return MetricTimeRange.lastWeek;
 });
