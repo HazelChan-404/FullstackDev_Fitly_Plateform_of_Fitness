@@ -10,8 +10,54 @@ class SmartRecommendationsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final recommendationsData = ref.watch(smartRecommendationsProvider);
+    final recommendationsAsync = ref.watch(smartRecommendationsProvider);
 
+    return recommendationsAsync.when(
+      loading: () => _buildLoadingState(context),
+      error: (_, __) => _buildErrorState(context),
+      data: (recommendationsData) => _buildContent(context, recommendationsData),
+    );
+  }
+
+  Widget _buildLoadingState(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      padding: const EdgeInsets.all(40.0),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(16.0),
+      ),
+      alignment: Alignment.center,
+      child: const CircularProgressIndicator(),
+    );
+  }
+
+  Widget _buildErrorState(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      padding: const EdgeInsets.all(20.0),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(16.0),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 48,
+            color: Colors.grey.shade400,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Error loading recommendations',
+            style: TextStyle(color: Colors.grey.shade600),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, SmartRecommendationData recommendationsData) {
     // Sort recommendations by priority (1 = highest)
     final sortedRecommendations = List<Recommendation>.from(
       recommendationsData.recommendations,
