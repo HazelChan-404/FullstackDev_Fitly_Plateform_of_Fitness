@@ -1,28 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-// Temporary mock data model for WorkoutStats
-class WorkoutStats {
-  final int currentStreak;
-  final int longestStreak;
-  final int workoutsThisMonth;
-
-  const WorkoutStats({
-    required this.currentStreak,
-    required this.longestStreak,
-    required this.workoutsThisMonth,
-  });
-}
-
-// Temporary mock provider
-final workoutStatsProvider = Provider<WorkoutStats>((ref) {
-  return const WorkoutStats(
-    currentStreak: 5,
-    longestStreak: 14,
-    workoutsThisMonth: 12,
-  );
-});
+import '../../providers/workout_streak_provider.dart';
 
 /// Widget that displays the active workout streak with motivational messaging
 /// Shows current streak, longest streak, and provides access to streak history
@@ -31,7 +10,54 @@ class ActiveStreakBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final workoutStats = ref.watch(workoutStatsProvider);
+    final workoutStatsAsync = ref.watch(workoutStreakProvider);
+
+    return workoutStatsAsync.when(
+      loading: () => _buildLoadingState(context),
+      error: (_, __) => _buildErrorState(context),
+      data: (workoutStats) => _buildBanner(context, workoutStats),
+    );
+  }
+
+  Widget _buildLoadingState(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      padding: const EdgeInsets.all(40.0),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(16.0),
+      ),
+      alignment: Alignment.center,
+      child: const CircularProgressIndicator(),
+    );
+  }
+
+  Widget _buildErrorState(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      padding: const EdgeInsets.all(20.0),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(16.0),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 48,
+            color: Colors.grey.shade400,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Error loading streak data',
+            style: TextStyle(color: Colors.grey.shade600),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBanner(BuildContext context, WorkoutStreakData workoutStats) {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),

@@ -27,11 +27,45 @@ class TodayProgressSection extends StatelessWidget {
         const SizedBox(height: 8.0),
         Consumer(
           builder: (context, ref, child) {
-            final todayProgress = ref.watch(todayProgressProvider);
-            return _buildProgressGrid(context, todayProgress);
+            final todayProgressAsync = ref.watch(todayProgressProvider);
+
+            return todayProgressAsync.when(
+              loading: () => _buildLoadingState(context),
+              error: (_, __) => _buildErrorState(context),
+              data: (todayProgress) => _buildProgressGrid(context, todayProgress),
+            );
           },
         ),
       ],
+    );
+  }
+
+  Widget _buildLoadingState(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 40.0),
+      alignment: Alignment.center,
+      child: const CircularProgressIndicator(),
+    );
+  }
+
+  Widget _buildErrorState(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 40.0),
+      alignment: Alignment.center,
+      child: Column(
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 48,
+            color: Colors.grey.shade400,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Error loading progress',
+            style: TextStyle(color: Colors.grey.shade600),
+          ),
+        ],
+      ),
     );
   }
 
