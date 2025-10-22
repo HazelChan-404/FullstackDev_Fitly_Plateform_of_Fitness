@@ -17,11 +17,11 @@ Redesigning the Main Tab of the fitness app to provide better user engagement, p
   - ✅ Compilation errors fixed (0 errors!)
   - ✅ Main Page integration COMPLETE with pull-to-refresh
   - ✅ Beautiful UI with responsive design
-- 🚀 **Phase 2**: Database Integration - IN PROGRESS (3/5 complete - 60%)
+- 🚀 **Phase 2**: Database Integration - IN PROGRESS (4/5 complete - 80%)
   - ✅ Today's Progress connected to real data
   - ✅ Active Streak Banner connected to real data
   - ✅ Performance Trends connected to real data
-  - ⏳ Training Breakdown (still using mock data)
+  - ✅ Training Breakdown connected to real data
   - ⏳ Smart Recommendations engine (still using mock data)
 - ⏳ **Phase 3**: Enhancement implementation (ready to start)
 - ⏳ **Phase 4**: Advanced features (planned)
@@ -519,13 +519,13 @@ Redesigning the Main Tab of the fitness app to provide better user engagement, p
   - Handles async data with `.when()` pattern
 - ✅ All changes compile without errors
 
-**Last Updated**: 2025-10-21 23:45
-**Status**: 🚀 Phase 2 Database Integration - IN PROGRESS (60% complete)
+**Last Updated**: 2025-10-22 00:15
+**Status**: 🚀 Phase 2 Database Integration - IN PROGRESS (80% complete)
 **Progress**:
   - ✅ Today's Progress connected to real data
   - ✅ Active Streak Banner connected to real data
   - ✅ Performance Trends connected to real data
-  - ⏳ Training Breakdown (still using mock data)
+  - ✅ Training Breakdown connected to real data
   - ⏳ Smart Recommendations engine (still using mock data)
   - ✅ All compilation errors fixed (0 errors!)
   - ✅ Beautiful, responsive UI maintained
@@ -548,8 +548,38 @@ Redesigning the Main Tab of the fitness app to provide better user engagement, p
 5. `lib/features/main/widgets/sections/active_streak_banner.dart` - Added async handling
 6. `lib/features/main/widgets/sections/performance_trends_section.dart` - Added async handling
 
+**Session 5 (Training Breakdown - Database Integration):**
+- ✅ Connected Training Breakdown provider to real workout data (last 30 days)
+  - Analyzes all completed workouts from the past month
+  - Extracts exercise categories and muscle groups from database
+  - Processes JSON-encoded muscle group data
+- ✅ Implemented `_calculateExerciseTypeBreakdown()` function:
+  - Counts exercises by category (strength, cardio, HIIT, etc.)
+  - Calculates percentage distribution
+  - Assigns colors per category
+  - Sorts by percentage descending
+- ✅ Implemented `_calculateMuscleGroupBreakdown()` function:
+  - Counts sets per muscle group across all exercises
+  - Calculates volume percentage for each group
+  - Returns top 5 muscle groups by volume
+  - Smart color mapping for visualization
+- ✅ Implemented `_identifyFocusAreas()` function:
+  - Groups muscles into major areas (Upper Push, Upper Pull, Legs, Core)
+  - Determines training status (well-trained vs undertrained)
+  - Provides specific recommendations based on volume
+  - Thresholds: 30+ sets = great, 15-29 = good, <15 = undertrained
+- ✅ Implemented `_calculateBalanceScore()` function:
+  - Uses standard deviation of muscle group percentages
+  - Lower deviation = higher balance (better distribution)
+  - Formula: `100 - (stdDev × 3)`
+  - Returns 0-100 score with status message
+- ✅ Updated Training Breakdown Section widget:
+  - Added loading and error states
+  - Handles async data with `.when()` pattern
+  - Graceful handling of empty data
+- ✅ All changes compile without errors
+
 **Next**:
-- Connect Training Breakdown provider to analyze real exercise data
 - Implement Smart Recommendations engine with real workout analysis
 - Write unit tests for calculation functions
 - Test with real workout data

@@ -1,123 +1,306 @@
+import 'dart:convert';
+import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:workout_tracker/providers/database_providers.dart';
+import 'package:workout_tracker/models/workout.dart';
 import '../models/training_breakdown_data.dart';
 
-/// Provider for training breakdown analysis
-/// Shows distribution of exercise types and muscle groups
-///
-/// TODO: Replace with actual data from database
-/// This should calculate:
-/// 1. Exercise type percentages from workout sessions
-/// 2. Muscle group volume distribution
-/// 3. Focus areas based on training frequency
-/// 4. Balance score based on distribution evenness
-final trainingBreakdownProvider = Provider<TrainingBreakdownData>((ref) {
-  return const TrainingBreakdownData(
-    exerciseTypes: [
-      ExerciseTypeBreakdown(
-        typeName: 'Strength',
-        percentage: 60.0,
-        exerciseCount: 24,
-        colorHex: '#2196F3', // Blue
-      ),
-      ExerciseTypeBreakdown(
-        typeName: 'Cardio',
-        percentage: 25.0,
-        exerciseCount: 10,
-        colorHex: '#4CAF50', // Green
-      ),
-      ExerciseTypeBreakdown(
-        typeName: 'HIIT',
-        percentage: 10.0,
-        exerciseCount: 4,
-        colorHex: '#FF9800', // Orange
-      ),
-      ExerciseTypeBreakdown(
-        typeName: 'Flexibility',
-        percentage: 5.0,
-        exerciseCount: 2,
-        colorHex: '#9C27B0', // Purple
-      ),
-    ],
-    muscleGroups: [
-      MuscleGroupBreakdown(
-        groupName: 'Legs',
-        percentage: 30.0,
-        setCount: 48,
-        colorHex: '#2196F3', // Blue
-      ),
-      MuscleGroupBreakdown(
-        groupName: 'Chest',
-        percentage: 25.0,
-        setCount: 40,
-        colorHex: '#4CAF50', // Green
-      ),
-      MuscleGroupBreakdown(
-        groupName: 'Back',
-        percentage: 20.0,
-        setCount: 32,
-        colorHex: '#FF9800', // Orange
-      ),
-      MuscleGroupBreakdown(
-        groupName: 'Arms',
-        percentage: 15.0,
-        setCount: 24,
-        colorHex: '#9C27B0', // Purple
-      ),
-      MuscleGroupBreakdown(
-        groupName: 'Core',
-        percentage: 10.0,
-        setCount: 16,
-        colorHex: '#F44336', // Red
-      ),
-    ],
-    focusAreas: [
-      FocusArea(
-        areaName: 'Chest & Triceps',
-        status: FocusAreaStatus.wellTrained,
-        exerciseCount: 8,
-        sessionCount: 3,
-        recommendation: 'Great progress this week!',
-      ),
-      FocusArea(
-        areaName: 'Back & Biceps',
-        status: FocusAreaStatus.undertrained,
-        exerciseCount: 2,
-        sessionCount: 1,
-        recommendation: 'Try adding 1-2 more sessions',
-      ),
-      FocusArea(
-        areaName: 'Legs',
-        status: FocusAreaStatus.wellTrained,
-        exerciseCount: 6,
-        sessionCount: 2,
-        recommendation: 'Maintaining good volume',
-      ),
-    ],
-    balanceScore: 82.0,
-    balanceStatus: 'Well-Balanced Training',
+/// Provider for training breakdown analysis (last 30 days)
+/// Shows distribution of exercise types and muscle groups from real workout data
+final trainingBreakdownProvider = FutureProvider<TrainingBreakdownData>((ref) async {
+  final database = ref.watch(databaseProvider);
+  final userId = ref.watch(currentUserIdProvider);
+
+  if (userId == null) {
+    return _emptyBreakdown();
+  }
+
+  // Get workouts from last 30 days
+  final now = DateTime.now();
+  final monthAgo = now.subtract(const Duration(days: 30));
+
+  final allWorkouts = await database.workoutDao.getUserWorkouts(userId);
+  final recentWorkouts = allWorkouts
+      .where((w) =>
+        w.status == WorkoutStatus.completed.name &&
+        w.startTime.isAfter(monthAgo))
+      .toList();
+
+  if (recentWorkouts.isEmpty) {
+    return _emptyBreakdown();
+  }
+
+  // Collect all exercise data
+  final exerciseData = <_ExerciseData>[];
+
+  for (final workout in recentWorkouts) {
+    final entries = await database.exerciseEntryDao.getWorkoutExerciseEntries(workout.id);
+
+    for (final entry in entries) {
+      final exercise = await database.exerciseDao.getExerciseById(entry.exerciseId);
+      final sets = await database.workoutSetDao.getExerciseEntrySets(entry.id);
+      final completedSets = sets.where((s) => s.completed).toList();
+
+      if (exercise != null && completedSets.isNotEmpty) {
+        exerciseData.add(_ExerciseData(
+          category: exercise.category,
+          muscleGroups: _parseMuscleGroups(exercise.muscleGroups),
+          setCount: completedSets.length,
+        ));
+      }
+    }
+  }
+
+  if (exerciseData.isEmpty) {
+    return _emptyBreakdown();
+  }
+
+  // Calculate breakdowns
+  final exerciseTypes = _calculateExerciseTypeBreakdown(exerciseData);
+  final muscleGroups = _calculateMuscleGroupBreakdown(exerciseData);
+  final focusAreas = _identifyFocusAreas(muscleGroups, exerciseData);
+  final balanceScore = _calculateBalanceScore(muscleGroups);
+
+  return TrainingBreakdownData(
+    exerciseTypes: exerciseTypes,
+    muscleGroups: muscleGroups,
+    focusAreas: focusAreas,
+    balanceScore: balanceScore,
+    balanceStatus: _getBalanceStatus(balanceScore),
   );
 });
 
-/// TODO: Implement calculation functions
-///
-/// Functions needed:
-/// 1. _calculateExerciseTypeBreakdown(workouts):
-///    - Group exercises by type
-///    - Calculate percentage of each type
-///    - Count exercises per type
-///
-/// 2. _calculateMuscleGroupBreakdown(workouts):
-///    - Group sets by muscle group
-///    - Calculate volume percentage
-///    - Count sets per muscle group
-///
-/// 3. _identifyFocusAreas(breakdown):
-///    - Compare current week vs previous weeks
-///    - Identify undertrained areas (< 15% volume)
-///    - Identify overtrained areas (> 40% volume)
-///    - Generate recommendations
-///
-/// 4. _calculateBalanceScore(breakdown):
-///    - Use standard deviation of percentages
-///    - Lower deviation = higher balance score
-///    - Formula: 100 - (stdDev * factor)
+/// Empty breakdown for users with no data
+TrainingBreakdownData _emptyBreakdown() {
+  return const TrainingBreakdownData(
+    exerciseTypes: [],
+    muscleGroups: [],
+    focusAreas: [],
+    balanceScore: 0,
+    balanceStatus: 'No data yet',
+  );
+}
+
+/// Helper class to store exercise data during analysis
+class _ExerciseData {
+  final String category;
+  final List<String> muscleGroups;
+  final int setCount;
+
+  _ExerciseData({
+    required this.category,
+    required this.muscleGroups,
+    required this.setCount,
+  });
+}
+
+/// Parse muscle groups from JSON string
+List<String> _parseMuscleGroups(String muscleGroupsJson) {
+  try {
+    final List<dynamic> groups = jsonDecode(muscleGroupsJson);
+    return groups.map((g) => g.toString().toLowerCase()).toList();
+  } catch (e) {
+    return [];
+  }
+}
+
+/// Calculate exercise type breakdown from workout data
+List<ExerciseTypeBreakdown> _calculateExerciseTypeBreakdown(
+  List<_ExerciseData> exerciseData,
+) {
+  // Count exercises by category
+  final categoryCounts = <String, int>{};
+  var totalExercises = 0;
+
+  for (final exercise in exerciseData) {
+    categoryCounts[exercise.category] = (categoryCounts[exercise.category] ?? 0) + 1;
+    totalExercises++;
+  }
+
+  // Convert to breakdown list
+  final breakdowns = <ExerciseTypeBreakdown>[];
+  final categoryColors = _getCategoryColors();
+
+  categoryCounts.forEach((category, count) {
+    final percentage = (count / totalExercises) * 100;
+    breakdowns.add(ExerciseTypeBreakdown(
+      typeName: _formatCategoryName(category),
+      percentage: percentage,
+      exerciseCount: count,
+      colorHex: categoryColors[category] ?? '#757575',
+    ));
+  });
+
+  // Sort by percentage descending
+  breakdowns.sort((a, b) => b.percentage.compareTo(a.percentage));
+
+  return breakdowns;
+}
+
+/// Calculate muscle group breakdown from workout data
+List<MuscleGroupBreakdown> _calculateMuscleGroupBreakdown(
+  List<_ExerciseData> exerciseData,
+) {
+  // Count sets by muscle group
+  final muscleGroupSets = <String, int>{};
+  var totalSets = 0;
+
+  for (final exercise in exerciseData) {
+    for (final muscleGroup in exercise.muscleGroups) {
+      muscleGroupSets[muscleGroup] = (muscleGroupSets[muscleGroup] ?? 0) + exercise.setCount;
+      totalSets += exercise.setCount;
+    }
+  }
+
+  if (totalSets == 0) return [];
+
+  // Convert to breakdown list (top 5 muscle groups)
+  final breakdowns = <MuscleGroupBreakdown>[];
+  final muscleColors = _getMuscleGroupColors();
+
+  muscleGroupSets.forEach((group, sets) {
+    final percentage = (sets / totalSets) * 100;
+    breakdowns.add(MuscleGroupBreakdown(
+      groupName: _formatMuscleName(group),
+      percentage: percentage,
+      setCount: sets,
+      colorHex: muscleColors[group] ?? '#757575',
+    ));
+  });
+
+  // Sort by percentage descending and take top 5
+  breakdowns.sort((a, b) => b.percentage.compareTo(a.percentage));
+
+  return breakdowns.take(5).toList();
+}
+
+/// Identify focus areas based on muscle group distribution
+List<FocusArea> _identifyFocusAreas(
+  List<MuscleGroupBreakdown> muscleGroups,
+  List<_ExerciseData> exerciseData,
+) {
+  final focusAreas = <FocusArea>[];
+
+  // Group major muscle areas
+  final majorAreas = {
+    'Upper Body Push': ['chest', 'shoulders', 'triceps'],
+    'Upper Body Pull': ['back', 'biceps'],
+    'Legs': ['quadriceps', 'hamstrings', 'glutes', 'calves', 'legs'],
+    'Core': ['abs', 'core', 'obliques'],
+  };
+
+  majorAreas.forEach((areaName, muscles) {
+    var totalSets = 0;
+    var exerciseCount = 0;
+
+    for (final exercise in exerciseData) {
+      if (exercise.muscleGroups.any((mg) => muscles.contains(mg))) {
+        totalSets += exercise.setCount;
+        exerciseCount++;
+      }
+    }
+
+    if (totalSets > 0) {
+      // Determine status based on set count
+      FocusAreaStatus status;
+      String recommendation;
+
+      if (totalSets >= 30) {
+        status = FocusAreaStatus.wellTrained;
+        recommendation = 'Great volume this month!';
+      } else if (totalSets >= 15) {
+        status = FocusAreaStatus.wellTrained;
+        recommendation = 'Maintaining good volume';
+      } else {
+        status = FocusAreaStatus.undertrained;
+        recommendation = 'Consider adding more volume';
+      }
+
+      focusAreas.add(FocusArea(
+        areaName: areaName,
+        status: status,
+        exerciseCount: exerciseCount,
+        sessionCount: (exerciseData.length / 5).round(), // Estimate
+        recommendation: recommendation,
+      ));
+    }
+  });
+
+  return focusAreas;
+}
+
+/// Calculate training balance score (0-100)
+double _calculateBalanceScore(List<MuscleGroupBreakdown> muscleGroups) {
+  if (muscleGroups.length < 2) return 50.0;
+
+  // Calculate standard deviation of percentages
+  final percentages = muscleGroups.map((mg) => mg.percentage).toList();
+  final mean = percentages.reduce((a, b) => a + b) / percentages.length;
+
+  var variance = 0.0;
+  for (final p in percentages) {
+    variance += pow(p - mean, 2);
+  }
+  variance /= percentages.length;
+
+  final stdDev = sqrt(variance);
+
+  // Convert to score (lower std dev = higher score)
+  // Perfect balance (equal distribution) would have stdDev = 0
+  // High imbalance might have stdDev = 20+
+  final score = max(0.0, 100.0 - (stdDev * 3));
+
+  return score.clamp(0.0, 100.0);
+}
+
+/// Get balance status message
+String _getBalanceStatus(double score) {
+  if (score >= 80) return 'Well-Balanced Training';
+  if (score >= 60) return 'Moderately Balanced';
+  if (score >= 40) return 'Some Imbalance';
+  return 'High Imbalance';
+}
+
+/// Format category name for display
+String _formatCategoryName(String category) {
+  return category[0].toUpperCase() + category.substring(1);
+}
+
+/// Format muscle name for display
+String _formatMuscleName(String muscle) {
+  if (muscle == 'abs') return 'Abs';
+  if (muscle == 'hip_flexors') return 'Hip Flexors';
+  return muscle[0].toUpperCase() + muscle.substring(1);
+}
+
+/// Get color mappings for categories
+Map<String, String> _getCategoryColors() {
+  return {
+    'strength': '#2196F3',    // Blue
+    'cardio': '#E91E63',      // Pink
+    'bodyweight': '#9C27B0',  // Purple
+    'flexibility': '#009688', // Teal
+    'hiit': '#FF9800',        // Orange
+    'circuit': '#4CAF50',     // Green
+    'crossfit': '#F44336',    // Red
+  };
+}
+
+/// Get color mappings for muscle groups
+Map<String, String> _getMuscleGroupColors() {
+  return {
+    'chest': '#2196F3',       // Blue
+    'back': '#4CAF50',        // Green
+    'shoulders': '#FF9800',   // Orange
+    'biceps': '#9C27B0',      // Purple
+    'triceps': '#E91E63',     // Pink
+    'quadriceps': '#00BCD4',  // Cyan
+    'hamstrings': '#FFC107',  // Amber
+    'glutes': '#3F51B5',      // Indigo
+    'calves': '#795548',      // Brown
+    'abs': '#F44336',         // Red
+    'core': '#F44336',        // Red
+    'obliques': '#FF5722',    // Deep Orange
+    'legs': '#00BCD4',        // Cyan
+  };
+}
