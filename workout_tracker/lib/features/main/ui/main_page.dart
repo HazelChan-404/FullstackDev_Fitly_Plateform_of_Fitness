@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../widgets/sections/today_progress_section.dart';
 import '../widgets/sections/active_streak_banner.dart';
 import '../widgets/sections/performance_trends_section.dart';
+import '../widgets/sections/training_breakdown_section.dart';
+import '../widgets/sections/smart_recommendations_section.dart';
 import '../widgets/workout_metrics_card.dart';
 import '../widgets/workout_duration_graph.dart';
 import '../providers/today_workouts_provider.dart';
@@ -14,6 +16,8 @@ import '../providers/workout_duration_graph_provider.dart';
 /// - Today's Progress section
 /// - Active Streak Banner
 /// - Performance Trends section
+/// - Training Breakdown section
+/// - Smart Recommendations section
 /// - Workout Duration Graph
 /// - Workout Metrics Card
 ///
@@ -52,6 +56,16 @@ class MainPage extends ConsumerWidget {
 
             // Section 3: Performance Trends
             const PerformanceTrendsSection(),
+
+            const SizedBox(height: 8),
+
+            // Section 4: Training Breakdown
+            const TrainingBreakdownSection(),
+
+            const SizedBox(height: 8),
+
+            // Section 5: Smart Recommendations
+            const SmartRecommendationsSection(),
 
             const SizedBox(height: 16),
 
