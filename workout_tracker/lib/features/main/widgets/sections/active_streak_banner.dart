@@ -112,7 +112,7 @@ class ActiveStreakBanner extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${workoutStats.currentStreak} Day Streak! Keep it going!',
+                      'Longest Streak: ${workoutStats.longestStreak} days',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.orange,
@@ -120,11 +120,9 @@ class ActiveStreakBanner extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4.0),
                     Text(
-                      workoutStats.currentStreak >= workoutStats.longestStreak
-                          ? 'Your longest streak this month! 🏆'
-                          : 'Your longest streak is ${workoutStats.longestStreak} days',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                      'This Month Workout: ${workoutStats.workoutsThisMonth}',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
                       ),
                     ),
                   ],
@@ -132,107 +130,8 @@ class ActiveStreakBanner extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16.0),
-          Row(
-            children: [
-              Expanded(
-                child: _StreakMetric(
-                  icon: Icons.emoji_events,
-                  label: 'Longest Streak',
-                  value: '${workoutStats.longestStreak}',
-                  subtitle: 'days',
-                  color: Colors.red,
-                ),
-              ),
-              const SizedBox(width: 24.0),
-              Expanded(
-                child: _StreakMetric(
-                  icon: Icons.calendar_today,
-                  label: 'This Month',
-                  value: '${workoutStats.workoutsThisMonth}',
-                  subtitle: 'workouts',
-                  color: Colors.blue,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16.0),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                HapticFeedback.lightImpact();
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const StatisticsScreen(),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.history),
-              label: const Text('View Detailed History'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange,
-                foregroundColor: Colors.white,
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.0),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
-    );
-  }
-}
-
-class _StreakMetric extends StatelessWidget {
-  const _StreakMetric({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.subtitle,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final String subtitle;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Icon(
-          icon,
-          color: color,
-          size: 20.0,
-        ),
-        const SizedBox(height: 4.0),
-        Text(
-          value,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
-        ),
-        Text(
-          subtitle,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: color.withValues(alpha: 0.8),
-          ),
-        ),
-        const SizedBox(height: 2.0),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: color.withValues(alpha: 0.9),
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
     );
   }
 }

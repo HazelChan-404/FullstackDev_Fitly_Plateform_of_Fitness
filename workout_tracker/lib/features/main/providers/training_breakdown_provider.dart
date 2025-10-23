@@ -4,26 +4,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:workout_tracker/providers/database_providers.dart';
 import 'package:workout_tracker/models/workout.dart';
 import '../models/training_breakdown_data.dart';
+import '../providers/metrics_time_range_provider.dart';
+import '../models/metric_time_range.dart';
 
-/// Provider for training breakdown analysis (last 30 days)
+/// Provider for training breakdown analysis (last 7 days)
 /// Shows distribution of exercise types and muscle groups from real workout data
 final trainingBreakdownProvider = FutureProvider<TrainingBreakdownData>((ref) async {
   final database = ref.watch(databaseProvider);
   final userId = ref.watch(currentUserIdProvider);
+  final timeRange = ref.watch(metricsTimeRangeProvider);
 
   if (userId == null) {
     return _emptyBreakdown();
   }
 
-  // Get workouts from last 30 days
+  // Calculate date range based on time selection
   final now = DateTime.now();
-  final monthAgo = now.subtract(const Duration(days: 30));
+  final startDate = timeRange == MetricTimeRange.lastWeek 
+      ? now.subtract(const Duration(days: 7))
+      : now.subtract(const Duration(days: 30));
 
   final allWorkouts = await database.workoutDao.getUserWorkouts(userId);
   final recentWorkouts = allWorkouts
       .where((w) =>
         w.status == WorkoutStatus.completed.name &&
-        w.startTime.isAfter(monthAgo))
+        w.startTime.isAfter(startDate))
       .toList();
 
   if (recentWorkouts.isEmpty) {

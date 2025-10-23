@@ -116,6 +116,7 @@ class _RecommendationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = _parseColor(recommendation.type.colorHex);
+    final isNewUserRecommendation = recommendation.title == 'Start Your Fitness Journey';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12.0),
@@ -165,59 +166,6 @@ class _RecommendationCard extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9),
                   height: 1.4,
                 ),
-          ),
-          const SizedBox(height: 16.0),
-
-          // Action Buttons
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    // TODO: Handle primary action
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('${recommendation.primaryAction} - Coming soon!'),
-                        duration: const Duration(seconds: 2),
-                      ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: color,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                  ),
-                  child: Text(recommendation.primaryAction),
-                ),
-              ),
-              if (recommendation.secondaryAction != null) ...[
-                const SizedBox(width: 8.0),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      // TODO: Handle secondary action
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('${recommendation.secondaryAction} - Coming soon!'),
-                          duration: const Duration(seconds: 2),
-                        ),
-                      );
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: color,
-                      side: BorderSide(color: color),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                    ),
-                    child: Text(recommendation.secondaryAction!),
-                  ),
-                ),
-              ],
-            ],
           ),
         ],
       ),

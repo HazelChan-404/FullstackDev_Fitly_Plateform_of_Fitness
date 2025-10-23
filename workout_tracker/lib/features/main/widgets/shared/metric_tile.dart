@@ -39,7 +39,7 @@ class MetricTile extends StatelessWidget {
           children: [
             Icon(
               icon,
-              size: 20.0,
+              size: 28.0,
               color: Colors.black87,
             ),
             const SizedBox(width: 12.0),

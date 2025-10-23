@@ -74,8 +74,8 @@ class PerformanceTrendsSection extends ConsumerWidget {
     MetricTimeRange timeRange,
   ) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      padding: const EdgeInsets.all(20.0),
+      margin: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 8.0),
+      padding: const EdgeInsets.fromLTRB(16.0, 20.0, 16.0, 20.0),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16.0),
@@ -90,55 +90,49 @@ class PerformanceTrendsSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with title and time range selector
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  'Performance Trends',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                  overflow: TextOverflow.ellipsis,
+          // Title
+          Text(
+            'Performance Trends',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
-              ),
-              const SizedBox(width: 8),
-              _TimeRangeSelector(
-                currentRange: timeRange,
-                onRangeChanged: (newRange) {
-                  ref.read(metricsTimeRangeProvider.notifier).state = newRange;
-                },
-              ),
-            ],
           ),
-          const SizedBox(height: 20.0),
+          const SizedBox(height: 12.0),
 
-          // Universal Metrics Cards
-          _MetricCard(
+          // Time range selector below title
+          _TimeRangeSelector(
+            currentRange: timeRange,
+            onRangeChanged: (newRange) {
+              ref.read(metricsTimeRangeProvider.notifier).state = newRange;
+            },
+          ),
+          const SizedBox(height: 16.0),
+
+          // Compact Universal Metrics Cards
+          _CompactMetricCard(
             icon: Icons.fitness_center,
             title: 'Activity Frequency',
             value: '${trendsData.activityFrequency}',
-            subtitle: timeRange == MetricTimeRange.lastWeek
-                ? 'workouts this week'
-                : 'workouts this month',
+            subtitle: timeRange == MetricTimeRange.lastWeek ? 'this week' : 'this month',
             target: timeRange == MetricTimeRange.lastWeek ? '3-5' : '12-20',
             color: Colors.blue,
+            timeRange: timeRange,
           ),
-          const SizedBox(height: 12.0),
+          const SizedBox(height: 8.0),
 
-          _MetricCard(
+          _CompactMetricCard(
             icon: Icons.calendar_today,
             title: 'Consistency Score',
             value: '${trendsData.consistencyScore.toInt()}%',
-            subtitle: 'Based on last 4 weeks',
+            subtitle: timeRange == MetricTimeRange.lastWeek ? 'this week' : 'last 4 weeks',
             progressValue: trendsData.consistencyScore / 100,
             color: Colors.green,
             message: _getConsistencyMessage(trendsData.consistencyScore),
+            timeRange: timeRange,
           ),
-          const SizedBox(height: 12.0),
+          const SizedBox(height: 8.0),
 
-          _MetricCard(
+          _CompactMetricCard(
             icon: _getTrendIcon(trendsData.overallProgressTrend),
             title: 'Overall Progress',
             value: _getTrendLabel(trendsData.overallProgressTrend),
@@ -446,6 +440,213 @@ class _MetricCard extends StatelessWidget {
         return '-8% decline';
       case ProgressTrend.stable:
         return 'Consistent performance';
+    }
+  }
+}
+
+/// Compact Metric Card Widget - more compact version of _MetricCard
+class _CompactMetricCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String value;
+  final String subtitle;
+  final Color color;
+  final String? target;
+  final String? message;
+  final double? progressValue;
+  final bool showArrow;
+  final ProgressTrend? trendDirection;
+  final MetricTimeRange? timeRange;
+
+  const _CompactMetricCard({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.subtitle,
+    required this.color,
+    this.target,
+    this.message,
+    this.progressValue,
+    this.showArrow = false,
+    this.trendDirection,
+    this.timeRange,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isActivityFrequency = title == 'Activity Frequency';
+    final isConsistencyScore = title == 'Consistency Score';
+    
+    return Container(
+      padding: const EdgeInsets.all(12.0),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8.0),
+        border: Border.all(
+          color: color.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Row(
+        children: [
+          // Icon - made bigger
+          Container(
+            padding: const EdgeInsets.all(8.0),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(8.0),
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: 24.0,
+            ),
+          ),
+          const SizedBox(width: 12.0),
+          
+          // Content
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title and Value on same line
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: color,
+                          ),
+                    ),
+                    Row(
+                      children: [
+                        Text(
+                          value,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: color,
+                              ),
+                        ),
+                        if (showArrow && trendDirection != null) ...[
+                          const SizedBox(width: 8.0),
+                          Icon(
+                            _getArrowIcon(trendDirection!),
+                            color: color,
+                            size: 16.0,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+                
+                // Target on next line for Activity Frequency
+                if (isActivityFrequency && target != null) ...[
+                  const SizedBox(height: 2.0),
+                  Text(
+                    'Target: $target',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: color.withValues(alpha: 0.7),
+                        ),
+                  ),
+                ],
+                
+                const SizedBox(height: 4.0),
+                
+                // Progress Bar and Message for Consistency Score
+                if (isConsistencyScore && progressValue != null) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(2.0),
+                          child: LinearProgressIndicator(
+                            value: progressValue,
+                            backgroundColor: color.withValues(alpha: 0.2),
+                            valueColor: AlwaysStoppedAnimation<Color>(color),
+                            minHeight: 4.0,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8.0),
+                      Text(
+                        value,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: color,
+                            ),
+                      ),
+                    ],
+                  ),
+                  if (message != null) ...[
+                    const SizedBox(height: 4.0),
+                    Text(
+                      message!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: color,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ],
+                ] else if (!isActivityFrequency) ...[
+                  // Subtitle in normal position for other cards (not Activity Frequency)
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.7),
+                        ),
+                  ),
+                ],
+                
+                // Progress Bar and Message for non-Consistency Score cards
+                if (!isConsistencyScore) ...[
+                  // Progress Bar (if provided)
+                  if (progressValue != null) ...[
+                    const SizedBox(height: 6.0),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(2.0),
+                      child: LinearProgressIndicator(
+                        value: progressValue,
+                        backgroundColor: color.withValues(alpha: 0.2),
+                        valueColor: AlwaysStoppedAnimation<Color>(color),
+                        minHeight: 4.0,
+                      ),
+                    ),
+                  ],
+                  
+                  // Message (if provided)
+                  if (message != null) ...[
+                    const SizedBox(height: 4.0),
+                    Text(
+                      message!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: color,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ],
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  IconData _getArrowIcon(ProgressTrend trend) {
+    switch (trend) {
+      case ProgressTrend.up:
+        return Icons.arrow_upward;
+      case ProgressTrend.down:
+        return Icons.arrow_downward;
+      case ProgressTrend.stable:
+        return Icons.arrow_forward;
     }
   }
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/training_breakdown_data.dart';
 import '../../providers/training_breakdown_provider.dart';
+import '../../providers/metrics_time_range_provider.dart';
+import '../../models/metric_time_range.dart';
 
 /// Training Breakdown Section
 /// Shows exercise type mix, muscle group distribution, and focus areas
@@ -10,12 +12,13 @@ class TrainingBreakdownSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final timeRange = ref.watch(metricsTimeRangeProvider);
     final breakdownDataAsync = ref.watch(trainingBreakdownProvider);
 
     return breakdownDataAsync.when(
       loading: () => _buildLoadingState(context),
       error: (_, __) => _buildErrorState(context),
-      data: (breakdownData) => _buildContent(context, breakdownData),
+      data: (breakdownData) => _buildContent(context, ref, breakdownData, timeRange),
     );
   }
 
@@ -57,7 +60,7 @@ class TrainingBreakdownSection extends ConsumerWidget {
     );
   }
 
-  Widget _buildContent(BuildContext context, TrainingBreakdownData breakdownData) {
+  Widget _buildContent(BuildContext context, WidgetRef ref, TrainingBreakdownData breakdownData, MetricTimeRange timeRange) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       padding: const EdgeInsets.all(20.0),
@@ -82,7 +85,16 @@ class TrainingBreakdownSection extends ConsumerWidget {
                   fontWeight: FontWeight.bold,
                 ),
           ),
-          const SizedBox(height: 20.0),
+          const SizedBox(height: 12.0),
+
+          // Time range selector below title
+          _TimeRangeSelector(
+            currentRange: timeRange,
+            onRangeChanged: (newRange) {
+              ref.read(metricsTimeRangeProvider.notifier).state = newRange;
+            },
+          ),
+          const SizedBox(height: 16.0),
 
           // Exercise Type Mix
           _SectionHeader(
@@ -93,14 +105,6 @@ class TrainingBreakdownSection extends ConsumerWidget {
           const SizedBox(height: 12.0),
           ...breakdownData.exerciseTypes.map(
             (type) => _ExerciseTypeBar(exerciseType: type),
-          ),
-          const SizedBox(height: 8.0),
-          Text(
-            'Tap to see detailed exercise list',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                  fontStyle: FontStyle.italic,
-                ),
           ),
 
           const SizedBox(height: 24.0),
@@ -114,14 +118,6 @@ class TrainingBreakdownSection extends ConsumerWidget {
           const SizedBox(height: 12.0),
           ...breakdownData.muscleGroups.map(
             (group) => _MuscleGroupBar(muscleGroup: group),
-          ),
-          const SizedBox(height: 8.0),
-          Text(
-            'Tap to see exercises by muscle group',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                  fontStyle: FontStyle.italic,
-                ),
           ),
 
           const SizedBox(height: 24.0),
@@ -204,12 +200,24 @@ class _ExerciseTypeBar extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
               ),
-              Text(
-                '${exerciseType.percentage.toInt()}%',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                    ),
+              Row(
+                children: [
+                  Text(
+                    '${exerciseType.exerciseCount} exercises',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: color,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                  const SizedBox(width: 8.0),
+                  Text(
+                    '${exerciseType.percentage.toInt()}%',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: color,
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -262,7 +270,8 @@ class _MuscleGroupBar extends StatelessWidget {
                   Text(
                     '${muscleGroup.setCount} sets',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                          color: color,
+                          fontWeight: FontWeight.w600,
                         ),
                   ),
                   const SizedBox(width: 8.0),
@@ -447,5 +456,79 @@ class _BalanceScoreCard extends StatelessWidget {
     if (score >= 60) return Colors.blue;
     if (score >= 40) return Colors.orange;
     return Colors.red;
+  }
+}
+
+/// Time Range Selector Widget
+class _TimeRangeSelector extends StatelessWidget {
+  final MetricTimeRange currentRange;
+  final ValueChanged<MetricTimeRange> onRangeChanged;
+
+  const _TimeRangeSelector({
+    required this.currentRange,
+    required this.onRangeChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(8.0),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _RangeButton(
+            label: 'Week',
+            isSelected: currentRange == MetricTimeRange.lastWeek,
+            onTap: () => onRangeChanged(MetricTimeRange.lastWeek),
+          ),
+          _RangeButton(
+            label: 'Month',
+            isSelected: currentRange == MetricTimeRange.lastMonth,
+            onTap: () => onRangeChanged(MetricTimeRange.lastMonth),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Individual Range Button
+class _RangeButton extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _RangeButton({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? Theme.of(context).colorScheme.primary
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(8.0),
+        ),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: isSelected
+                    ? Theme.of(context).colorScheme.onPrimary
+                    : Theme.of(context).colorScheme.onSurface,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
+        ),
+      ),
+    );
   }
 }
