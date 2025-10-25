@@ -337,8 +337,8 @@ void main() {
         // 1. Navigate to workout list
         // 2. Create new workout
         // 3. Add exercises
-        4. Log sets
-        5. Complete workout
+        // 4. Log sets
+        // 5. Complete workout
         // 6. View summary
 
         // Assert - Should handle complete flow
@@ -432,7 +432,7 @@ void main() {
         // Act - Test auth-workout integration
         // 1. Log in
         // 2. Create workout
-        3. Verify workout is associated with user
+        // 3. Verify workout is associated with user
         // 4. Log out
         // 5. Verify workout access is restricted
 
@@ -455,9 +455,9 @@ void main() {
 
         // Act - Test workout-statistics integration
         // 1. Create workout
-        2. Add exercises and sets
-        3. Complete workout
-        4. Verify statistics are updated
+        // 2. Add exercises and sets
+        // 3. Complete workout
+        // 4. Verify statistics are updated
 
         // Assert - Should integrate workout and statistics services
         expect(find.byType(MaterialApp), findsOneWidget);
@@ -480,7 +480,7 @@ void main() {
         // 1. Go offline
         // 2. Create workout
         // 3. Go online
-        4. Verify sync occurs
+        // 4. Verify sync occurs
 
         // Assert - Should integrate offline and sync services
         expect(find.byType(MaterialApp), findsOneWidget);
@@ -504,7 +504,7 @@ void main() {
         // Act - Test state consistency
         // 1. Navigate to multiple screens
         // 2. Make changes
-        3. Navigate back
+        // 3. Navigate back
         // 4. Verify state is maintained
 
         // Assert - Should maintain consistent state
@@ -608,7 +608,7 @@ void main() {
         // Act - Simulate app lifecycle events
         // 1. Pause app
         // 2. Resume app
-        3. Background app
+        // 3. Background app
         // 4. Foreground app
 
         // Assert - Should handle lifecycle events
@@ -655,11 +655,11 @@ void main() {
         // 2. User registration/login
         // 3. Onboarding
         // 4. First workout creation
-        5. Multiple workout sessions
-        6. Statistics viewing
-        7. Settings configuration
-        8. Data export
-        9. Feedback submission
+        // 5. Multiple workout sessions
+        // 6. Statistics viewing
+        // 7. Settings configuration
+        // 8. Data export
+        // 9. Feedback submission
 
         // Assert - Should complete full journey successfully
         expect(find.byType(MaterialApp), findsOneWidget);

@@ -409,7 +409,7 @@ void main() {
                       color: Colors.primaries[index % Colors.primaries.length],
                     ),
                     title: Text('Image $index'),
-                  ),
+                  );
                 },
               ),
             ),

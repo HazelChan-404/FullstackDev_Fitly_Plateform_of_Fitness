@@ -8,25 +8,23 @@
 ├─────────────────────────────────────┤
 │                                     │
 │  ┌─────────────────────────────────┐ │
-│  │  👤 John Doe                   │ │ ← User Profile Card
-│  │  📧 john@example.com           │ │
-│  │  💪 Level 5 • 127 Workouts    │ │
+│  │      [👤 Circular Avatar]       │ │ ← User Profile Card
+│  │      John Doe                   │ │
+│  │      📧 john@example.com       │ │
+│  │      💪 Level 5 • 127 Workouts │ │
+│  │      📷 Edit Profile           │ │
 │  └─────────────────────────────────┘ │
 │                                     │
 │  ┌─────────────────────────────────┐ │
-│  │  👤 User Profile           >    │ │ ← Settings Items
+│  │  👤 User Profile           >    │ │ ← Settings Items (8 categories)
 │  ├─────────────────────────────────┤ │
 │  │  📏 Measurement Preferences >    │ │
 │  ├─────────────────────────────────┤ │
-│  │  🔔 Notifications           >    │ │
+│  │  🔔 Notifications & Reminders > │ │
 │  ├─────────────────────────────────┤ │
 │  │  🔒 Data & Privacy          >    │ │
 │  ├─────────────────────────────────┤ │
-│  │  🎨 Appearance              >    │ │
-│  ├─────────────────────────────────┤ │
-│  │  📚 Programs & Challenges   >    │ │
-│  ├─────────────────────────────────┤ │
-│  │  🔗 Integrations            >    │ │
+│  │  🎨 Appearance & Accessibility > │ │
 │  ├─────────────────────────────────┤ │
 │  │  ⚙️ Advanced Settings       >    │ │
 │  ├─────────────────────────────────┤ │
@@ -48,18 +46,21 @@
 ├─────────────────────────────────────┤
 │                                     │
 │  ┌─────────────────────────────────┐ │
-│  │         [ Profile Photo ]        │ │ ← Avatar Section
-│  │        📷 Change Photo          │ │
+│  │      [👤 Circular Avatar]       │ │ ← Avatar Section
+│  │      📷 Upload Photo            │ │
+│  │      ✂️ Crop & Resize           │ │
+│  │      🌐 Use Gravatar            │ │
+│  │      🗑️ Remove Photo            │ │
 │  └─────────────────────────────────┘ │
 │                                     │
 │  ┌─────────────────────────────────┐ │
 │  │  Personal Information           │ │
 │  ├─────────────────────────────────┤ │
-│  │  Name: [John Doe        ]       │ │ ← Form Fields
+│  │  Name: [John Doe        ] ✅    │ │ ← Form Fields with validation
 │  │  Age: [25] years                │ │
 │  │  Gender: [Male ▼]               │ │
-│  │  Height: [175] cm               │ │
-│  │  Weight: [70] kg                │ │
+│  │  Height: [175] cm ↔ [5'9"]      │ │ ← Unit converter
+│  │  Weight: [70] kg ↔ [154 lbs]    │ │
 │  └─────────────────────────────────┘ │
 │                                     │
 │  ┌─────────────────────────────────┐ │
@@ -67,6 +68,8 @@
 │  ├─────────────────────────────────┤ │
 │  │  🎯 Goal: [Muscle Gain ▼]       │ │
 │  │  🏃 Activity: [Moderate ▼]      │ │
+│  │  💪 Target: [Gain 5kg]          │ │
+│  │  ⏰ Timeline: [3 months ▼]      │ │
 │  └─────────────────────────────────┘ │
 │                                     │
 └─────────────────────────────────────┘
@@ -213,13 +216,13 @@
 │  ┌─────────────────────────────────┐ │
 │  │  Data Management                │ │
 │  ├─────────────────────────────────┤ │
-│  │  📤 Export Data              >   │ │ ← Action Buttons
+│  │  📤 Export Data (CSV, JSON)  >   │ │ ← Action Buttons
 │  │  📥 Import Data              >   │ │
-│  │  ☁️ Cloud Backup            ↔️   │ │ ← Toggle Switch
-│  │  💾 Offline Storage         ↔️   │ │
+│  │  ☁️ Cloud Backup (Coming Soon)↔️ │ │ ← Toggle with label
+│  │  💾 Local Storage Status     >   │ │
 │  │                                 │ │
-│  │  Last Backup: 2 hours ago       │ │
-│  │  Storage Used: 127 MB / 1 GB    │ │
+│  │  Database Size: 127 MB           │ │ ← Storage status
+│  │  Last Backup: Never              │ │
 │  └─────────────────────────────────┘ │
 │                                     │
 │  ┌─────────────────────────────────┐ │
@@ -228,17 +231,15 @@
 │  │  📊 Analytics Sharing       ↔️   │ │ ← Privacy Toggles
 │  │  🐛 Crash Reporting        ↔️   │ │
 │  │  📍 Location Tracking      ↔️   │ │
-│  │  📱 Social Sharing         ↔️   │ │
-│  │  🎯 Personalized Ads       ↔️   │ │
+│  │  📱 Social Sharing (Soon)  ↔️   │ │ ← Coming soon label
 │  └─────────────────────────────────┘ │
 │                                     │
 │  ┌─────────────────────────────────┐ │
 │  │  Security Settings              │ │
 │  ├─────────────────────────────────┤ │
-│  │  👤 Biometric Auth          ↔️   │ │ ← Security Options
+│  │  👤 Biometric Auth (Soon)   ↔️   │ │ ← Coming soon features
 │  │  🔢 PIN Code Protection    ↔️   │ │
-│  │  ⏰ Auto-lock: [5 min ▼]       │ │
-│  │  🕐 Session Timeout: [1h ▼]     │ │
+│  │  ⏰ Auto-lock (Soon)       ↔️   │ │
 │  └─────────────────────────────────┘ │
 │                                     │
 │  ┌─────────────────────────────────┐ │
@@ -247,7 +248,55 @@
 │  │  📋 Download My Data        >   │ │ ← GDPR Compliance
 │  │  🗑️ Delete My Data          >   │ │
 │  │  📧 Privacy Policy          >   │ │
-│  │  📄 Terms of Service        >   │ │
+│  └─────────────────────────────────┘ │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+### 6. Advanced Settings Screen
+
+```
+┌─────────────────────────────────────┐
+│ ← Advanced Settings                 ⚙️ │
+├─────────────────────────────────────┤
+│                                     │
+│  ┌─────────────────────────────────┐ │
+│  │  ⚠️  Reset Options               │ │ ← Warning Section
+│  ├─────────────────────────────────┤ │
+│  │  🗑️ Reset Workout History   >   │ │ ← Destructive Actions
+│  │  🧹 Clear App Cache         >   │ │
+│  │  🔄 Restore Defaults        >   │ │
+│  │  💥 Factory Reset           >   │ │
+│  │                                 │ │
+│  │  ⚠️ This action cannot be undone  │ │ ← Warning message
+│  └─────────────────────────────────┘ │
+│                                     │
+│  ┌─────────────────────────────────┐ │
+│  │  📊 App Statistics              │ │
+│  ├─────────────────────────────────┤ │
+│  │  Total Workouts: 127            │ │ ← Usage Stats
+│  │  App Version: 2.1.0            │ │
+│  │  Database Size: 127 MB          │ │
+│  │  Cache Size: 45 MB              │ │
+│  │  Install Date: Jan 15, 2025     │ │
+│  └─────────────────────────────────┘ │
+│                                     │
+│  ┌─────────────────────────────────┐ │
+│  │  🛠️ Developer Options            │ │
+│  ├─────────────────────────────────┤ │
+│  │  🐛 Debug Mode              ↔️   │ │ ← Developer Toggles
+│  │  📝 Test Notifications      ↔️   │ │
+│  │  📊 Performance Monitor    ↔️   │ │
+│  │  🧪 Experimental Features  ↔️   │ │
+│  └─────────────────────────────────┘ │
+│                                     │
+│  ┌─────────────────────────────────┐ │
+│  │  📋 System Information           │ │
+│  ├─────────────────────────────────┤ │
+│  │  Device: iPhone 14 Pro           │ │ ← Device Info
+│  │  OS: iOS 17.0                   │ │
+│  │  Storage: 64 GB (45 GB used)    │ │
+│  │  Network: WiFi                  │ │
 │  └─────────────────────────────────┘ │
 │                                     │
 └─────────────────────────────────────┘
@@ -259,44 +308,70 @@
 
 ### **Cards & Containers**
 ```dart
-// Setting Card Component
+// Setting Card Component (Rounded corners, subtle shadows)
 ┌─────────────────────────────────┐
-│  🎯 Icon  Title          >      │
+│  🎯 Icon  Title          >      │ ← Header with icon
 ├─────────────────────────────────┤
-│  Description text...            │
-│  [Toggle]    [Input Field]     │
-└─────────────────────────────────┘
+│  Description text...            │ ← Optional description
+│  [Toggle]    [Input Field]     │ ← Interactive elements
+└─────────────────────────────────┘ ← Rounded corners, hover state
 ```
 
-### **Toggle Switches**
+### **iOS-Style Toggle Switches**
 ```
 OFF: ◯─────     ON: ─────●
-Gray          Primary Color
+Gray          Primary Color (with smooth animation)
 ```
 
-### **Buttons**
+### **Button Hierarchy**
 ```
-Primary:    [ Save Changes ]  (Filled)
-Secondary:  [ Cancel ]        (Outlined)
-Tertiary:   Learn More >      (Text)
+Primary:    [ Save Changes ]  (Filled, prominent)
+Secondary:  [ Cancel ]        (Outlined, less prominent)
+Tertiary:   Learn More >      (Text, minimal weight)
+Destructive: [ Delete ]       (Red background, warning)
 ```
 
-### **Input Fields**
+### **Input Fields with Validation**
 ```
 ┌─────────────────────────────────┐
-│ Label Text                      │
-│ [Input value          ] 📝      │
-│ Helper text (optional)          │
+│ Label Text                      │ ← Clear label
+│ [Input value          ] 📝      │ ← Input with edit icon
+│ Helper text (optional)          │ ← Validation/error text
 └─────────────────────────────────┘
 ```
 
 ### **Selection Controls**
 ```
-Radio:     ● Option 1    ○ Option 2
-Checkbox:  ☑️ Option 1   ☐ Option 2
-Segmented: ┌───┬───┬───┐
+Radio:     ● Option 1    ○ Option 2 ← Circular radio buttons
+Checkbox:  ☑️ Option 1   ☐ Option 2 ← Square checkboxes
+Segmented: ┌───┬───┬───┐ ← iOS-style segmented control
            │ A │ B │ C │
            └───┴───┴───┘
+```
+
+### **Avatar Component**
+```
+┌─────────────────┐
+│                 │ ← Circular avatar (120pt)
+│   [👤 Photo]    │ ← Profile photo or initials
+│      📷         │ ← Edit overlay icon
+└─────────────────┘
+```
+
+### **Preview Cards**
+```
+┌─────────────────────────────────┐
+│  📱 Notification Preview         │ ← Sample notification
+│  "New PR! Bench Press 80kg 🎉"   │ ← Real-time preview
+└─────────────────────────────────┘
+```
+
+### **Time Picker Cards**
+```
+┌─────────────────────────────────┐
+│  📅 Mon, Wed, Fri @ 7:00 AM     │ ← Schedule card
+│  🕐 Edit Time        🗑️ Delete │ ← Action buttons
+└─────────────────────────────────┘
 ```
 
 ---
@@ -329,18 +404,37 @@ Segmented: ┌───┬───┬───┐
 
 ### **Navigation**
 - Push transitions for drill-down navigation
-- Modal sheets for complex settings
-- Slide-up panels for quick actions
+- Modal sheets for complex settings (photo crop, color picker)
+- Slide-up panels for quick actions (time picker, unit converter)
+- Breadcrumb navigation for deep settings hierarchy
 
 ### **Feedback**
-- Haptic feedback for toggle switches
-- Visual feedback for button presses
-- Loading states for async operations
+- Haptic feedback for toggle switches and important actions
+- Visual feedback for button presses with smooth animations
+- Loading states with skeleton screens for better perceived performance
+- Success/error toast notifications for async operations
+- Real-time preview cards for theme and notification changes
+
+### **Advanced Interactions**
+- **Pull to Refresh**: Sync settings with cloud (when available)
+- **Swipe Actions**: Quick access to common settings (toggle, edit, delete)
+- **Long Press**: Context menus for advanced options (export, reset)
+- **Smart Suggestions**: AI-powered recommendations for optimal settings
+- **Live Preview**: Real-time updates for theme, font size, and notification changes
 
 ### **Error Handling**
-- Inline validation messages
-- Toast notifications for success/errors
-- Retry mechanisms for failed operations
+- Inline validation messages with clear error descriptions
+- Toast notifications for success/errors with actionable buttons
+- Retry mechanisms for failed operations with exponential backoff
+- Graceful degradation for network-dependent features
+- Clear error states with helpful recovery suggestions
+
+### **Accessibility Interactions**
+- Screen reader announcements for setting changes
+- Keyboard navigation support with logical tab order
+- Voice control integration for hands-free operation
+- High contrast mode support for visual accessibility
+- Large text mode with dynamic layout adjustments
 
 ---
 

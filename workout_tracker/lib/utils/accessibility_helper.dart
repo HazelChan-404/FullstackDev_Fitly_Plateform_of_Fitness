@@ -367,7 +367,7 @@ class AccessibilityHelper {
     bool enabled = true,
   }) {
     return Semantics(
-      switch: true,
+      toggled: true,
       checked: value,
       enabled: enabled,
       label: semanticLabel,

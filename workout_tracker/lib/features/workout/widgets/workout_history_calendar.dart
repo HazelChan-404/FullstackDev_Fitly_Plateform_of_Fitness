@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/mock_providers.dart';
@@ -53,12 +54,14 @@ class _WorkoutHistoryCalendarState
           _buildWeekdayHeaders(),
           workoutHistoryAsync.when(
             data: (workouts) {
-              // Convert List<Workout> to Set<DateTime>
-              final workoutDates = workouts.map((workout) {
+              // Convert List<Workout> to Map<DateTime, int> to count sessions per day
+              final Map<DateTime, int> workoutCounts = {};
+              for (final workout in workouts) {
                 final date = workout.startTime ?? DateTime.now();
-                return DateTime(date.year, date.month, date.day);
-              }).toSet();
-              return _buildCalendarGrid(workoutDates);
+                final normalizedDate = DateTime(date.year, date.month, date.day);
+                workoutCounts[normalizedDate] = (workoutCounts[normalizedDate] ?? 0) + 1;
+              }
+              return _buildCalendarGrid(workoutCounts);
             },
             loading: () => _buildLoadingCalendar(),
             error: (error, _) => _buildErrorCalendar(),
@@ -147,7 +150,7 @@ class _WorkoutHistoryCalendarState
     );
   }
 
-  Widget _buildCalendarGrid(Set<DateTime> workoutDates) {
+  Widget _buildCalendarGrid(Map<DateTime, int> workoutCounts) {
     final firstDayOfMonth = DateTime(_focusedMonth.year, _focusedMonth.month, 1);
     final lastDayOfMonth =
         DateTime(_focusedMonth.year, _focusedMonth.month + 1, 0);
@@ -163,17 +166,14 @@ class _WorkoutHistoryCalendarState
     // Add day widgets
     for (int day = 1; day <= lastDayOfMonth.day; day++) {
       final date = DateTime(_focusedMonth.year, _focusedMonth.month, day);
-      final hasWorkout = workoutDates.any((workoutDate) =>
-          workoutDate.year == date.year &&
-          workoutDate.month == date.month &&
-          workoutDate.day == date.day);
+      final workoutCount = workoutCounts[date] ?? 0;
       final isSelected = _selectedDate != null &&
           _selectedDate!.year == date.year &&
           _selectedDate!.month == date.month &&
           _selectedDate!.day == date.day;
       final isToday = _isToday(date);
 
-      dayWidgets.add(_buildDayWidget(date, hasWorkout, isSelected, isToday));
+      dayWidgets.add(_buildDayWidget(date, workoutCount, isSelected, isToday));
     }
 
     return Padding(
@@ -187,7 +187,9 @@ class _WorkoutHistoryCalendarState
   }
 
   Widget _buildDayWidget(
-      DateTime date, bool hasWorkout, bool isSelected, bool isToday) {
+      DateTime date, int workoutCount, bool isSelected, bool isToday) {
+    final hasWorkout = workoutCount > 0;
+
     return InkWell(
       onTap: () {
         setState(() {
@@ -231,25 +233,54 @@ class _WorkoutHistoryCalendarState
               ),
             ),
             if (hasWorkout && !isSelected)
-              Positioned(
-                bottom: 4,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Container(
-                    width: 4,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.green.shade600,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-              ),
+              ..._buildWorkoutDots(workoutCount),
           ],
         ),
       ),
     );
+  }
+
+  /// Build workout indicator dots in clock positions
+  /// 1 dot: 1 o'clock
+  /// 2 dots: 1, 2 o'clock
+  /// 3 dots: 1, 2, 3 o'clock, etc.
+  List<Widget> _buildWorkoutDots(int count) {
+    final dots = <Widget>[];
+    final radius = 14.0; // Distance from center
+    final dotSize = 3.5;
+
+    // Limit to max 12 dots (full clock)
+    final displayCount = math.min(count, 12);
+
+    for (int i = 0; i < displayCount; i++) {
+      // Clock positions: 1 o'clock = 30°, 2 o'clock = 60°, etc.
+      // Convert to radians: start at 1 o'clock (30° = π/6) and go clockwise
+      final angleInDegrees = 30.0 + (i * 30.0); // 30°, 60°, 90°, ...
+      final angleInRadians = angleInDegrees * math.pi / 180.0;
+
+      // Calculate position (rotate around center)
+      // x = center + radius * sin(angle)
+      // y = center - radius * cos(angle) (negative because y increases downward)
+      final x = 20.0 + radius * math.sin(angleInRadians);
+      final y = 20.0 - radius * math.cos(angleInRadians);
+
+      dots.add(
+        Positioned(
+          left: x - dotSize / 2,
+          top: y - dotSize / 2,
+          child: Container(
+            width: dotSize,
+            height: dotSize,
+            decoration: BoxDecoration(
+              color: Colors.green.shade600,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return dots;
   }
 
   bool _isToday(DateTime date) {

@@ -12,24 +12,26 @@ Implementation of a comprehensive settings tab for the fitness app with 8 main c
 
 #### 1.1 Project Setup
 - [ ] Create settings module structure
-- [ ] Set up navigation routing
-- [ ] Implement base settings screen widget
-- [ ] Create shared components (toggles, cards, inputs)
+- [ ] Set up navigation routing with 8 main categories
+- [ ] Implement base settings screen widget with card-based layout
+- [ ] Create shared components (toggles, cards, inputs, avatar management)
 - [ ] Set up state management (Riverpod providers)
+- [ ] Implement visual design system (iOS-style toggles, consistent icons)
 
-#### 1.2 Core Settings Screens
-- [ ] Main settings screen with user profile card
-- [ ] User Profile management screen
-- [ ] Measurement preferences screen
-- [ ] Theme customization (light/dark/auto)
-- [ ] Essential notification settings
+#### 1.2 Core Settings Screens (MVP)
+- [ ] Main settings screen with user profile card and avatar
+- [ ] User Profile management screen with photo upload/crop
+- [ ] Measurement preferences screen with unit converters
+- [ ] Theme customization (light/dark/auto) with live preview
+- [ ] Essential notification settings with preview cards
+- [ ] Basic Data & Privacy screen with storage status display
 
 #### 1.3 Data Models & Services
-- [ ] User profile data model
-- [ ] Settings preferences data model
-- [ ] Settings storage service (local)
-- [ ] Settings validation service
-- [ ] Basic settings sync service
+- [ ] User profile data model with Gravatar integration
+- [ ] Settings preferences data model with validation
+- [ ] Settings storage service (local) with size tracking
+- [ ] Settings validation service with unit conversion
+- [ ] Basic settings sync service (cloud backup coming soon placeholder)
 
 ---
 
@@ -37,18 +39,18 @@ Implementation of a comprehensive settings tab for the fitness app with 8 main c
 **Priority: Medium - Enhanced User Experience**
 
 #### 2.1 Advanced Settings Categories
-- [ ] Data & Privacy management screen
-- [ ] Appearance & accessibility screen
-- [ ] Workout programs & challenges screen
-- [ ] Integrations & connected apps screen
-- [ ] Advanced settings screen
+- [ ] Enhanced Data & Privacy management screen with export/import
+- [ ] Complete Appearance & accessibility screen with live preview
+- [ ] Advanced notification settings with time picker cards
+- [ ] Integrations & connected apps screen (placeholder for future)
+- [ ] Advanced settings screen with reset options
 
 #### 2.2 Complex Features
-- [ ] Data export/import functionality
-- [ ] Cloud backup integration
-- [ ] Biometric authentication
-- [ ] Social media integrations
-- [ ] Health app connections (Apple Health/Google Fit)
+- [ ] Data export/import functionality (CSV, JSON)
+- [ ] Cloud backup integration (coming soon UI)
+- [ ] Biometric authentication placeholders (Face ID/Touch ID)
+- [ ] Social media sharing permissions (coming soon)
+- [ ] Health app connections (Apple Health/Google Fit - future)
 
 #### 2.3 Enhanced UI Components
 - [ ] Advanced toggle switches with animations

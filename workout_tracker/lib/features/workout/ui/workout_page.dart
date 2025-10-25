@@ -7,6 +7,7 @@ import '../widgets/start_workout_button.dart';
 import '../widgets/routine_template_panel.dart';
 import '../widgets/workout_history_calendar.dart';
 import '../widgets/workout_history_panel.dart';
+import '../widgets/workout_stats_panel.dart';
 import 'package:workout_tracker/providers/workout_providers.dart';
 import 'package:workout_tracker/features/main/providers/workout_metrics_provider.dart';
 import 'package:workout_tracker/database/app_database.dart';
@@ -89,13 +90,10 @@ class WorkoutPage extends ConsumerWidget {
               _showStartWorkoutDialog(context);
             },
           ),
-          const SizedBox(height: 8),
-          // Routine Template Panel
-          RoutineTemplatePanel(
-            onRoutineSelected: (routine) {
-              _startWorkoutWithRoutine(context, routine);
-            },
-          ),
+          const SizedBox(height: 16),
+          // Workout Stats Panel with Week/Month toggle and 4 panels
+          const WorkoutStatsPanel(),
+          const SizedBox(height: 16),
           // Workout History Calendar
           WorkoutHistoryCalendar(
             onDateSelected: (date) {
@@ -106,6 +104,12 @@ class WorkoutPage extends ConsumerWidget {
           WorkoutHistoryPanel(
             onWorkoutTapped: (workout) {
               _showWorkoutDetailsFromDatabase(context, workout);
+            },
+          ),
+          // Routine Template Panel (Quick Start Routines) - moved to bottom
+          RoutineTemplatePanel(
+            onRoutineSelected: (routine) {
+              _startWorkoutWithRoutine(context, routine);
             },
           ),
           const SizedBox(height: 100), // Extra space for FAB

@@ -7,7 +7,7 @@ import '../providers/navigation_provider.dart';
 import '../../features/main/ui/main_page.dart';
 import '../../features/diet/ui/diet_page.dart';
 import '../../features/workout/ui/workout_page.dart';
-import '../../features/settings/ui/settings_page.dart';
+import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/workout/screens/workout_session_screen.dart';
 
 // GoRouter configuration
@@ -44,7 +44,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/settings',
             name: 'settings',
-            builder: (context, state) => const SettingsPage(),
+            builder: (context, state) => const SettingsScreen(),
           ),
         ],
       ),

@@ -107,8 +107,11 @@ class FeedbackApiClient {
         authToken: authToken,
       );
 
-      return response.data?['url'] as String? ??
-          throw Exception('Screenshot upload failed: No URL returned');
+      final url = response.data?['url'] as String?;
+      if (url == null) {
+        throw Exception('Screenshot upload failed: No URL returned');
+      }
+      return url;
     } catch (e) {
       throw Exception('Screenshot upload failed: ${e.toString()}');
     }

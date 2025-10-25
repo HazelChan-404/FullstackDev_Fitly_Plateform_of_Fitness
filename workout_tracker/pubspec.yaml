@@ -9,6 +9,8 @@ environment:
 
 dependencies:
   cupertino_icons: ^1.0.8
+  csv: ^6.0.0
+  crypto: ^3.0.3
   drift: ^2.14.1
   fl_chart: ^0.68.0
   flutter:
@@ -19,7 +21,9 @@ dependencies:
   intl: ^0.18.0
   path: ^1.9.0
   path_provider: ^2.1.1
+  shared_preferences: ^2.2.2
   sqlite3_flutter_libs: ^0.5.18
+  url_launcher: ^6.2.4
   uuid: ^4.3.3
 
 dev_dependencies:

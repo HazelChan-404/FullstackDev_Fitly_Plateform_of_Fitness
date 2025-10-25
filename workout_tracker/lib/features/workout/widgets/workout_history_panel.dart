@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/mock_providers.dart';
 import 'package:workout_tracker/database/app_database.dart';
 import 'package:workout_tracker/providers/workout_providers.dart';
-import 'package:workout_tracker/services/statistics_service.dart';
 
 class WorkoutHistoryPanel extends ConsumerWidget {
   final Function(dynamic)? onWorkoutTapped; // Accept both Workout and WorkoutSession
@@ -30,8 +29,6 @@ class WorkoutHistoryPanel extends ConsumerWidget {
       ),
     ));
 
-    final workoutStreakAsync = ref.watch(workoutStreakProvider);
-
     debugPrint('🏋️ WorkoutHistoryPanel: Building widget with ${workoutHistoryAsync.value?.length ?? 0} workouts');
 
     return Container(
@@ -56,23 +53,6 @@ class WorkoutHistoryPanel extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          // Stats row with workout streak
-          workoutStreakAsync.when(
-            data: (streak) => _buildStatsRow(context, streak),
-            loading: () => _buildLoadingStatsRow(context),
-            error: (error, stack) {
-              // Log the error for debugging
-              debugPrint('⚠️ Error loading workout streak: $error');
-              debugPrint('Stack trace: $stack');
-              // Return a minimal stats row instead of blocking everything
-              return _buildStatsRow(context, const WorkoutStreak(
-                currentStreak: 0,
-                longestStreak: 0,
-                totalWorkouts: 0,
-              ));
-            },
-          ),
           const SizedBox(height: 16),
           // Workout history cards
           workoutHistoryAsync.when(
@@ -96,67 +76,6 @@ class WorkoutHistoryPanel extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  Widget _buildStatsRow(BuildContext context, WorkoutStreak streak) {
-    // Calculate this week and this month counts
-    // For now, use streak data since we don't have separate week/month counts from provider
-    return Row(
-      children: [
-        Expanded(
-          child: _StatCard(
-            label: 'Total',
-            value: '${streak.totalWorkouts}',
-            icon: Icons.fitness_center,
-            color: Colors.blue,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _StatCard(
-            label: 'Streak',
-            value: '${streak.currentStreak}',
-            icon: Icons.local_fire_department,
-            color: Colors.orange,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _StatCard(
-            label: 'Best',
-            value: '${streak.longestStreak}',
-            icon: Icons.emoji_events,
-            color: Colors.green,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLoadingStatsRow(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: _buildLoadingStatCard()),
-        const SizedBox(width: 8),
-        Expanded(child: _buildLoadingStatCard()),
-        const SizedBox(width: 8),
-        Expanded(child: _buildLoadingStatCard()),
-      ],
-    );
-  }
-
-  Widget _buildLoadingStatCard() {
-    return Container(
-      height: 80,
-      decoration: BoxDecoration(
-        color: Colors.grey.shade200,
-        borderRadius: BorderRadius.circular(12),
-      ),
-    );
-  }
-
-  Widget _buildErrorStatsRow(BuildContext context) {
-    return const Text('Unable to load stats');
   }
 
   Widget _buildEmptyState(BuildContext context) {
@@ -241,59 +160,6 @@ class WorkoutHistoryPanel extends ConsumerWidget {
   void _deleteWorkout(Workout workout) {
     // TODO: Implement workout deletion
     debugPrint('Delete workout: ${workout.name}');
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: color.withOpacity(0.3),
-          width: 1,
-        ),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            icon,
-            color: color,
-            size: 24,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-          ),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
   }
 }
 

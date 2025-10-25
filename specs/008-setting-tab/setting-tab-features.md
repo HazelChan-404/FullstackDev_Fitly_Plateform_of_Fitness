@@ -18,7 +18,7 @@ Comprehensive settings tab for the fitness app that provides users with complete
   - UI: Circular avatar with edit overlay icon
 
 - **Personal Information**
-  - Name, age, gender, height, weight
+  - Name, age, gender, height, weight,
   - Activity level (sedentary, lightly active, moderate, very active)
   - Fitness goals (weight loss, muscle gain, maintenance, performance)
   - UI: Form fields with input validation and unit converters
@@ -44,12 +44,6 @@ Comprehensive settings tab for the fitness app that provides users with complete
 #### UI Design: Time picker cards with preview
 
 **Features:**
-- **Workout Reminders**
-  - Customizable workout schedule
-  - Multiple reminder times
-  - Smart suggestions based on past patterns
-  - UI: Calendar integration with time slots
-
 - **Achievement Notifications**
   - Personal record alerts
   - Streak milestone notifications
@@ -67,24 +61,23 @@ Comprehensive settings tab for the fitness app that provides users with complete
 
 **Features:**
 - **Data Management**
-  - Export workout data (CSV, JSON, PDF)
+  - Export workout data (CSV, JSON)
   - Import data from other fitness apps
-  - Data backup to cloud storage
-  - Offline data storage settings
-  - UI: Download/upload buttons with progress indicators
+  - Current local data storage status (show big is the current database)
+  - show cloud backup - coming soon
+
 
 - **Privacy Controls**
   - Analytics sharing opt-in/out
   - Crash reporting toggle
   - Location tracking for outdoor workouts
-  - Social media sharing permissions
+  - Social media sharing permissions (coming soon)
   - UI: Privacy toggle switches with explanations
 
 - **Security Settings**
-  - Biometric authentication (Face ID/Touch ID)
-  - PIN code protection
-  - Auto-lock timer
-  - Session timeout settings
+  - Biometric authentication (Face ID/Touch ID) [coming soon]
+  - PIN code protection [coming soon]
+  - Auto-lock timer [coming soon]
   - UI: Security icons with toggle switches
 
 ### 5. **Appearance & Accessibility**
@@ -98,81 +91,10 @@ Comprehensive settings tab for the fitness app that provides users with complete
   - High contrast mode
   - UI: Live preview cards showing changes in real-time
 
-- **Accessibility Features**
-  - Screen reader support
-  - Voice control for workouts
-  - Haptic feedback intensity
-  - Color blind friendly palettes
-  - Large text mode
-  - UI: Accessibility icon with detailed options
-
-- **Display Preferences**
-  - Exercise card layout (compact/detailed)
-  - Chart type preferences
-  - Metrics display order
-  - Animation speed control
-  - UI: Preview panels showing different layout options
-
-### 6. **Workout Programs & Challenges**
-#### UI Design: Program cards with progress indicators
-
-**Features:**
-- **Program Management**
-  - Browse workout programs
-  - Active program tracking
-  - Program customization options
-  - Difficulty adjustment
-  - UI: Card-based program browser with filters
-
-- **Challenge Settings**
-  - Join/create challenges
-  - Challenge notifications
-  - Leaderboard visibility
-  - Social sharing preferences
-  - UI: Challenge cards with join buttons and progress bars
-
-### 7. **Integrations & Connected Apps**
-#### UI Design: Connection cards with status indicators
-
-**Features:**
-- **Health App Integration**
-  - Apple Health / Google Fit sync
-  - Wearable device connections
-  - Heart rate monitor pairing
-  - Step counter integration
-  - UI: Connection status cards with sync buttons
-
-- **Social Media Integration**
-  - Instagram workout sharing
-  - Facebook progress updates
-  - Strava connection
-  - Twitter achievement posts
-  - UI: Social media icons with connect/disconnect options
-
-- **Nutrition Apps**
-  - MyFitnessPal integration
-  - Cronometer sync
-  - Custom meal planning tools
-  - UI: Nutrition app cards with sync settings
 
 ### 8. **Advanced Settings**
-#### UI Design: Technical-looking interface with warnings
 
 **Features:**
-- **Performance Settings**
-  - Cache management
-  - Offline mode settings
-  - Data sync frequency
-  - Background refresh controls
-  - UI: Technical sliders with performance impact indicators
-
-- **Developer Options** (hidden menu)
-  - Debug mode toggle
-  - API endpoint configuration
-  - Logging level controls
-  - Feature flags
-  - UI: Developer-style interface with warnings
-
 - **Reset Options**
   - Reset workout history
   - Clear app cache
@@ -192,8 +114,6 @@ Settings (Main)
 ├── Notifications
 ├── Data & Privacy
 ├── Appearance
-├── Programs & Challenges
-├── Integrations
 ├── Advanced Settings
 └── About & Support
 ```
