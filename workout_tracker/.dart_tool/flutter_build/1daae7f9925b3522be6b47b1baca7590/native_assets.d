@@ -1,0 +1,1 @@
+ /Users/yuan/Documents/fitness_app/workout_tracker/.dart_tool/flutter_build/1daae7f9925b3522be6b47b1baca7590/native_assets.yaml: 

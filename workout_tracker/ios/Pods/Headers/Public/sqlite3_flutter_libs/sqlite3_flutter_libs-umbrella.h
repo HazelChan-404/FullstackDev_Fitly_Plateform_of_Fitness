@@ -1,0 +1,1 @@
+../../../Target Support Files/sqlite3_flutter_libs/sqlite3_flutter_libs-umbrella.h
