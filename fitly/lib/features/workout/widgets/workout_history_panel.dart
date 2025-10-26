@@ -511,7 +511,7 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 4), // Reduced spacing
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: Colors.grey.shade50,
                   borderRadius: BorderRadius.circular(8),
@@ -524,25 +524,26 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
                     Row(
                       children: [
                         Icon(
-                          exercise['type'] == 'strength' 
-                              ? Icons.fitness_center 
+                          exercise['type'] == 'strength'
+                              ? Icons.fitness_center
                               : Icons.directions_run,
-                          size: 20,
-                          color: exercise['type'] == 'strength' 
-                              ? Colors.blue.shade600 
+                          size: 18,
+                          color: exercise['type'] == 'strength'
+                              ? Colors.blue.shade600
                               : Colors.orange.shade600,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 6),
                         Text(
                           exercise['name'],
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black87,
+                                fontSize: 13,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8), // Reduced spacing
+                    const SizedBox(height: 6), // Reduced spacing
                     // Exercise details based on type
                     exercise['type'] == 'strength'
                         ? _buildStrengthExerciseSummary(context, exercise['sets'])
@@ -712,21 +713,23 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
         children: [
           Icon(
             icon,
-            size: 24,
+            size: 18,
             color: color,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
             value,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: color,
+                  fontSize: 12,
                 ),
           ),
           Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Colors.grey.shade600,
+                  fontSize: 10,
                 ),
           ),
         ],
@@ -742,7 +745,7 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
           children: [
             Icon(
               Icons.timer,
-              size: 14,
+              size: 12,
               color: Colors.orange.shade600,
             ),
             const SizedBox(width: 4),
@@ -750,6 +753,7 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
               exercise['duration'],
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.grey.shade700,
+                    fontSize: 11,
                   ),
             ),
           ],
@@ -758,7 +762,7 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
           children: [
             Icon(
               Icons.local_fire_department,
-              size: 14,
+              size: 12,
               color: Colors.orange.shade600,
             ),
             const SizedBox(width: 4),
@@ -766,6 +770,7 @@ class _WorkoutHistoryCardFromDatabase extends StatelessWidget {
               '${exercise['calories']} cal',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.grey.shade700,
+                    fontSize: 11,
                   ),
             ),
           ],

@@ -2,18 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../providers/mock_providers.dart';
-import '../widgets/start_workout_button.dart';
-import '../widgets/routine_template_panel.dart';
-import '../widgets/workout_history_calendar.dart';
-import '../widgets/workout_history_panel.dart';
-import '../widgets/workout_stats_panel.dart';
 import 'package:fitly/providers/workout_providers.dart';
 import 'package:fitly/features/main/providers/workout_metrics_provider.dart';
 import 'package:fitly/database/app_database.dart';
-import '../screens/workout_details_screen.dart';
-import 'package:fitly/screens/exercise_visual_test_screen.dart';
+import '../providers/mock_providers.dart';
+import '../screens/workout_history_list_view.dart';
+import '../widgets/start_workout_button.dart';
+import '../widgets/routine_template_panel.dart';
+import '../widgets/workout_history_calendar.dart';
+import '../widgets/workout_stats_panel.dart';
 import '../services/debug_data_generator.dart';
+import 'package:fitly/screens/exercise_visual_test_screen.dart';
 import 'package:fitly/providers/database_providers.dart';
 
 class WorkoutPage extends ConsumerWidget {
@@ -95,17 +94,7 @@ class WorkoutPage extends ConsumerWidget {
           const WorkoutStatsPanel(),
           const SizedBox(height: 16),
           // Workout History Calendar
-          WorkoutHistoryCalendar(
-            onDateSelected: (date) {
-              _showWorkoutsForDate(context, date, ref);
-            },
-          ),
-          // Workout History Panel
-          WorkoutHistoryPanel(
-            onWorkoutTapped: (workout) {
-              _showWorkoutDetailsFromDatabase(context, workout);
-            },
-          ),
+          const WorkoutHistoryCalendar(),
           // Routine Template Panel (Quick Start Routines) - moved to bottom
           RoutineTemplatePanel(
             onRoutineSelected: (routine) {
@@ -131,102 +120,10 @@ class WorkoutPage extends ConsumerWidget {
     context.push('/workout-session?routineName=${Uri.encodeComponent(routine.name)}');
   }
 
-  void _showWorkoutsForDate(
-      BuildContext context, DateTime date, WidgetRef ref) {
-    final workoutHistoryAsync = ref.read(workoutHistoryProvider(
-      WorkoutHistoryParams(
-        startDate: DateTime(date.year, date.month, date.day),
-        endDate: DateTime(date.year, date.month, date.day, 23, 59, 59),
-      ),
-    ));
-
-    // Handle async data
-    workoutHistoryAsync.when(
-      data: (workouts) {
-        if (workouts.isEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('No workouts on ${_formatDate(date)}'),
-              duration: const Duration(seconds: 2),
-            ),
-          );
-          return;
-        }
-
-        _showWorkoutsBottomSheet(context, date, workouts);
-      },
-      loading: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Loading workouts...'),
-            duration: Duration(seconds: 1),
-          ),
-        );
-      },
-      error: (error, _) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error loading workouts: $error'),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-      },
-    );
-  }
-
-  void _showWorkoutsBottomSheet(BuildContext context, DateTime date, List<Workout> workouts) {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Workouts on ${_formatDate(date)}',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const SizedBox(height: 16),
-            ...workouts.map((workout) => ListTile(
-                  leading: Icon(
-                    Icons.fitness_center,
-                    color: workout.status == 'completed' ? Colors.green : Colors.orange,
-                  ),
-                  title: Text(workout.name),
-                  subtitle: Text(
-                    _formatWorkoutSubtitle(workout),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _showWorkoutDetailsFromDatabase(context, workout);
-                  },
-                )),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _formatWorkoutSubtitle(Workout workout) {
-    final startTime = workout.startTime;
-    final endTime = workout.endTime;
-
-    if (startTime != null && endTime != null) {
-      final duration = endTime.difference(startTime);
-      return '${workout.status} • ${_formatDuration(duration)}';
-    } else {
-      return workout.status;
-    }
-  }
-
   void _showWorkoutDetailsFromDatabase(BuildContext context, Workout workout) {
     Navigator.of(context).push(
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => WorkoutDetailsScreen(
+        pageBuilder: (context, animation, secondaryAnimation) => WorkoutHistoryListView(
           workout: workout,
         ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -241,119 +138,6 @@ class WorkoutPage extends ConsumerWidget {
             child: child,
           );
         },
-      ),
-    );
-  }
-
-  String _formatSetDetails(dynamic set) {
-    // set is a WorkoutSet from the database
-    final parts = <String>[];
-
-    if (set.weight != null && set.weight! > 0) {
-      parts.add('${set.weight!.toStringAsFixed(1)} kg');
-    }
-    if (set.reps != null && set.reps! > 0) {
-      parts.add('${set.reps} reps');
-    }
-    if (set.duration != null && set.duration! > 0) {
-      parts.add('${set.duration}s');
-    }
-    if (set.distance != null && set.distance! > 0) {
-      parts.add('${set.distance!.toStringAsFixed(1)} m');
-    }
-    if (set.workTime != null && set.workTime! > 0) {
-      parts.add('${set.workTime}s work');
-    }
-    if (set.restTime != null && set.restTime! > 0) {
-      parts.add('${set.restTime}s rest');
-    }
-
-    return parts.isEmpty ? 'No data' : parts.join(' • ');
-  }
-
-  void _showWorkoutDetails(BuildContext context, WorkoutSession session) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(session.name),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildDetailRow(
-                  Icons.calendar_today, 'Date', _formatDate(session.date)),
-              _buildDetailRow(
-                  Icons.timer, 'Duration', _formatDuration(session.duration)),
-              _buildDetailRow(Icons.local_fire_department, 'Calories',
-                  '${session.estimatedCaloriesBurned} kcal'),
-              _buildDetailRow(Icons.fitness_center, 'Total Volume',
-                  '${session.totalVolume.toStringAsFixed(0)} kg'),
-              const SizedBox(height: 16),
-              const Text(
-                'Exercises:',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-              const SizedBox(height: 8),
-              ...session.exercises.map((exercise) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            exercise.exerciseName,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${exercise.sets} sets × ${exercise.reps} reps @ ${exercise.weight} kg',
-                            style: TextStyle(
-                              color: Colors.grey.shade700,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(IconData icon, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: Colors.grey.shade600),
-          const SizedBox(width: 8),
-          Text(
-            '$label: ',
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ],
       ),
     );
   }

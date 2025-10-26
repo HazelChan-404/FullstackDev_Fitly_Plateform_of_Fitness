@@ -1,8 +1,13 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/mock_providers.dart';
 import 'package:fitly/providers/workout_providers.dart';
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/services/workout_manager.dart';
+import 'package:fitly/models/exercise.dart' as exercise_model;
+import '../screens/workout_session_detail_screen.dart';
+import '../providers/mock_providers.dart';
 
 class WorkoutHistoryCalendar extends ConsumerStatefulWidget {
   final Function(DateTime)? onDateSelected;
@@ -21,10 +26,11 @@ class _WorkoutHistoryCalendarState
     extends ConsumerState<WorkoutHistoryCalendar> {
   DateTime _focusedMonth = DateTime.now();
   DateTime? _selectedDate;
+  List<WorkoutWithDetails> _selectedDateWorkouts = [];
 
   @override
   Widget build(BuildContext context) {
-    // Fetch workout history for the focused month
+    // Fetch workout history for focused month
     final firstDayOfMonth = DateTime(_focusedMonth.year, _focusedMonth.month, 1);
     final lastDayOfMonth = DateTime(_focusedMonth.year, _focusedMonth.month + 1, 0);
 
@@ -66,6 +72,9 @@ class _WorkoutHistoryCalendarState
             loading: () => _buildLoadingCalendar(),
             error: (error, _) => _buildErrorCalendar(),
           ),
+          // Compact exercise view below calendar
+          if (_selectedDate != null && _selectedDateWorkouts.isNotEmpty)
+            _buildCompactExerciseView(),
         ],
       ),
     );
@@ -158,7 +167,7 @@ class _WorkoutHistoryCalendarState
 
     final List<Widget> dayWidgets = [];
 
-    // Add empty spaces for days before the month starts
+    // Add empty spaces for days before month starts
     for (int i = 0; i < startingWeekday; i++) {
       dayWidgets.add(const SizedBox(width: 40, height: 40));
     }
@@ -195,6 +204,7 @@ class _WorkoutHistoryCalendarState
         setState(() {
           _selectedDate = date;
         });
+        _loadWorkoutsForDate(date);
         widget.onDateSelected?.call(date);
       },
       borderRadius: BorderRadius.circular(20),
@@ -306,5 +316,406 @@ class _WorkoutHistoryCalendarState
       'December'
     ];
     return '${months[date.month - 1]} ${date.year}';
+  }
+
+  Widget _buildCompactExerciseView() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+        borderRadius: const BorderRadius.only(
+          bottomLeft: Radius.circular(12),
+          bottomRight: Radius.circular(12),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.fitness_center,
+                size: 20,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Workouts on ${_formatDate(_selectedDate!)}',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ..._selectedDateWorkouts.map((workout) => _buildWorkoutItem(workout)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWorkoutItem(WorkoutWithDetails workout) {
+    return InkWell(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => WorkoutSessionDetailScreen(
+              workoutDetails: workout,
+            ),
+          ),
+        );
+      },
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+          ),
+        ),
+        child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Workout Header
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.circle,
+                  size: 8,
+                  color: workout.workout.status == 'completed'
+                      ? Colors.green
+                      : workout.workout.status == 'active'
+                          ? Colors.orange
+                          : Colors.grey,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    workout.workout.name,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+                RichText(
+                  text: TextSpan(
+                    style: Theme.of(context).textTheme.bodySmall,
+                    children: [
+                      TextSpan(
+                        text: 'Duration ',
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 11,
+                        ),
+                      ),
+                      TextSpan(
+                        text: _formatWorkoutTime(workout.workout),
+                        style: TextStyle(
+                          color: Colors.grey.shade700,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Exercise Table
+          if (workout.exerciseEntries.isNotEmpty) ...[
+            // Table Header
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
+                border: Border(
+                  top: BorderSide(
+                    color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+                    width: 0.5,
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 30), // Icon column
+                  Expanded(
+                    flex: 1,
+                    child: Text(
+                      'Exercise',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      'Details',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Table Rows
+            ...workout.exerciseEntries.asMap().entries.map((entry) {
+              final index = entry.key;
+              final isLast = index == workout.exerciseEntries.length - 1;
+              return _buildExerciseTableRow(entry.value, isLast);
+            }),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExerciseTableRow(ExerciseEntryWithSets exerciseWithSets, bool isLast) {
+    final exercise = exerciseWithSets.entry;
+    final exerciseSets = exerciseWithSets.sets;
+
+    return FutureBuilder<String?>(
+      future: _getExerciseName(exercise.exerciseId),
+      builder: (context, nameSnapshot) {
+        return FutureBuilder<exercise_model.Exercise?>(
+          future: _getExerciseDetails(exercise.exerciseId),
+          builder: (context, exerciseSnapshot) {
+            final exerciseName = nameSnapshot.data ?? 'Loading...';
+            final exerciseDetails = exerciseSnapshot.data;
+            final exerciseType = exerciseDetails?.typeEnum ?? exercise_model.ExerciseType.strength;
+
+            // Get exercise-specific colors and icons
+            final typeColor = exerciseType.color;
+            final typeIcon = exerciseType.icon;
+
+            return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  border: isLast ? null : Border(
+                    bottom: BorderSide(
+                      color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+                      width: 0.5,
+                    ),
+                  ),
+                ),
+                child: Row(
+                children: [
+                  // Exercise icon
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: typeColor.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Icon(
+                      typeIcon,
+                      size: 16,
+                      color: typeColor.withOpacity(0.8),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // Exercise name (1/3 of space)
+                  Expanded(
+                    flex: 1,
+                    child: Text(
+                      exerciseName,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  // Details (2/3 of space)
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      _formatExerciseDetails(exerciseSets, exerciseType),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Colors.grey.shade600,
+                            fontSize: 10,
+                          ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<String?> _getExerciseName(String exerciseId) async {
+    try {
+      final database = ref.read(databaseProvider);
+      final exercise = await database.exerciseDao.getExerciseById(exerciseId);
+      return exercise?.name;
+    } catch (e) {
+      return 'Exercise $exerciseId';
+    }
+  }
+
+  Future<exercise_model.Exercise?> _getExerciseDetails(String exerciseId) async {
+    try {
+      final database = ref.read(databaseProvider);
+      final exerciseTableData = await database.exerciseDao.getExerciseById(exerciseId);
+      if (exerciseTableData != null) {
+        return exercise_model.Exercise.fromTableData(exerciseTableData);
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  String _formatExerciseDetails(List<WorkoutSet> sets, exercise_model.ExerciseType exerciseType) {
+    if (sets.isEmpty) return 'No data';
+
+    final completedSets = sets.where((set) => set.completed).toList();
+    if (completedSets.isEmpty) return 'No completed sets';
+
+    // For Cardio exercises: show duration and calories
+    if (exerciseType == exercise_model.ExerciseType.cardio) {
+      // Sum up all completed sets
+      int totalMinutes = 0; // duration is stored as integer minutes
+
+      for (final set in completedSets) {
+        if (set.duration != null) {
+          totalMinutes += set.duration!;
+        }
+        // TODO: Add actual calories field if available in database
+      }
+
+      // Convert minutes to hours and minutes
+      final hours = totalMinutes ~/ 60;
+      final minutes = totalMinutes % 60;
+
+      String durationStr = '';
+      if (hours > 0) {
+        durationStr = '${hours}hr ${minutes}min';
+      } else {
+        durationStr = '${minutes}min';
+      }
+
+      // Estimate calories (rough estimate: ~10 cal/min for moderate cardio)
+      final estimatedCalories = totalMinutes * 10;
+
+      return '$durationStr     est: $estimatedCalories cal';
+    }
+
+    // For Strength/Weight exercises: show sets x weight x reps = volume
+    // Calculate total volume
+    double totalVolume = 0;
+    double avgWeight = 0;
+    int totalReps = 0;
+    double totalWeight = 0;
+    int weightCount = 0;
+
+    for (final set in completedSets) {
+      final weight = set.weight ?? 0;
+      final reps = set.reps ?? 0;
+      totalVolume += weight * reps;
+      totalReps += reps;
+      if (weight > 0) {
+        totalWeight += weight;
+        weightCount++;
+      }
+    }
+
+    // Calculate average reps across all completed sets
+    final avgReps = completedSets.isNotEmpty ? totalReps ~/ completedSets.length : 0;
+
+    // Format: 5 x 50kg x 4 = 1000kg
+    if (weightCount > 0 && totalVolume > 0) {
+      avgWeight = totalWeight / weightCount;
+      return '${completedSets.length} x ${avgWeight.toStringAsFixed(0)}kg x $avgReps = ${totalVolume.toStringAsFixed(0)}kg';
+    }
+
+    // For bodyweight exercises (no weight)
+    if (totalReps > 0) {
+      return '${completedSets.length} sets x $avgReps reps';
+    }
+
+    return 'No data';
+  }
+
+  Future<void> _loadWorkoutsForDate(DateTime date) async {
+    final startOfDay = DateTime(date.year, date.month, date.day);
+    final endOfDay = DateTime(date.year, date.month, date.day, 23, 59, 59);
+
+    try {
+      final workouts = await ref.read(workoutHistoryProvider(
+        WorkoutHistoryParams(
+          startDate: startOfDay,
+          endDate: endOfDay,
+        ),
+      ).future);
+
+      // Load detailed information for each workout
+      final workoutsWithDetails = <WorkoutWithDetails>[];
+      
+      for (final workout in workouts) {
+        final workoutManager = ref.read(workoutManagerProvider);
+        final workoutWithDetails = await workoutManager.getWorkoutWithDetails(workout.id);
+        if (workoutWithDetails != null) {
+          workoutsWithDetails.add(workoutWithDetails);
+        }
+      }
+
+      setState(() {
+        _selectedDateWorkouts = workoutsWithDetails;
+      });
+    } catch (e) {
+      // Handle error silently or show a message
+      setState(() {
+        _selectedDateWorkouts = [];
+      });
+    }
+  }
+
+  String _formatDate(DateTime date) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
+    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  }
+
+  String _formatWorkoutTime(Workout workout) {
+    if (workout.startTime != null && workout.endTime != null) {
+      final duration = workout.endTime!.difference(workout.startTime!);
+      if (duration.inHours > 0) {
+        return '${duration.inHours}h ${duration.inMinutes.remainder(60)}m';
+      } else {
+        return '${duration.inMinutes}m';
+      }
+    } else if (workout.startTime != null) {
+      return '${workout.startTime!.hour}:${workout.startTime!.minute.toString().padLeft(2, '0')}';
+    }
+    return '';
   }
 }

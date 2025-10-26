@@ -5,10 +5,10 @@ import 'package:fitly/providers/workout_providers.dart';
 import 'package:fitly/providers/database_providers.dart';
 import 'package:fitly/services/workout_manager.dart';
 
-class WorkoutDetailsScreen extends ConsumerWidget {
+class WorkoutHistoryListView extends ConsumerWidget {
   final Workout workout;
 
-  const WorkoutDetailsScreen({
+  const WorkoutHistoryListView({
     super.key,
     required this.workout,
   });
@@ -359,19 +359,81 @@ class WorkoutDetailsScreen extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 16),
-        ...workoutDetails.exerciseEntries.asMap().entries.map((entry) {
-          final index = entry.key;
-          final exerciseEntryWithSets = entry.value;
-          
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: _ExerciseCard(
-              exerciseEntryWithSets: exerciseEntryWithSets,
-              exerciseNumber: index + 1,
-              exerciseName: exerciseNames[exerciseEntryWithSets.entry.exerciseId] ?? 'Unknown Exercise',
+        // Compact Table Layout
+        Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
             ),
-          );
-        }),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              // Table Header
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const SizedBox(width: 40), // Exercise number column
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        'Exercise',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        'Sets',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        'Details',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                    ),
+                    const SizedBox(width: 80), // Status column
+                  ],
+                ),
+              ),
+              // Table Rows
+              ...workoutDetails.exerciseEntries.asMap().entries.map((entry) {
+                final index = entry.key;
+                final exerciseEntryWithSets = entry.value;
+                
+                return _CompactExerciseRow(
+                  exerciseEntryWithSets: exerciseEntryWithSets,
+                  exerciseNumber: index + 1,
+                  exerciseName: exerciseNames[exerciseEntryWithSets.entry.exerciseId] ?? 'Unknown Exercise',
+                );
+              }),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -406,12 +468,12 @@ class WorkoutDetailsScreen extends ConsumerWidget {
   }
 }
 
-class _ExerciseCard extends StatelessWidget {
+class _CompactExerciseRow extends StatelessWidget {
   final ExerciseEntryWithSets exerciseEntryWithSets;
   final int exerciseNumber;
   final String exerciseName;
 
-  const _ExerciseCard({
+  const _CompactExerciseRow({
     required this.exerciseEntryWithSets,
     required this.exerciseNumber,
     required this.exerciseName,
@@ -424,246 +486,140 @@ class _ExerciseCard extends StatelessWidget {
     final completedSets = sets.where((set) => set.completed).length;
 
     return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
+        border: Border(
+          bottom: BorderSide(
+            color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+            width: 0.5,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Exercise Header
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '$exerciseNumber',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        exerciseName,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '$completedSets of ${sets.length} sets completed',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: exerciseEntry.completed 
-                        ? Colors.green.withOpacity(0.1)
-                        : Colors.orange.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    exerciseEntry.completed ? 'Completed' : 'Incomplete',
-                    style: TextStyle(
-                      color: exerciseEntry.completed ? Colors.green : Colors.orange,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          
-          // Sets List
-          if (sets.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ...sets.asMap().entries.map((entry) {
-              final setIndex = entry.key;
-              final set = entry.value;
-              
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: _SetRow(
-                  setNumber: setIndex + 1,
-                  workoutSet: set,
-                ),
-              );
-            }),
-          ],
-          
-          // Exercise Notes
-          if (exerciseEntry.notes != null && exerciseEntry.notes!.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.note_alt,
-                    size: 16,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      exerciseEntry.notes!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontStyle: FontStyle.italic,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          
-          const SizedBox(height: 8),
-        ],
-      ),
-    );
-  }
-}
-
-class _SetRow extends StatelessWidget {
-  final int setNumber;
-  final WorkoutSet workoutSet;
-
-  const _SetRow({
-    required this.setNumber,
-    required this.workoutSet,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: workoutSet.completed 
-            ? Colors.green.withOpacity(0.05)
-            : Colors.grey.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: workoutSet.completed 
-              ? Colors.green.withOpacity(0.2)
-              : Colors.grey.withOpacity(0.2),
         ),
       ),
       child: Row(
         children: [
-          // Set Number
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              color: workoutSet.completed 
-                  ? Colors.green
-                  : Colors.grey,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Center(
-              child: Text(
-                '$setNumber',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
+          // Exercise Number
+          SizedBox(
+            width: 40,
+            child: Text(
+              '$exerciseNumber',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+              textAlign: TextAlign.center,
             ),
           ),
-          const SizedBox(width: 12),
           
-          // Set Details
+          // Exercise Name
+          Expanded(
+            flex: 2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  exerciseName,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (exerciseEntry.notes != null && exerciseEntry.notes!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      exerciseEntry.notes!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                            fontStyle: FontStyle.italic,
+                            fontSize: 11,
+                          ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          
+          // Sets Count
           Expanded(
             child: Text(
-              _formatSetDetails(workoutSet),
+              '$completedSets/${sets.length}',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: workoutSet.completed ? FontWeight.w600 : FontWeight.normal,
-                    color: workoutSet.completed 
-                        ? Theme.of(context).colorScheme.onSurface
-                        : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    color: completedSets == sets.length 
+                        ? Colors.green 
+                        : Colors.orange,
+                    fontWeight: FontWeight.w600,
                   ),
+              textAlign: TextAlign.center,
             ),
           ),
           
-          // Completion Status
-          Icon(
-            workoutSet.completed ? Icons.check_circle : Icons.circle_outlined,
-            size: 20,
-            color: workoutSet.completed ? Colors.green : Colors.grey,
+          // Details (compact set info)
+          Expanded(
+            child: Text(
+              _getCompactSetDetails(sets),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                    fontSize: 11,
+                  ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          
+          // Status
+          SizedBox(
+            width: 80,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              decoration: BoxDecoration(
+                color: exerciseEntry.completed
+                    ? Colors.green.withOpacity(0.1)
+                    : Colors.orange.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                exerciseEntry.completed ? 'Done' : 'Partial',
+                style: TextStyle(
+                  color: exerciseEntry.completed ? Colors.green : Colors.orange,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 10,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  String _formatSetDetails(WorkoutSet set) {
+  String _getCompactSetDetails(List<WorkoutSet> sets) {
+    if (sets.isEmpty) return 'No sets';
+    
+    // Get representative set info
+    final firstSet = sets.first;
     final parts = <String>[];
-
-    if (set.weight != null && set.weight! > 0) {
-      parts.add('${set.weight!.toStringAsFixed(1)} kg');
+    
+    if (sets.length > 1) {
+      parts.add('${sets.length} sets');
     }
-    if (set.reps != null && set.reps! > 0) {
-      parts.add('${set.reps} reps');
+    
+    if (firstSet.weight != null && firstSet.weight! > 0) {
+      parts.add('${firstSet.weight!.toStringAsFixed(0)}kg');
     }
-    if (set.duration != null && set.duration! > 0) {
-      parts.add('${set.duration}s');
+    if (firstSet.reps != null && firstSet.reps! > 0) {
+      parts.add('${firstSet.reps} reps');
     }
-    if (set.distance != null && set.distance! > 0) {
-      parts.add('${set.distance!.toStringAsFixed(1)} m');
+    if (firstSet.duration != null && firstSet.duration! > 0) {
+      parts.add('Duration ${firstSet.duration}s');
     }
-    if (set.workTime != null && set.workTime! > 0) {
-      parts.add('${set.workTime}s work');
+    if (firstSet.distance != null && firstSet.distance! > 0) {
+      parts.add('${firstSet.distance!.toStringAsFixed(0)}m');
     }
-    if (set.restTime != null && set.restTime! > 0) {
-      parts.add('${set.restTime}s rest');
-    }
-
+    
     return parts.isEmpty ? 'No data' : parts.join(' • ');
   }
 }

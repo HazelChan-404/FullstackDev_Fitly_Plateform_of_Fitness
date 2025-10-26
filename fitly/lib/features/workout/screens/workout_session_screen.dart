@@ -566,7 +566,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                 ],
               ),
             ),
-            // Exercise list
+            // Exercise list - Compact Table Layout
             Expanded(
               child: _exercises.isEmpty
                   ? Center(
@@ -595,31 +595,91 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                         ],
                       ),
                     )
-                  : ListView.builder(
-                      padding: const EdgeInsets.only(
-                        left: 16,
-                        right: 16,
-                        top: 16,
-                        bottom: 80, // Extra space for bottom buttons
-                      ),
-                      itemCount: _exercises.length,
-                      itemBuilder: (context, index) {
-                        return _ExerciseCard(
-                          exercise: _exercises[index],
-                          exerciseIndex: index,
-                          onRemove: () => _removeExercise(index),
-                          onAddSet: () => _addSet(index),
-                          onRemoveSet: (setIndex) => _removeSet(index, setIndex),
-                          onToggleSet: (setIndex) => _toggleSetCompletion(index, setIndex),
-                          onUpdateReps: (setIndex, reps) => _updateSetReps(index, setIndex, reps),
-                          onUpdateWeight: (setIndex, weight) => _updateSetWeight(index, setIndex, weight),
-                          onUpdateDuration: (setIndex, duration) => _updateSetDuration(index, setIndex, duration),
-                          onUpdateCalories: (setIndex, calories) => _updateSetCalories(index, setIndex, calories),
-                          onUpdateRounds: (setIndex, rounds) => _updateSetRounds(index, setIndex, rounds),
-                          onUpdateWorkDuration: (setIndex, duration) => _updateSetWorkDuration(index, setIndex, duration),
-                          onUpdateRestDuration: (setIndex, duration) => _updateSetRestDuration(index, setIndex, duration),
-                        );
-                      },
+                  : Column(
+                      children: [
+                        // Table Header
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
+                            border: Border(
+                              bottom: BorderSide(
+                                color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 40), // Exercise number
+                              Expanded(
+                                flex: 3,
+                                child: Text(
+                                  'Exercise',
+                                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  'Sets',
+                                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  'Details',
+                                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                              ),
+                              SizedBox(
+                                width: 80,
+                                child: Text(
+                                  'Duration',
+                                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              const SizedBox(width: 40), // Actions
+                            ],
+                          ),
+                        ),
+                        // Exercise Rows - Table Style
+                        Expanded(
+                          child: ListView.builder(
+                            padding: const EdgeInsets.only(
+                              bottom: 80, // Extra space for bottom buttons
+                            ),
+                            itemCount: _exercises.length,
+                            itemBuilder: (context, index) {
+                              return _CompactExerciseRow(
+                                exercise: _exercises[index],
+                                exerciseIndex: index,
+                                onRemove: () => _removeExercise(index),
+                                onAddSet: () => _addSet(index),
+                                onRemoveSet: (setIndex) => _removeSet(index, setIndex),
+                                onToggleSet: (setIndex) => _toggleSetCompletion(index, setIndex),
+                                onUpdateReps: (setIndex, reps) => _updateSetReps(index, setIndex, reps),
+                                onUpdateWeight: (setIndex, weight) => _updateSetWeight(index, setIndex, weight),
+                                onUpdateDuration: (setIndex, duration) => _updateSetDuration(index, setIndex, duration),
+                                onUpdateCalories: (setIndex, calories) => _updateSetCalories(index, setIndex, calories),
+                                onUpdateRounds: (setIndex, rounds) => _updateSetRounds(index, setIndex, rounds),
+                                onUpdateWorkDuration: (setIndex, duration) => _updateSetWorkDuration(index, setIndex, duration),
+                                onUpdateRestDuration: (setIndex, duration) => _updateSetRestDuration(index, setIndex, duration),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
             ),
             // Bottom action buttons
@@ -1904,6 +1964,489 @@ class _CardioSetRowState extends State<_CardioSetRow> {
         ],
       ),
     );
+  }
+}
+
+class _CompactExerciseRow extends StatelessWidget {
+  final WorkoutExercise exercise;
+  final int exerciseIndex;
+  final VoidCallback onRemove;
+  final VoidCallback onAddSet;
+  final Function(int) onRemoveSet;
+  final Function(int) onToggleSet;
+  final Function(int, int) onUpdateReps;
+  final Function(int, double) onUpdateWeight;
+  final Function(int, double?) onUpdateDuration;
+  final Function(int, int?) onUpdateCalories;
+  final Function(int, int?) onUpdateRounds;
+  final Function(int, double?) onUpdateWorkDuration;
+  final Function(int, double?) onUpdateRestDuration;
+
+  const _CompactExerciseRow({
+    required this.exercise,
+    required this.exerciseIndex,
+    required this.onRemove,
+    required this.onAddSet,
+    required this.onRemoveSet,
+    required this.onToggleSet,
+    required this.onUpdateReps,
+    required this.onUpdateWeight,
+    required this.onUpdateDuration,
+    required this.onUpdateCalories,
+    required this.onUpdateRounds,
+    required this.onUpdateWorkDuration,
+    required this.onUpdateRestDuration,
+  });
+
+  // Static method to format equipment text
+  static String _formatEquipment(String? equipment) {
+    if (equipment == null || equipment.isEmpty || equipment == 'None') {
+      return 'None';
+    }
+    
+    // Try to parse as JSON array
+    try {
+      // Remove brackets and quotes, split by comma
+      if (equipment.startsWith('[') && equipment.endsWith(']')) {
+        final cleanEquipment = equipment.substring(1, equipment.length - 1);
+        final items = cleanEquipment.split(',').map((item) => 
+          item.trim().replaceAll('"', '').replaceAll("'", '')
+        ).where((item) => item.isNotEmpty).toList();
+        
+        if (items.isNotEmpty) {
+          return items.join(', ');
+        }
+      }
+    } catch (e) {
+      debugPrint('Error parsing equipment: $e');
+    }
+    
+    // If parsing fails, return as is
+    return equipment;
+  }
+
+  String _getCompactSetDetails(List<ExerciseSet> sets) {
+    if (sets.isEmpty) return 'No sets';
+    
+    // Get representative set info
+    final firstSet = sets.first;
+    final parts = <String>[];
+    
+    if (sets.length > 1) {
+      parts.add('${sets.length} sets');
+    }
+    
+    if (firstSet.weight != null && firstSet.weight! > 0) {
+      parts.add('${firstSet.weight!.toStringAsFixed(0)}kg');
+    }
+    if (firstSet.reps != null && firstSet.reps! > 0) {
+      parts.add('${firstSet.reps} reps');
+    }
+    if (firstSet.duration != null && firstSet.duration! > 0) {
+      parts.add('Duration ${firstSet.duration}s');
+    }
+    
+    return parts.isEmpty ? 'No data' : parts.join(' • ');
+  }
+
+  String _getTotalDuration() {
+    double totalMinutes = 0;
+    for (var set in exercise.sets) {
+      if (set.duration != null) {
+        totalMinutes += set.duration!;
+      }
+    }
+    return '${totalMinutes.toStringAsFixed(0)} min';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final completedSets = exercise.sets.where((s) => s.isCompleted).length;
+
+    return Container(
+      width: double.infinity, // Full width
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        border: Border(
+          bottom: BorderSide(
+            color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+            width: 1,
+          ),
+        ),
+      ),
+      child: InkWell(
+        onTap: () {
+          // Show exercise details in a bottom sheet or dialog
+          _showExerciseDetails(context);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), // Further reduced vertical padding
+          child: Row(
+            children: [
+              // Exercise Number
+              SizedBox(
+                width: 40,
+                child: Text(
+                  '${exerciseIndex + 1}',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              
+              // Exercise Name
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min, // Reduce height
+                  children: [
+                    Text(
+                      exercise.exercise.name,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      exercise.exercise.category,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                          ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              
+              // Sets Count
+              Expanded(
+                child: Text(
+                  '$completedSets/${exercise.sets.length}',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: completedSets == exercise.sets.length 
+                            ? Colors.green 
+                            : Colors.orange,
+                        fontWeight: FontWeight.w600,
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              
+              // Details (compact set info)
+              Expanded(
+                flex: 2,
+                child: Text(
+                  _getCompactSetDetails(exercise.sets),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              
+              // Duration with label inline
+              SizedBox(
+                width: 100,
+                child: RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    style: Theme.of(context).textTheme.bodySmall,
+                    children: [
+                      TextSpan(
+                        text: 'Duration ',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                          fontSize: 11,
+                        ),
+                      ),
+                      TextSpan(
+                        text: _getTotalDuration(),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.primary,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              
+              // Actions
+              SizedBox(
+                width: 40,
+                child: PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert, size: 20),
+                  onSelected: (value) {
+                    if (value == 'remove') {
+                      onRemove();
+                    } else if (value == 'add_set') {
+                      onAddSet();
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    const PopupMenuItem(
+                      value: 'add_set',
+                      child: Row(
+                        children: [
+                          Icon(Icons.add, size: 16),
+                          SizedBox(width: 8),
+                          Text('Add Set'),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'remove',
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete, size: 16, color: Colors.red),
+                          SizedBox(width: 8),
+                          Text('Remove Exercise', style: TextStyle(color: Colors.red)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showExerciseDetails(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.7,
+        minChildSize: 0.5,
+        maxChildSize: 0.9,
+        builder: (context, scrollController) => Container(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Handle bar
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              
+              // Exercise header
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          exercise.exercise.name,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.blue.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                exercise.exercise.category,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Colors.blue.shade700,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              _formatEquipment(exercise.exercise.equipment),
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Colors.grey.shade600,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              
+              const SizedBox(height: 16),
+              
+              // Add set button
+              OutlinedButton.icon(
+                onPressed: onAddSet,
+                icon: const Icon(Icons.add),
+                label: const Text('Add Set'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactSetsSection extends StatelessWidget {
+  final WorkoutExercise exercise;
+  final int exerciseIndex;
+  final Function(int) onRemoveSet;
+  final Function(int) onToggleSet;
+  final Function(int, int) onUpdateReps;
+  final Function(int, double) onUpdateWeight;
+  final Function(int, double?) onUpdateDuration;
+  final Function(int, int?) onUpdateCalories;
+  final Function(int, int?) onUpdateRounds;
+  final Function(int, double?) onUpdateWorkDuration;
+  final Function(int, double?) onUpdateRestDuration;
+
+  const _CompactSetsSection({
+    required this.exercise,
+    required this.exerciseIndex,
+    required this.onRemoveSet,
+    required this.onToggleSet,
+    required this.onUpdateReps,
+    required this.onUpdateWeight,
+    required this.onUpdateDuration,
+    required this.onUpdateCalories,
+    required this.onUpdateRounds,
+    required this.onUpdateWorkDuration,
+    required this.onUpdateRestDuration,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Sets (${exercise.sets.length})',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          const SizedBox(height: 8),
+          ...exercise.sets.asMap().entries.map((entry) {
+            final setIndex = entry.key;
+            final set = entry.value;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  // Set number
+                  SizedBox(
+                    width: 24,
+                    child: Text(
+                      '${setIndex + 1}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // Set details
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: set.isCompleted 
+                            ? Colors.green.withOpacity(0.1)
+                            : Colors.grey.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        _getSetDisplayText(set),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              decoration: set.isCompleted ? TextDecoration.lineThrough : null,
+                            ),
+                      ),
+                    ),
+                  ),
+                  // Checkbox
+                  Checkbox(
+                    value: set.isCompleted,
+                    onChanged: (_) => onToggleSet(setIndex),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  // Remove button
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 16),
+                    onPressed: () => onRemoveSet(setIndex),
+                    color: Colors.grey.shade600,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  String _getSetDisplayText(ExerciseSet set) {
+    final parts = <String>[];
+    
+    if (set.weight != null && set.weight! > 0) {
+      parts.add('${set.weight!.toStringAsFixed(1)} kg');
+    }
+    if (set.reps != null && set.reps! > 0) {
+      parts.add('${set.reps} reps');
+    }
+    if (set.duration != null && set.duration! > 0) {
+      parts.add('${set.duration!.toStringAsFixed(0)} min');
+    }
+    if (set.calories != null && set.calories! > 0) {
+      parts.add('${set.calories} cal');
+    }
+    if (set.rounds != null && set.rounds! > 0) {
+      parts.add('${set.rounds} rounds');
+    }
+    if (set.workDuration != null && set.workDuration! > 0) {
+      parts.add('${set.workDuration!.toStringAsFixed(0)}s work');
+    }
+    if (set.restDuration != null && set.restDuration! > 0) {
+      parts.add('${set.restDuration!.toStringAsFixed(0)}s rest');
+    }
+    
+    return parts.isEmpty ? 'No data' : parts.join(' • ');
   }
 }
 
