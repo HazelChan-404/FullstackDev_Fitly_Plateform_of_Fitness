@@ -508,56 +508,56 @@ class _WorkoutHistoryCalendarState
                   ),
                 ),
                 child: Row(
-                children: [
-                  // Exercise icon
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: typeColor.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(4),
+                  children: [
+                    // Exercise icon
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: typeColor.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Icon(
+                        typeIcon,
+                        size: 16,
+                        color: typeColor.withOpacity(0.8),
+                      ),
                     ),
-                    child: Icon(
-                      typeIcon,
-                      size: 16,
-                      color: typeColor.withOpacity(0.8),
+                    const SizedBox(width: 8),
+                    // Exercise name (1/3 of space)
+                    Expanded(
+                      flex: 1,
+                      child: Text(
+                        exerciseName,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Exercise name (1/3 of space)
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      exerciseName,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12,
-                          ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    // Details (2/3 of space)
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        _formatExerciseDetails(exerciseSets, exerciseType),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Colors.grey.shade600,
+                              fontSize: 10,
+                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
+                      ),
                     ),
-                  ),
-                  // Details (2/3 of space)
-                  Expanded(
-                    flex: 2,
-                    child: Text(
-                      _formatExerciseDetails(exerciseSets, exerciseType),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.grey.shade600,
-                            fontSize: 10,
-                          ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      );
+    }
 
   Future<String?> _getExerciseName(String exerciseId) async {
     try {
