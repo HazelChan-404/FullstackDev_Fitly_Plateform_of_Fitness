@@ -1,0 +1,64 @@
+# Speckit Configuration
+# Configuration for the Specify workflow system
+
+project:
+  name: "Fitness Workout Tracker"
+  type: "mobile_app"
+  tech_stack:
+    - "Flutter/Dart"
+    - "Python/FastAPI"
+    - "SQLite"
+    - "Firebase"
+
+paths:
+  templates: ".specify/templates"
+  memory: ".specify/memory"
+  scripts: ".specify/scripts"
+  features: "specs"
+
+workflows:
+  specify:
+    enabled: true
+    template: "spec-template.md"
+
+  plan:
+    enabled: true
+    template: "plan-template.md"
+
+  tasks:
+    enabled: true
+    template: "tasks-template.md"
+
+  clarify:
+    enabled: true
+    max_questions: 5
+
+  analyze:
+    enabled: true
+    check_consistency: true
+
+  implement:
+    enabled: true
+    auto_commit: false
+
+branching:
+  strategy: "feature"
+  prefix: ""
+  format: "[number]-[feature-name]"
+  base_branch: "main"
+
+quality_gates:
+  require_tests: true
+  require_documentation: true
+  check_constitution_compliance: true
+
+agent:
+  context_files:
+    - ".specify/memory/constitution.md"
+    - "README.md"
+
+  update_context_on:
+    - "feature_complete"
+    - "spec_approved"
+
+version: "1.0.0"
