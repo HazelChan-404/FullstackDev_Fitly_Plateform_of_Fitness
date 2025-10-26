@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.workouttracker" "\0"
-            VALUE "FileDescription", "workout_tracker" "\0"
+            VALUE "CompanyName", "com.fitly" "\0"
+            VALUE "FileDescription", "fitly" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "workout_tracker" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2025 com.workouttracker. All rights reserved." "\0"
-            VALUE "OriginalFilename", "workout_tracker.exe" "\0"
-            VALUE "ProductName", "workout_tracker" "\0"
+            VALUE "InternalName", "fitly" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2025 com.fitly. All rights reserved." "\0"
+            VALUE "OriginalFilename", "fitly.exe" "\0"
+            VALUE "ProductName", "fitly" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

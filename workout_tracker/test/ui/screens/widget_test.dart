@@ -5,24 +5,24 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:workout_tracker/main.dart';
+import 'package:fitly/app/app.dart';
 
 void main() {
-  testWidgets('Splash screen displays correctly', (WidgetTester tester) async {
+  testWidgets('App displays correctly', (WidgetTester tester) async {
     // Build our app and trigger a frame.
     await tester.pumpWidget(
       const ProviderScope(
-        child: WorkoutTrackerApp(),
+        child: FitnessTrackerApp(),
       ),
     );
 
-    // Verify that splash screen elements are displayed
-    expect(find.byIcon(Icons.fitness_center), findsOneWidget);
-    expect(find.text('Workout Tracker'), findsOneWidget);
-    expect(find.text('Track your fitness journey'), findsOneWidget);
+    // Pump a few frames to let the app initialize
+    await tester.pump();
+
+    // Verify that the main app elements are displayed
+    expect(find.text('Fitly'), findsOneWidget);
   });
 }

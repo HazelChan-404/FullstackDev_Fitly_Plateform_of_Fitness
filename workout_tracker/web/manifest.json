@@ -1,11 +1,11 @@
 {
-    "name": "workout_tracker",
-    "short_name": "workout_tracker",
+    "name": "Fitly",
+    "short_name": "Fitly",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Fitly - Cross-platform workout session tracker with offline-first architecture",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

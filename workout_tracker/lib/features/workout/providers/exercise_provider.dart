@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/exercise.dart';
-import 'package:workout_tracker/models/exercise_creation_form.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/exercise_creation_form.dart';
 
 /// Provider for managing exercise state and operations
 /// 
@@ -15,10 +14,10 @@ class ExerciseProvider extends ChangeNotifier {
   ExerciseProvider(this._database, this._userId);
 
   // State
-  List<Exercise> _exercises = [];
-  List<Exercise> _userExercises = [];
-  List<Exercise> _defaultExercises = [];
-  List<Exercise> _searchResults = [];
+  List<ExercisesTableData> _exercises = [];
+  List<ExercisesTableData> _userExercises = [];
+  List<ExercisesTableData> _defaultExercises = [];
+  List<ExercisesTableData> _searchResults = [];
   
   bool _isLoading = false;
   bool _isCreating = false;
@@ -31,10 +30,10 @@ class ExerciseProvider extends ChangeNotifier {
   String? _selectedExerciseType;
   
   // Getters
-  List<Exercise> get exercises => List.unmodifiable(_exercises);
-  List<Exercise> get userExercises => List.unmodifiable(_userExercises);
-  List<Exercise> get defaultExercises => List.unmodifiable(_defaultExercises);
-  List<Exercise> get searchResults => List.unmodifiable(_searchResults);
+  List<ExercisesTableData> get exercises => List.unmodifiable(_exercises);
+  List<ExercisesTableData> get userExercises => List.unmodifiable(_userExercises);
+  List<ExercisesTableData> get defaultExercises => List.unmodifiable(_defaultExercises);
+  List<ExercisesTableData> get searchResults => List.unmodifiable(_searchResults);
   
   bool get isLoading => _isLoading;
   bool get isCreating => _isCreating;
@@ -296,7 +295,7 @@ class ExerciseProvider extends ChangeNotifier {
   }
   
   /// Get exercise by ID
-  Future<Exercise?> getExerciseById(String exerciseId) async {
+  Future<ExercisesTableData?> getExerciseById(String exerciseId) async {
     try {
       return await _database.exerciseDao.getActiveExerciseById(exerciseId);
     } catch (e) {
@@ -307,7 +306,7 @@ class ExerciseProvider extends ChangeNotifier {
   }
   
   /// Get exercises by category
-  Future<List<Exercise>> getExercisesByCategory(String category) async {
+  Future<List<ExercisesTableData>> getExercisesByCategory(String category) async {
     try {
       return await _database.exerciseDao.getExercisesByCategory(category);
     } catch (e) {
@@ -318,7 +317,7 @@ class ExerciseProvider extends ChangeNotifier {
   }
   
   /// Get exercises by type
-  Future<List<Exercise>> getExercisesByType(String exerciseType) async {
+  Future<List<ExercisesTableData>> getExercisesByType(String exerciseType) async {
     try {
       return await _database.exerciseDao.getExercisesByType(exerciseType);
     } catch (e) {
