@@ -557,7 +557,7 @@ class _WorkoutHistoryCalendarState
           );
         },
       );
-    }
+  }
 
   Future<String?> _getExerciseName(String exerciseId) async {
     try {
