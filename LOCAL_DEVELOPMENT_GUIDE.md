@@ -52,7 +52,7 @@ INFO: Uvicorn running on http://0.0.0.0:8000
 ### 3. Start Flutter App
 ```bash
 # Open new terminal
-cd workout_tracker
+cd fitly
 flutter run
 ```
 
@@ -114,7 +114,7 @@ python -m app.main
 
 1. **Navigate to Flutter directory**:
 ```bash
-cd workout_tracker
+cd fitly
 ```
 
 2. **Check Flutter setup**:
@@ -323,7 +323,7 @@ cd firebase && firebase emulators:start --only auth
 cd backend && python -m app.main
 
 # Terminal 3: Flutter App
-cd workout_tracker && flutter run
+cd fitly && flutter run
 ```
 
 ### 2. Testing Workflow
