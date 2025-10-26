@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:workout_tracker/app/app.dart';
-import 'package:workout_tracker/features/workout/screens/workout_session_screen.dart';
-import 'package:workout_tracker/features/workout/widgets/exercise_search_dialog.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/features/workout/providers/exercise_provider.dart';
-import 'package:workout_tracker/database/daos.dart';
+import 'package:fitly/app/app.dart';
+import 'package:fitly/features/workout/screens/workout_session_screen.dart';
+import 'package:fitly/features/workout/widgets/exercise_search_dialog.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/features/workout/providers/exercise_provider.dart';
+import 'package:fitly/database/daos.dart';
 
 // Mock classes
 class MockExerciseProvider extends Mock implements ExerciseProvider {}

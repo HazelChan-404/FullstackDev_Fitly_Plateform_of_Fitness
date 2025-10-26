@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:workout_tracker/services/workout_manager.dart';
-import 'package:workout_tracker/database/app_database.dart';
+import 'package:fitly/services/workout_manager.dart';
+import 'package:fitly/database/app_database.dart';
 
 class MockAppDatabase extends Mock implements AppDatabase {}
 class MockInto extends Mock {}

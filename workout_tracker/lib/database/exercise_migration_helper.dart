@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/exercise.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/exercise.dart';
 
 /// Helper class for migrating exercise data from version 1 to version 2
 /// 

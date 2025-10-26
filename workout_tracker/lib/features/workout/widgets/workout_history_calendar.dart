@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/mock_providers.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
+import 'package:fitly/providers/workout_providers.dart';
 
 class WorkoutHistoryCalendar extends ConsumerStatefulWidget {
   final Function(DateTime)? onDateSelected;

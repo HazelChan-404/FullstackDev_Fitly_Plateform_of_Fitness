@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/exercise.dart';
-import 'package:workout_tracker/features/workout/widgets/bodyweight_set_row.dart';
-import 'package:workout_tracker/features/workout/widgets/interval_set_row.dart';
-import 'package:workout_tracker/features/workout/screens/workout_session_screen.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/exercise.dart';
+import 'package:fitly/features/workout/widgets/bodyweight_set_row.dart';
+import 'package:fitly/features/workout/widgets/interval_set_row.dart';
+import 'package:fitly/features/workout/screens/workout_session_screen.dart';
 
 /// Test to verify all default exercises render without layout errors
 ///

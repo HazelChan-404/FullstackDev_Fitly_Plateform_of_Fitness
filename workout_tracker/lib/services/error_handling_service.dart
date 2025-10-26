@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/services/network_connectivity_service.dart';
-import 'package:workout_tracker/services/offline_request_queue.dart';
+import 'package:fitly/services/network_connectivity_service.dart';
+import 'package:fitly/services/offline_request_queue.dart';
 
 /// Error Handling Service
 ///

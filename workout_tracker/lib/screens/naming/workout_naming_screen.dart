@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/widgets/naming/workout_naming_widget.dart';
-import 'package:workout_tracker/models/workout.dart';
-import 'package:workout_tracker/models/exercise_entry.dart';
-import 'package:workout_tracker/models/exercise.dart';
-import 'package:workout_tracker/widgets/common/primary_button.dart';
-import 'package:workout_tracker/widgets/navigation/app_bar.dart';
+import 'package:fitly/widgets/naming/workout_naming_widget.dart';
+import 'package:fitly/models/workout.dart';
+import 'package:fitly/models/exercise_entry.dart';
+import 'package:fitly/models/exercise.dart';
+import 'package:fitly/widgets/common/primary_button.dart';
+import 'package:fitly/widgets/navigation/app_bar.dart';
 
 /// Workout naming screen for finalizing workout names
 class WorkoutNamingScreen extends ConsumerStatefulWidget {

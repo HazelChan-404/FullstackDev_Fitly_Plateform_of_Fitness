@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
-import 'package:workout_tracker/database/app_database.dart';
+import 'package:fitly/database/app_database.dart';
 
 /// Debug-only service to inject random historical workout data for testing
 ///

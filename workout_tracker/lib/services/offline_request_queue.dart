@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:workout_tracker/services/api_client_service.dart';
-import 'package:workout_tracker/services/network_connectivity_service.dart';
+import 'package:fitly/services/api_client_service.dart';
+import 'package:fitly/services/network_connectivity_service.dart';
 
 /// Offline Request Queue Service
 ///

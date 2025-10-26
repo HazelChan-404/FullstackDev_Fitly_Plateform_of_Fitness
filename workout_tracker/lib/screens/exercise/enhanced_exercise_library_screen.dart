@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/models/exercise.dart';
-import 'package:workout_tracker/providers/exercise_providers.dart';
-import 'package:workout_tracker/widgets/navigation/app_bar.dart';
-import 'package:workout_tracker/widgets/exercise/advanced_exercise_search_widget.dart';
-import 'package:workout_tracker/screens/exercise/exercise_detail_screen.dart';
+import 'package:fitly/models/exercise.dart';
+import 'package:fitly/providers/exercise_providers.dart';
+import 'package:fitly/widgets/navigation/app_bar.dart';
+import 'package:fitly/widgets/exercise/advanced_exercise_search_widget.dart';
+import 'package:fitly/screens/exercise/exercise_detail_screen.dart';
 
 /// Enhanced exercise library screen with advanced search and filtering
 class EnhancedExerciseLibraryScreen extends ConsumerStatefulWidget {

@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/workout.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
-import 'package:workout_tracker/features/main/models/metric_time_range.dart';
-import 'package:workout_tracker/features/main/providers/metrics_time_range_provider.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/workout.dart';
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/providers/workout_providers.dart';
+import 'package:fitly/features/main/models/metric_time_range.dart';
+import 'package:fitly/features/main/providers/metrics_time_range_provider.dart';
 
 /// Provider for workout duration graph data
 /// Returns data points for each completed workout in the selected time range

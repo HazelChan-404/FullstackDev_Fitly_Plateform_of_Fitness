@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/models/exercise.dart';
-import 'package:workout_tracker/providers/exercise_providers.dart';
-import 'package:workout_tracker/widgets/common/loading_widget.dart';
-import 'package:workout_tracker/widgets/common/error_widget.dart';
-import 'package:workout_tracker/widgets/navigation/app_bar.dart';
-import 'package:workout_tracker/widgets/exercise/exercise_card.dart';
-import 'package:workout_tracker/widgets/exercise/filter_chips.dart';
+import 'package:fitly/models/exercise.dart';
+import 'package:fitly/providers/exercise_providers.dart';
+import 'package:fitly/widgets/common/loading_widget.dart';
+import 'package:fitly/widgets/common/error_widget.dart';
+import 'package:fitly/widgets/navigation/app_bar.dart';
+import 'package:fitly/widgets/exercise/exercise_card.dart';
+import 'package:fitly/widgets/exercise/filter_chips.dart';
 
 /// Exercise library screen for browsing and searching exercises
 class ExerciseLibraryScreen extends ConsumerStatefulWidget {

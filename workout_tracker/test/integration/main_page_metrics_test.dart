@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:workout_tracker/features/main/ui/main_page.dart';
-import 'package:workout_tracker/features/main/models/workout_metrics_data.dart';
-import 'package:workout_tracker/features/main/models/metric_time_range.dart';
-import 'package:workout_tracker/features/main/providers/workout_metrics_provider.dart';
-import 'package:workout_tracker/features/main/providers/metrics_time_range_provider.dart';
-import 'package:workout_tracker/features/main/widgets/workout_metrics_card.dart';
-import 'package:workout_tracker/features/main/widgets/workout_metrics_grid.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
-import 'package:workout_tracker/services/statistics_service.dart';
+import 'package:fitly/features/main/ui/main_page.dart';
+import 'package:fitly/features/main/models/workout_metrics_data.dart';
+import 'package:fitly/features/main/models/metric_time_range.dart';
+import 'package:fitly/features/main/providers/workout_metrics_provider.dart';
+import 'package:fitly/features/main/providers/metrics_time_range_provider.dart';
+import 'package:fitly/features/main/widgets/workout_metrics_card.dart';
+import 'package:fitly/features/main/widgets/workout_metrics_grid.dart';
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/services/statistics_service.dart';
 
 // Mock classes
 class MockStatisticsService extends Mock implements StatisticsService {}

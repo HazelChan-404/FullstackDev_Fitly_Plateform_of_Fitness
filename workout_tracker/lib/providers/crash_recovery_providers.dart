@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/services/crash_recovery_service.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/services/workout_manager.dart';
-import 'package:workout_tracker/services/statistics_service.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
-import 'package:workout_tracker/providers/statistics_providers.dart';
+import 'package:fitly/services/crash_recovery_service.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/services/workout_manager.dart';
+import 'package:fitly/services/statistics_service.dart';
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/providers/workout_providers.dart';
+import 'package:fitly/providers/statistics_providers.dart';
 
 /// Provider for CrashRecoveryService
 final crashRecoveryServiceProvider = Provider<CrashRecoveryService>((ref) {

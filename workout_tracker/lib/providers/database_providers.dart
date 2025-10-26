@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/providers/auth_providers.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/providers/auth_providers.dart';
 
 /// Provider for the AppDatabase instance
 /// This is the main database singleton

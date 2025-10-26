@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:workout_tracker/app/app.dart';
+import 'package:fitly/app/app.dart';
 
 /// Simplified UI Flow Tests for Workout Application
 /// 

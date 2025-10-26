@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
 
-import 'package:workout_tracker/lib/features/main/services/home_tab_integration_service.dart';
-import 'package:workout_tracker/lib/features/main/providers/today_progress_provider.dart';
+import 'package:fitly/lib/features/main/services/home_tab_integration_service.dart';
+import 'package:fitly/lib/features/main/providers/today_progress_provider.dart';
 
 import 'home_tab_integration_service_test.mocks.dart';
 

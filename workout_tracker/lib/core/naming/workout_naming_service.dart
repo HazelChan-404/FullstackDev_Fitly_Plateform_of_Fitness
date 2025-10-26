@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:flutter/foundation.dart';
-import 'package:workout_tracker/database/app_database.dart';
+import 'package:fitly/database/app_database.dart';
 
 /// Workout naming strategies
 enum WorkoutNamingStrategy {

@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/services/api_integration_service.dart';
-import 'package:workout_tracker/services/network_connectivity_service.dart';
-import 'package:workout_tracker/services/offline_request_queue.dart';
-import 'package:workout_tracker/services/auth_service.dart';
-import 'package:workout_tracker/database/app_database.dart';
+import 'package:fitly/services/api_integration_service.dart';
+import 'package:fitly/services/network_connectivity_service.dart';
+import 'package:fitly/services/offline_request_queue.dart';
+import 'package:fitly/services/auth_service.dart';
+import 'package:fitly/database/app_database.dart';
 
 /// Data Synchronization Service
 ///

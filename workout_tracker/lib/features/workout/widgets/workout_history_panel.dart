@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/mock_providers.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/providers/workout_providers.dart';
 
 class WorkoutHistoryPanel extends ConsumerWidget {
   final Function(dynamic)? onWorkoutTapped; // Accept both Workout and WorkoutSession

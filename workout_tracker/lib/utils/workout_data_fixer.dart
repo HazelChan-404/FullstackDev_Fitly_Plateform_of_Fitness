@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/database/daos.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/database/daos.dart';
 
 /// Utility to fix workout data with incorrect start/end times
 class WorkoutDataFixer {

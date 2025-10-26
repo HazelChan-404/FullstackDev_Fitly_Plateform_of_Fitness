@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/models/exercise.dart';
-import 'package:workout_tracker/providers/exercise_providers.dart';
-import 'package:workout_tracker/features/workout/widgets/exercise_category_selector.dart';
-import 'package:workout_tracker/features/workout/widgets/measurement_selector.dart';
+import 'package:fitly/models/exercise.dart';
+import 'package:fitly/providers/exercise_providers.dart';
+import 'package:fitly/features/workout/widgets/exercise_category_selector.dart';
+import 'package:fitly/features/workout/widgets/measurement_selector.dart';
 
 /// Custom exercise creation dialog
 /// 

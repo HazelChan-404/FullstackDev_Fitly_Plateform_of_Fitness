@@ -4,9 +4,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/services/workout_manager.dart';
-import 'package:workout_tracker/services/statistics_service.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/services/workout_manager.dart';
+import 'package:fitly/services/statistics_service.dart';
 
 /// Crash Recovery Service
 ///

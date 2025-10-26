@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/core/naming/workout_naming_service.dart';
-import 'package:workout_tracker/models/exercise_entry.dart';
-import 'package:workout_tracker/models/workout.dart';
-import 'package:workout_tracker/models/exercise.dart';
+import 'package:fitly/core/naming/workout_naming_service.dart';
+import 'package:fitly/models/exercise_entry.dart';
+import 'package:fitly/models/workout.dart';
+import 'package:fitly/models/exercise.dart';
 
 /// Workout naming widget for auto-generating and customizing workout names
 class WorkoutNamingWidget extends ConsumerStatefulWidget {

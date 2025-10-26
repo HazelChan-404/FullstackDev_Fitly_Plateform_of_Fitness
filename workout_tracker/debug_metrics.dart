@@ -1,8 +1,8 @@
 import 'dart:io';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/services/statistics_service.dart';
-import 'package:workout_tracker/features/workout/services/debug_data_generator.dart';
-import 'package:workout_tracker/features/main/models/metric_time_range.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/services/statistics_service.dart';
+import 'package:fitly/features/workout/services/debug_data_generator.dart';
+import 'package:fitly/features/main/models/metric_time_range.dart';
 
 /// Debug script to verify metrics data generation and calculation
 void main() async {

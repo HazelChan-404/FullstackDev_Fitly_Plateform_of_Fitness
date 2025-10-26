@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
-import 'package:workout_tracker/screens/workout/active_workout_screen.dart';
-import 'package:workout_tracker/models/workout.dart';
-import 'package:workout_tracker/models/exercise.dart';
+import 'package:fitly/screens/workout/active_workout_screen.dart';
+import 'package:fitly/models/workout.dart';
+import 'package:fitly/models/exercise.dart';
 
 import 'active_workout_screen_test.mocks.dart';
 

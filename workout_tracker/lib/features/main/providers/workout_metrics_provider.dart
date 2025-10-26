@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/features/main/models/workout_metrics_data.dart';
-import 'package:workout_tracker/features/main/providers/metrics_time_range_provider.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
-import 'package:workout_tracker/services/statistics_service.dart';
+import 'package:fitly/features/main/models/workout_metrics_data.dart';
+import 'package:fitly/features/main/providers/metrics_time_range_provider.dart';
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/providers/workout_providers.dart';
+import 'package:fitly/services/statistics_service.dart';
 
 /// Provider for workout metrics data
 ///

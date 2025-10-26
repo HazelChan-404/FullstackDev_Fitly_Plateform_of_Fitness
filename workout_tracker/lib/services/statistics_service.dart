@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:meta/meta.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/workout.dart';
-import 'package:workout_tracker/models/exercise_entry.dart';
-import 'package:workout_tracker/models/workout_set.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/workout.dart';
+import 'package:fitly/models/exercise_entry.dart';
+import 'package:fitly/models/workout_set.dart';
 
 /// Statistics Service
 ///

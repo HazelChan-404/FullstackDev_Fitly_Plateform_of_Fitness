@@ -4,8 +4,8 @@ import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/feedback.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/feedback.dart';
 
 /// Feedback Service
 ///

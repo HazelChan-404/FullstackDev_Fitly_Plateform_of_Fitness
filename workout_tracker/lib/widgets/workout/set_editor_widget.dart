@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' hide Column;
-import 'package:workout_tracker/database/app_database.dart';
+import 'package:fitly/database/app_database.dart';
 
 /// Set editor widget for managing exercise sets
 class SetEditorWidget extends ConsumerStatefulWidget {

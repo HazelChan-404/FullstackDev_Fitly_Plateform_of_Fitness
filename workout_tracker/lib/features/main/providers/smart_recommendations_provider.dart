@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
-import 'package:workout_tracker/models/workout.dart';
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/models/workout.dart';
 import '../models/smart_recommendation_data.dart';
 import './workout_streak_provider.dart';
 

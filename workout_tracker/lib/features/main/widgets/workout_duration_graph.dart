@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/features/main/providers/workout_duration_graph_provider.dart';
-import 'package:workout_tracker/features/main/providers/metrics_time_range_provider.dart';
-import 'package:workout_tracker/features/main/models/metric_time_range.dart';
+import 'package:fitly/features/main/providers/workout_duration_graph_provider.dart';
+import 'package:fitly/features/main/providers/metrics_time_range_provider.dart';
+import 'package:fitly/features/main/models/metric_time_range.dart';
 
 /// A bar chart showing workout duration for each workout session
 ///

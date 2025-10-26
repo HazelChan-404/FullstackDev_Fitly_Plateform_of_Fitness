@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:workout_tracker/database/app_database.dart';
+import 'package:fitly/database/app_database.dart';
 
 /// Exercise entry card for active workout
 class ExerciseEntryCard extends StatelessWidget {

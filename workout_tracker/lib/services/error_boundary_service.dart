@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/services/crash_recovery_service.dart';
+import 'package:fitly/services/crash_recovery_service.dart';
 
 /// Error Boundary Service
 ///

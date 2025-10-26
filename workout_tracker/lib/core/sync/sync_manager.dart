@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/services/auth_service.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/services/auth_service.dart';
 
 /// Data synchronization manager for offline-first functionality
 class SyncManager {

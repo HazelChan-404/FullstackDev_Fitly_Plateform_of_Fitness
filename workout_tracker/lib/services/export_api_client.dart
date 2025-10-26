@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:workout_tracker/services/api_client_service.dart';
-import 'package:workout_tracker/services/export_service.dart';
+import 'package:fitly/services/api_client_service.dart';
+import 'package:fitly/services/export_service.dart';
 
 /// Export API Client
 ///

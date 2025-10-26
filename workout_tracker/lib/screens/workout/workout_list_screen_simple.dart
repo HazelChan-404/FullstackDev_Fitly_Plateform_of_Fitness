@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:workout_tracker/providers/workout_providers_mock.dart';
-import 'package:workout_tracker/screens/workout/workout_creation_screen.dart';
-import 'package:workout_tracker/screens/exercise/exercise_stats_screen.dart';
-import 'package:workout_tracker/widgets/app_bar.dart';
-import 'package:workout_tracker/widgets/bottom_navigation.dart';
-import 'package:workout_tracker/widgets/loading_widget.dart';
-import 'package:workout_tracker/widgets/error_widget.dart';
-import 'package:workout_tracker/widgets/primary_button.dart';
+import 'package:fitly/providers/workout_providers_mock.dart';
+import 'package:fitly/screens/workout/workout_creation_screen.dart';
+import 'package:fitly/screens/exercise/exercise_stats_screen.dart';
+import 'package:fitly/widgets/app_bar.dart';
+import 'package:fitly/widgets/bottom_navigation.dart';
+import 'package:fitly/widgets/loading_widget.dart';
+import 'package:fitly/widgets/error_widget.dart';
+import 'package:fitly/widgets/primary_button.dart';
 
 /// Simple workout list screen that works with mock providers
 class WorkoutListScreen extends ConsumerWidget {

@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/core/sync/sync_manager.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/core/sync/sync_manager.dart';
 
 /// Auto-save manager for active workouts
 class AutoSaveManager {

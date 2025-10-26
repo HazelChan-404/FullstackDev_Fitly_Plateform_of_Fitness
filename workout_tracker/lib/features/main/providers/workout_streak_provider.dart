@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
-import 'package:workout_tracker/models/workout.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/models/workout.dart';
 
 /// Provider for workout streak statistics
 /// Calculates current streak, longest streak, and monthly workout count

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:workout_tracker/app/providers/exercise_provider.dart';
+import 'package:fitly/app/providers/exercise_provider.dart';
 
 // Mock classes for testing
 class MockDio extends Mock implements Dio {}

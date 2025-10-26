@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/services/workout_manager.dart';
-import 'package:workout_tracker/models/exercise.dart' as exercise_model;
+import 'package:fitly/providers/workout_providers.dart';
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/services/workout_manager.dart';
+import 'package:fitly/models/exercise.dart' as exercise_model;
 
 class WorkoutCalendarSection extends ConsumerStatefulWidget {
   const WorkoutCalendarSection({super.key});

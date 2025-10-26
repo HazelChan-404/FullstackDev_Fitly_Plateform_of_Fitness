@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/core/timer/rest_timer_service.dart';
+import 'package:fitly/core/timer/rest_timer_service.dart';
 
 /// Enhanced rest timer widget with comprehensive controls
 class EnhancedRestTimerWidget extends ConsumerStatefulWidget {

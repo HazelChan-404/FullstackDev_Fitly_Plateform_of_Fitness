@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 
-import 'package:workout_tracker/lib/features/main/widgets/shared/interactive_card.dart';
+import 'package:fitly/lib/features/main/widgets/shared/interactive_card.dart';
 
 void main() {
   group('InteractiveCard Widget Tests', () {

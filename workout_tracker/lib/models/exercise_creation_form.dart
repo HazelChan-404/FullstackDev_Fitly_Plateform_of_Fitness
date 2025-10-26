@@ -1,4 +1,4 @@
-import 'package:workout_tracker/models/exercise.dart';
+import 'package:fitly/models/exercise.dart';
 
 /// Exercise creation form model with validation
 /// 

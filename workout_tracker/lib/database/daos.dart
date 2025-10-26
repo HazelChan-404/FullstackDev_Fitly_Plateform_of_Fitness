@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/user.dart';
-import 'package:workout_tracker/models/user_preferences.dart';
-import 'package:workout_tracker/models/exercise.dart' as exercise_model;
-import 'package:workout_tracker/models/workout.dart';
-import 'package:workout_tracker/models/exercise_entry.dart';
-import 'package:workout_tracker/models/workout_set.dart';
-import 'package:workout_tracker/models/feedback.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/user.dart';
+import 'package:fitly/models/user_preferences.dart';
+import 'package:fitly/models/exercise.dart' as exercise_model;
+import 'package:fitly/models/workout.dart';
+import 'package:fitly/models/exercise_entry.dart';
+import 'package:fitly/models/workout_set.dart';
+import 'package:fitly/models/feedback.dart';
 
 part 'daos.g.dart';
 

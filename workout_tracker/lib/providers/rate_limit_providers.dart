@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:workout_tracker/services/feedback_service.dart';
-import 'package:workout_tracker/providers/feedback_providers.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
-import 'package:workout_tracker/providers/auth_providers.dart';
+import 'package:fitly/services/feedback_service.dart';
+import 'package:fitly/providers/feedback_providers.dart';
+import 'package:fitly/providers/workout_providers.dart';
+import 'package:fitly/providers/auth_providers.dart';
 
 /// Enhanced rate limiting provider for feedback submissions
 ///

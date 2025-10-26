@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/services/exercise_library.dart';
-import 'package:workout_tracker/widgets/exercise/exercise_card.dart';
+import 'package:fitly/services/exercise_library.dart';
+import 'package:fitly/widgets/exercise/exercise_card.dart';
 
 /// Advanced exercise search and filter widget
 class AdvancedExerciseSearchWidget extends ConsumerStatefulWidget {

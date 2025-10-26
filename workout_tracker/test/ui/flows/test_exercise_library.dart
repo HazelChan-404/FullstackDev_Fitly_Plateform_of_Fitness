@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:workout_tracker/main.dart';
+import 'package:fitly/main.dart';
 
 /// Integration test for exercise library browsing and management
 ///

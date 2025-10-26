@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:workout_tracker/features/main/widgets/workout_metric_tile.dart';
+import 'package:fitly/features/main/widgets/workout_metric_tile.dart';
 
 void main() {
   group('WorkoutMetricTile', () {

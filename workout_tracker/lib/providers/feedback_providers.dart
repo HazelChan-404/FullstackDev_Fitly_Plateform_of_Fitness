@@ -1,10 +1,10 @@
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/services/feedback_service.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/feedback.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
+import 'package:fitly/services/feedback_service.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/feedback.dart';
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/providers/workout_providers.dart';
 
 /// Provider for FeedbackService
 final feedbackServiceProvider = Provider<FeedbackService>((ref) {

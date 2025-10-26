@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:workout_tracker/models/exercise.dart';
+import 'package:fitly/models/exercise.dart';
 
 /// Exercise card widget for displaying exercise information
 class ExerciseCard extends StatelessWidget {

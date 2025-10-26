@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:workout_tracker/features/workout/widgets/exercise_search_dialog.dart';
-import 'package:workout_tracker/models/exercise.dart';
-import 'package:workout_tracker/features/workout/providers/exercise_provider.dart';
+import 'package:fitly/features/workout/widgets/exercise_search_dialog.dart';
+import 'package:fitly/models/exercise.dart';
+import 'package:fitly/features/workout/providers/exercise_provider.dart';
 
 // Mock classes
 class MockExerciseProvider extends Mock implements ExerciseProvider {}

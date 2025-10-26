@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/core/timer/rest_timer_service.dart';
-import 'package:workout_tracker/providers/auth_providers.dart';
+import 'package:fitly/core/timer/rest_timer_service.dart';
+import 'package:fitly/providers/auth_providers.dart';
 
 /// Rest timer settings screen for configuring timer preferences
 class RestTimerSettingsScreen extends ConsumerStatefulWidget {

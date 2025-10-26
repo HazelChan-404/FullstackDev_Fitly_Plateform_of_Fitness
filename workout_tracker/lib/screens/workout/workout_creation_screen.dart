@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:workout_tracker/providers/exercise_providers.dart';
-import 'package:workout_tracker/providers/workout_providers_mock.dart';
-import 'package:workout_tracker/widgets/app_bar.dart';
-import 'package:workout_tracker/widgets/loading_widget.dart';
-import 'package:workout_tracker/widgets/primary_button.dart';
+import 'package:fitly/providers/exercise_providers.dart';
+import 'package:fitly/providers/workout_providers_mock.dart';
+import 'package:fitly/widgets/app_bar.dart';
+import 'package:fitly/widgets/loading_widget.dart';
+import 'package:fitly/widgets/primary_button.dart';
 
 /// Workout exercise entry model
 class WorkoutExerciseEntry {

@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
-import 'package:workout_tracker/models/workout.dart';
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/models/workout.dart';
 import '../models/training_breakdown_data.dart';
 import '../providers/metrics_time_range_provider.dart';
 import '../models/metric_time_range.dart';

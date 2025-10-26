@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/features/main/providers/workout_metrics_provider.dart';
-import 'package:workout_tracker/features/main/providers/metrics_time_range_provider.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
+import 'package:fitly/features/main/providers/workout_metrics_provider.dart';
+import 'package:fitly/features/main/providers/metrics_time_range_provider.dart';
+import 'package:fitly/providers/database_providers.dart';
 
 /// Debug script to check metrics provider
 ///

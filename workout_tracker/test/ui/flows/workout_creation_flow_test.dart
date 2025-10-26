@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:workout_tracker/main.dart';
-import 'package:workout_tracker/features/workout/screens/workout_session_screen.dart';
-import 'package:workout_tracker/features/workout/widgets/exercise_search_dialog.dart';
-import 'package:workout_tracker/models/exercise.dart';
-import 'package:workout_tracker/features/workout/providers/exercise_provider.dart';
-import 'package:workout_tracker/database/app_database.dart';
+import 'package:fitly/app/app.dart';
+import 'package:fitly/features/workout/screens/workout_session_screen.dart';
+import 'package:fitly/features/workout/widgets/exercise_search_dialog.dart';
+import 'package:fitly/features/workout/providers/exercise_provider.dart';
+import 'package:fitly/database/app_database.dart';
 
 // Mock classes
 class MockExerciseProvider extends Mock implements ExerciseProvider {}
@@ -17,38 +16,42 @@ class MockAppDatabase extends Mock implements AppDatabase {}
 void main() {
   group('Workout Creation Flow Tests', () {
     late MockExerciseProvider mockExerciseProvider;
-    late List<Exercise> mockExercises;
+    late List<ExercisesTableData> mockExercises;
 
     setUp(() {
       mockExerciseProvider = MockExerciseProvider();
       
       // Create mock exercises
       mockExercises = [
-        Exercise(
+        ExercisesTableData(
           id: 'bench-press',
           name: 'Bench Press',
           category: 'strength',
-          description: 'Compound chest exercise',
-          equipment: '["barbell", "bench"]',
-          muscleGroups: '["chest", "shoulders", "triceps"]',
-          instructions: '["Lie on bench", "Grip bar", "Lower to chest", "Press up"]',
-          images: '[]',
-          createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-          updatedAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+          exerciseType: 'strength',
+          description: 'Bench press exercise',
+          instructions: 'Lie on bench and press weight',
+          muscleGroups: ['chest', 'shoulders', 'triceps'],
+          equipment: ['barbell'],
+          isUserCreated: false,
+          userId: null,
           isActive: true,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
         ),
-        Exercise(
+        ExercisesTableData(
           id: 'squat',
           name: 'Squat',
           category: 'strength',
-          description: 'Compound leg exercise',
-          equipment: '["barbell", "squat-rack"]',
-          muscleGroups: '["quadriceps", "glutes", "hamstrings"]',
-          instructions: '["Stand with bar", "Lower down", "Stand back up"]',
-          images: '[]',
-          createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-          updatedAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+          exerciseType: 'strength',
+          description: 'Squat exercise',
+          instructions: 'Squat down and stand up',
+          muscleGroups: ['quadriceps', 'glutes', 'hamstrings'],
+          equipment: ['barbell'],
+          isUserCreated: false,
+          userId: null,
           isActive: true,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
         ),
       ];
 
@@ -56,16 +59,13 @@ void main() {
       when(() => mockExerciseProvider.exercises).thenReturn(mockExercises);
       when(() => mockExerciseProvider.isLoading).thenReturn(false);
       when(() => mockExerciseProvider.error).thenReturn(null);
-      when(() => mockExerciseProvider.searchExercises(any())).thenAnswer((_) async {});
-      when(() => mockExerciseProvider.createCustomExercise(any())).thenAnswer((_) async => true);
+      when(() => mockExerciseProvider.searchExercises(query: any(named: 'query'), category: any(named: 'category'), exerciseType: any(named: 'exerciseType'), isUserCreated: any(named: 'isUserCreated'))).thenAnswer((_) async {});
+      when(() => mockExerciseProvider.createExercise(any())).thenAnswer((_) async => true);
     });
 
     Widget createAppUnderTest() {
-      return ProviderScope(
-        overrides: [
-          exerciseProvider.overrideWithValue(mockExerciseProvider),
-        ],
-        child: const WorkoutTrackerApp(),
+      return const ProviderScope(
+        child: FitnessTrackerApp(),
       );
     }
 

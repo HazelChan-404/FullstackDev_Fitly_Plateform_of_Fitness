@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/features/main/models/metric_time_range.dart';
-import 'package:workout_tracker/features/main/providers/workout_metrics_provider.dart';
-import 'package:workout_tracker/features/main/providers/metrics_time_range_provider.dart';
-import 'package:workout_tracker/features/main/widgets/workout_metrics_grid.dart';
+import 'package:fitly/features/main/models/metric_time_range.dart';
+import 'package:fitly/features/main/providers/workout_metrics_provider.dart';
+import 'package:fitly/features/main/providers/metrics_time_range_provider.dart';
+import 'package:fitly/features/main/widgets/workout_metrics_grid.dart';
 
 /// A card widget displaying workout metrics with time range selector
 /// 

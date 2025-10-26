@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
-import 'package:workout_tracker/services/feedback_service.dart';
-import 'package:workout_tracker/database/app_database.dart';
+import 'package:fitly/services/feedback_service.dart';
+import 'package:fitly/database/app_database.dart';
 
 import 'feedback_service_test.mocks.dart';
 

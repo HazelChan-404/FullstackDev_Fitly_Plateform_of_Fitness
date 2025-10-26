@@ -8,13 +8,13 @@ import '../widgets/routine_template_panel.dart';
 import '../widgets/workout_history_calendar.dart';
 import '../widgets/workout_history_panel.dart';
 import '../widgets/workout_stats_panel.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
-import 'package:workout_tracker/features/main/providers/workout_metrics_provider.dart';
-import 'package:workout_tracker/database/app_database.dart';
+import 'package:fitly/providers/workout_providers.dart';
+import 'package:fitly/features/main/providers/workout_metrics_provider.dart';
+import 'package:fitly/database/app_database.dart';
 import '../screens/workout_details_screen.dart';
-import 'package:workout_tracker/screens/exercise_visual_test_screen.dart';
+import 'package:fitly/screens/exercise_visual_test_screen.dart';
 import '../services/debug_data_generator.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
+import 'package:fitly/providers/database_providers.dart';
 
 class WorkoutPage extends ConsumerWidget {
   const WorkoutPage({super.key});

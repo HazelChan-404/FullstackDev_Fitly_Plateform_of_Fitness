@@ -1,18 +1,18 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/models/exercise_entry.dart';
-import 'package:workout_tracker/models/workout_set.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
-import 'package:workout_tracker/widgets/common/loading_widget.dart';
-import 'package:workout_tracker/widgets/common/error_widget.dart';
-import 'package:workout_tracker/widgets/common/primary_button.dart';
-import 'package:workout_tracker/widgets/navigation/app_bar.dart';
-import 'package:workout_tracker/widgets/workout/workout_timer_widget.dart';
-import 'package:workout_tracker/widgets/timer/enhanced_rest_timer_widget.dart';
-import 'package:workout_tracker/core/timer/rest_timer_service.dart';
-import 'package:workout_tracker/widgets/workout/exercise_entry_card.dart';
-import 'package:workout_tracker/widgets/workout/set_editor_widget.dart';
+import 'package:fitly/models/exercise_entry.dart';
+import 'package:fitly/models/workout_set.dart';
+import 'package:fitly/providers/workout_providers.dart';
+import 'package:fitly/widgets/common/loading_widget.dart';
+import 'package:fitly/widgets/common/error_widget.dart';
+import 'package:fitly/widgets/common/primary_button.dart';
+import 'package:fitly/widgets/navigation/app_bar.dart';
+import 'package:fitly/widgets/workout/workout_timer_widget.dart';
+import 'package:fitly/widgets/timer/enhanced_rest_timer_widget.dart';
+import 'package:fitly/core/timer/rest_timer_service.dart';
+import 'package:fitly/widgets/workout/exercise_entry_card.dart';
+import 'package:fitly/widgets/workout/set_editor_widget.dart';
 
 /// Active workout session screen
 class ActiveWorkoutScreen extends ConsumerStatefulWidget {

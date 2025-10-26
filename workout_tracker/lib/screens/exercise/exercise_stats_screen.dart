@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:workout_tracker/providers/exercise_stats_providers_mock.dart';
-import 'package:workout_tracker/widgets/app_bar.dart';
-import 'package:workout_tracker/widgets/loading_widget.dart';
-import 'package:workout_tracker/widgets/error_widget.dart';
+import 'package:fitly/providers/exercise_stats_providers_mock.dart';
+import 'package:fitly/widgets/app_bar.dart';
+import 'package:fitly/widgets/loading_widget.dart';
+import 'package:fitly/widgets/error_widget.dart';
 
 /// Exercise statistics and trends screen
 class ExerciseStatsScreen extends ConsumerWidget {

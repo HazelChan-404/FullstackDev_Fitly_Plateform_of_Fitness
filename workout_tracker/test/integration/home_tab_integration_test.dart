@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:workout_tracker/lib/features/main/widgets/sections/today_progress_section.dart';
-import 'package:workout_tracker/lib/features/main/widgets/sections/active_streak_banner.dart';
-import 'package:workout_tracker/lib/features/main/widgets/sections/performance_trends_section.dart';
-import 'package:workout_tracker/lib/features/main/widgets/sections/training_breakdown_section.dart';
-import 'package:workout_tracker/lib/features/main/widgets/sections/smart_recommendations_section.dart';
-import 'package:workout_tracker/lib/features/main/widgets/sections/audience_specific_metrics_section.dart';
-import 'package:workout_tracker/lib/features/main/widgets/sections/recent_achievements_section.dart';
-import 'package:workout_tracker/lib/features/main/services/home_tab_integration_service.dart';
+import 'package:fitly/lib/features/main/widgets/sections/today_progress_section.dart';
+import 'package:fitly/lib/features/main/widgets/sections/active_streak_banner.dart';
+import 'package:fitly/lib/features/main/widgets/sections/performance_trends_section.dart';
+import 'package:fitly/lib/features/main/widgets/sections/training_breakdown_section.dart';
+import 'package:fitly/lib/features/main/widgets/sections/smart_recommendations_section.dart';
+import 'package:fitly/lib/features/main/widgets/sections/audience_specific_metrics_section.dart';
+import 'package:fitly/lib/features/main/widgets/sections/recent_achievements_section.dart';
+import 'package:fitly/lib/features/main/services/home_tab_integration_service.dart';
 
 void main() {
   group('Home Tab Integration Tests', () {

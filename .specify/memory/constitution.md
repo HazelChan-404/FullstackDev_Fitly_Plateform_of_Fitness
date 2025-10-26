@@ -1,50 +1,64 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Fitly Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. UI-First Development
+Focus on user interface and local app functionality first. All features must be designed around the user experience with local data storage. No cloud services or authentication required for initial development.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Local-First Architecture
+All data storage and processing happens locally on the device. The app must function fully without network connectivity. Database operations, state management, and business logic reside entirely within the Flutter application.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Test-First (NON-NEGOTIABLE)
+TDD mandatory: Widget tests written → UI approved → Tests fail → Then implement. Red-Green-Refactor cycle strictly enforced. Integration tests for critical user flows.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Platform-Specific Optimization
+Leverage Flutter's cross-platform capabilities while optimizing for iOS and Android native behaviors. Use platform channels when necessary for native functionality.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Simplicity & YAGNI
+Start simple, implement only what's needed for the current user story. Avoid over-engineering features that may never be used. Focus on core fitness tracking functionality.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technology Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### Flutter Framework
+- Use Flutter 3.x with Dart 3.x
+- Follow Flutter best practices for widget composition
+- Use Provider or Riverpod for state management
+- Implement responsive design for multiple screen sizes
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### Local Storage
+- Use SQLite for local database via drift/sembast
+- SharedPreferences for app settings
+- File system for workout data export/import
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### No Cloud Services
+- No AWS, Firebase, or other cloud providers
+- No authentication systems
+- No remote APIs or backend services
+- All functionality must work offline
+
+## Development Workflow
+
+### Feature Development
+1. Create specification using /specify command
+2. Write widget tests for UI components
+3. Implement UI with local data handling
+4. Add integration tests for user flows
+5. Manual testing on target platforms
+
+### Code Quality
+- All code must pass flutter analyze
+- Minimum 80% test coverage for UI components
+- Integration tests for all critical user journeys
+- Code review required for all changes
+
+### Quality Gates
+- flutter analyze must pass without issues
+- All tests must pass on both debug and release builds
+- Manual testing on at least one target platform
+- Performance profiling for smooth 60fps UI
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other development practices. Amendments require documentation, team approval, and migration plan. All PRs and reviews must verify compliance with these principles.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2025-10-26 | **Last Amended**: 2025-10-26

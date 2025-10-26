@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/exercise.dart' as exercise_model;
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/exercise.dart' as exercise_model;
 
 /// Exercise Library Service
 ///

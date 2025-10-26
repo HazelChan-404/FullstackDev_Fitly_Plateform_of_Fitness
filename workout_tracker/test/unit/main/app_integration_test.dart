@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/app.dart';
-import 'package:workout_tracker/services/auth_service.dart';
-import 'package:workout_tracker/services/workout_manager.dart';
-import 'package:workout_tracker/services/api_integration_service.dart';
-import 'package:workout_tracker/services/network_connectivity_service.dart';
-import 'package:workout_tracker/services/offline_request_queue.dart';
-import 'package:workout_tracker/services/error_boundary_service.dart';
+import 'package:fitly/app.dart';
+import 'package:fitly/services/auth_service.dart';
+import 'package:fitly/services/workout_manager.dart';
+import 'package:fitly/services/api_integration_service.dart';
+import 'package:fitly/services/network_connectivity_service.dart';
+import 'package:fitly/services/offline_request_queue.dart';
+import 'package:fitly/services/error_boundary_service.dart';
 
 void main() {
   group('App Integration Tests', () {

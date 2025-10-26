@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/core/firebase/firebase_auth_service.dart';
-import 'package:workout_tracker/core/firebase/auth_error_handler.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/core/firebase/firebase_auth_service.dart';
+import 'package:fitly/core/firebase/auth_error_handler.dart';
 import 'package:drift/drift.dart' as drift;
 
 /// Enhanced Authentication service for managing user login/logout

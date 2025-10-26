@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/services/workout_manager.dart';
-import 'package:workout_tracker/services/statistics_service.dart';
-import 'package:workout_tracker/services/export_service.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/providers/database_providers.dart';
+import 'package:fitly/services/workout_manager.dart';
+import 'package:fitly/services/statistics_service.dart';
+import 'package:fitly/services/export_service.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/providers/database_providers.dart';
 
 /// Provider for WorkoutManager service
 final workoutManagerProvider = Provider<WorkoutManager>((ref) {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:workout_tracker/database/app_database.dart';
+import 'package:fitly/database/app_database.dart';
 
 void main() {
   group('Workout Model Tests', () {

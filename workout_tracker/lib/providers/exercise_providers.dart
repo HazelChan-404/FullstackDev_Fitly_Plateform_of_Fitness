@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/services/exercise_library.dart' as exercise_lib;
-import 'package:workout_tracker/services/statistics_service.dart' as stats;
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/exercise.dart' as exercise_model;
-import 'package:workout_tracker/providers/database_providers.dart';
-import 'package:workout_tracker/providers/workout_providers.dart';
+import 'package:fitly/services/exercise_library.dart' as exercise_lib;
+import 'package:fitly/services/statistics_service.dart' as stats;
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/exercise.dart' as exercise_model;
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/providers/workout_providers.dart';
 
 /// Provider for ExerciseLibraryService
 final exerciseLibraryServiceProvider = Provider<exercise_lib.ExerciseLibraryService>((ref) {

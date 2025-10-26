@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/models/exercise.dart';
-import 'package:workout_tracker/features/workout/widgets/create_exercise_screen.dart';
+import 'package:fitly/models/exercise.dart';
+import 'package:fitly/features/workout/widgets/create_exercise_screen.dart';
 
 /// Example widget demonstrating how to use the full-screen exercise creation screen
 class ExerciseCreationExample extends ConsumerWidget {

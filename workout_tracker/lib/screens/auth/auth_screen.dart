@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/providers/auth_providers.dart';
-import 'package:workout_tracker/widgets/common/loading_widget.dart';
-import 'package:workout_tracker/widgets/common/error_widget.dart';
-import 'package:workout_tracker/widgets/common/primary_button.dart';
+import 'package:fitly/providers/auth_providers.dart';
+import 'package:fitly/widgets/common/loading_widget.dart';
+import 'package:fitly/widgets/common/error_widget.dart';
+import 'package:fitly/widgets/common/primary_button.dart';
 
 /// Authentication screen
 class AuthScreen extends ConsumerStatefulWidget {

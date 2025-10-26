@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/app.dart';
-import 'package:workout_tracker/screens/workout/workout_list_screen.dart';
-import 'package:workout_tracker/screens/exercises/exercise_library_screen.dart';
+import 'package:fitly/app.dart';
+import 'package:fitly/screens/workout/workout_list_screen.dart';
+import 'package:fitly/screens/exercises/exercise_library_screen.dart';
 
 void main() {
   group('Memory Usage Performance Tests', () {

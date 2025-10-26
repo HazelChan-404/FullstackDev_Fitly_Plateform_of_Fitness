@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/screens/workout/workout_list_screen_simple.dart';
-import 'package:workout_tracker/screens/exercise/exercise_library_screen.dart';
-import 'package:workout_tracker/screens/stats/statistics_screen.dart';
-import 'package:workout_tracker/screens/feedback/feedback_screen.dart';
+import 'package:fitly/screens/workout/workout_list_screen_simple.dart';
+import 'package:fitly/screens/exercise/exercise_library_screen.dart';
+import 'package:fitly/screens/stats/statistics_screen.dart';
+import 'package:fitly/screens/feedback/feedback_screen.dart';
 
 /// Main navigation screen for the Workout Tracker app.
 class MainScreen extends ConsumerStatefulWidget {

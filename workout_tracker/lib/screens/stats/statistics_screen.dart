@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/providers/statistics_providers_mock.dart';
-import 'package:workout_tracker/widgets/common/loading_widget.dart';
-import 'package:workout_tracker/widgets/common/error_widget.dart';
-import 'package:workout_tracker/widgets/navigation/app_bar.dart';
-import 'package:workout_tracker/widgets/stats/stats_summary_card.dart';
-import 'package:workout_tracker/widgets/stats/workout_chart.dart';
-import 'package:workout_tracker/widgets/stats/personal_records_widget.dart';
+import 'package:fitly/providers/statistics_providers_mock.dart';
+import 'package:fitly/widgets/common/loading_widget.dart';
+import 'package:fitly/widgets/common/error_widget.dart';
+import 'package:fitly/widgets/navigation/app_bar.dart';
+import 'package:fitly/widgets/stats/stats_summary_card.dart';
+import 'package:fitly/widgets/stats/workout_chart.dart';
+import 'package:fitly/widgets/stats/personal_records_widget.dart';
 
 /// Statistics and analytics screen
 class StatisticsScreen extends ConsumerStatefulWidget {

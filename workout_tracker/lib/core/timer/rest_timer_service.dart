@@ -4,8 +4,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/models/user_preferences.dart';
-import 'package:workout_tracker/providers/auth_providers.dart';
+import 'package:fitly/models/user_preferences.dart';
+import 'package:fitly/providers/auth_providers.dart';
 
 /// Rest timer configuration
 class RestTimerConfig {

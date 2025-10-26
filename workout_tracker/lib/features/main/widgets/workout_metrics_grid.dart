@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:workout_tracker/features/main/models/workout_metrics_data.dart';
-import 'package:workout_tracker/features/main/models/metric_display_config.dart';
-import 'package:workout_tracker/features/main/widgets/workout_metric_tile.dart';
+import 'package:fitly/features/main/models/workout_metrics_data.dart';
+import 'package:fitly/features/main/models/metric_display_config.dart';
+import 'package:fitly/features/main/widgets/workout_metric_tile.dart';
 
 /// A grid widget displaying 6 workout metrics in a 2×3 layout
 /// 

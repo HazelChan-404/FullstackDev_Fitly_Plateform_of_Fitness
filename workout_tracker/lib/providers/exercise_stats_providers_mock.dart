@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:workout_tracker/providers/workout_providers_mock.dart';
+import 'package:fitly/providers/workout_providers_mock.dart';
 
 /// Exercise statistics model
 class ExerciseStats {

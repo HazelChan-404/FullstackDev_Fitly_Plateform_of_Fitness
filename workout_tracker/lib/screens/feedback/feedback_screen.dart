@@ -1,11 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/providers/feedback_providers.dart';
-import 'package:workout_tracker/services/screenshot_service.dart';
-import 'package:workout_tracker/widgets/common/error_widget.dart';
-import 'package:workout_tracker/widgets/common/primary_button.dart';
-import 'package:workout_tracker/widgets/navigation/app_bar.dart';
+import 'package:fitly/providers/feedback_providers.dart';
+import 'package:fitly/services/screenshot_service.dart';
+import 'package:fitly/widgets/common/error_widget.dart';
+import 'package:fitly/widgets/common/primary_button.dart';
+import 'package:fitly/widgets/navigation/app_bar.dart';
 
 /// Feedback submission screen
 class FeedbackScreen extends ConsumerStatefulWidget {

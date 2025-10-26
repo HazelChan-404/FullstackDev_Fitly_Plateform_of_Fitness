@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/database/daos.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/database/daos.dart';
 
 void main() {
   // Initialize Flutter test bindings for path_provider

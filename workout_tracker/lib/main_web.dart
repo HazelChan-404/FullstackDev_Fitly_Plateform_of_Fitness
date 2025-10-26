@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:workout_tracker/screens/main_screen.dart';
+import 'package:fitly/screens/main_screen.dart';
 
 /// Web-compatible main entry point for the Workout Tracker application.
 void main() {

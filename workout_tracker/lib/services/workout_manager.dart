@@ -2,11 +2,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/workout.dart';
-import 'package:workout_tracker/models/exercise_entry.dart';
-import 'package:workout_tracker/models/workout_set.dart';
-import 'package:workout_tracker/core/naming/workout_naming_service.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/workout.dart';
+import 'package:fitly/models/exercise_entry.dart';
+import 'package:fitly/models/workout_set.dart';
+import 'package:fitly/core/naming/workout_naming_service.dart';
 
 /// Workout Manager Service
 ///

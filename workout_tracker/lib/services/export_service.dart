@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:uuid/uuid.dart';
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/services/workout_manager.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/services/workout_manager.dart';
 
 /// Simplified Data Export Service
 ///
