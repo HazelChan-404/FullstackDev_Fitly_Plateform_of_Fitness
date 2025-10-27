@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:drift/drift.dart' hide Column;
-import 'package:workout_tracker/database/app_database.dart';
-import 'package:workout_tracker/models/exercise.dart' as exercise_model;
-import 'package:workout_tracker/providers/database_providers.dart';
-import 'package:workout_tracker/services/workout_manager.dart';
-import 'package:workout_tracker/features/workout/widgets/exercise_search_dialog.dart';
+import 'package:fitly/database/app_database.dart';
+import 'package:fitly/models/exercise.dart' as exercise_model;
+import 'package:fitly/providers/database_providers.dart';
+import 'package:fitly/services/workout_manager.dart';
+import 'package:fitly/features/workout/widgets/exercise_search_dialog.dart';
+import 'package:fitly/models/workout_draft_state.dart';
+import 'package:fitly/services/workout_draft_manager.dart';
+import 'package:fitly/services/optimized_workout_saver.dart';
+
+// SetStatus enum is now imported from workout_draft_state.dart
 
 class WorkoutSessionDetailScreen extends ConsumerStatefulWidget {
   final WorkoutWithDetails workoutDetails;
@@ -21,77 +25,235 @@ class WorkoutSessionDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _WorkoutSessionDetailScreenState
-    extends ConsumerState<WorkoutSessionDetailScreen> {
-  bool _isEditMode = false;
+    extends ConsumerState<WorkoutSessionDetailScreen>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+
+  // Draft system state
+  late WorkoutDraftState _originalSnapshot;
+  late WorkoutDraftState _currentDraft;
+  late WorkoutDraftManager _draftManager;
+  late OptimizedWorkoutSaver _saver;
+
+  // Legacy UI state (kept for compatibility)
   late Workout _editableWorkout;
   late List<ExerciseEntryWithSets> _editableExercises;
   late TextEditingController _nameController;
   DateTime? _editableStartTime;
   DateTime? _editableEndTime;
 
-  // Change tracking
-  final Set<String> _newExerciseIds = {};
-  final Set<String> _modifiedExerciseIds = {};
-  final Set<String> _deletedExerciseIds = {};
-  final Set<String> _newSetIds = {};
-  final Set<String> _modifiedSetIds = {};
-  final Set<String> _deletedSetIds = {};
-  bool _workoutModified = false;
+  // Animation controllers for pump effect
+  final Map<String, AnimationController> _pumpAnimations = {};
+
+  // Set status tracking (setId -> status) - now sourced from draft
+  Map<String, SetStatus> get _setStatuses => _currentDraft.setStatuses;
 
   @override
   void initState() {
     super.initState();
-    _editableWorkout = widget.workoutDetails.workout;
-    _editableExercises = List.from(widget.workoutDetails.exerciseEntries);
+
+    // Initialize draft system
+    final database = ref.read(databaseProvider);
+    _draftManager = WorkoutDraftManager(database);
+    _saver = OptimizedWorkoutSaver(database);
+
+    // Create original snapshot from database state
+    _originalSnapshot = WorkoutDraftState.fromWorkoutDetails(widget.workoutDetails);
+
+    // Start with original as current (will check for draft in async)
+    _currentDraft = _originalSnapshot;
+
+    // Initialize legacy UI state from draft
+    _editableWorkout = _currentDraft.workout;
+    _editableExercises = List.from(_currentDraft.exercises);
     _nameController = TextEditingController(text: _editableWorkout.name);
     _editableStartTime = _editableWorkout.startTime;
     _editableEndTime = _editableWorkout.endTime;
+
+    // Register lifecycle observer
+    WidgetsBinding.instance.addObserver(this);
+
+    // Load draft asynchronously and show restore dialog if found
+    _loadDraftIfExists();
   }
 
   @override
   void dispose() {
+    // Unregister lifecycle observer
+    WidgetsBinding.instance.removeObserver(this);
+
+    // Dispose draft manager (cancels pending saves)
+    _draftManager.dispose();
+
+    // Dispose UI controllers
     _nameController.dispose();
+    for (final controller in _pumpAnimations.values) {
+      controller.dispose();
+    }
+
     super.dispose();
   }
 
-  void _clearChangeTracking() {
-    _newExerciseIds.clear();
-    _modifiedExerciseIds.clear();
-    _deletedExerciseIds.clear();
-    _newSetIds.clear();
-    _modifiedSetIds.clear();
-    _deletedSetIds.clear();
-    _workoutModified = false;
-  }
-
-  void _trackSetModified(String setId) {
-    if (!setId.startsWith('temp_')) {
-      _modifiedSetIds.add(setId);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Flush draft when app goes to background
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      debugPrint('📱 App pausing - flushing draft');
+      _draftManager.flushNow(_editableWorkout.id, _currentDraft);
     }
   }
 
-  void _trackSetAdded(String setId) {
-    _newSetIds.add(setId);
-  }
+  /// Load draft from database and show restore dialog if found
+  Future<void> _loadDraftIfExists() async {
+    try {
+      final draft = await _draftManager.loadDraft(_editableWorkout.id);
 
-  void _trackSetDeleted(String setId) {
-    _newSetIds.remove(setId);
-    _modifiedSetIds.remove(setId);
-    if (!setId.startsWith('temp_')) {
-      _deletedSetIds.add(setId);
+      if (draft == null || !mounted) return;
+
+      // Show restore dialog
+      final shouldRestore = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: const Text('Restore Unsaved Changes?'),
+          content: Text(
+            'You have unsaved changes from a previous session. '
+            'Would you like to restore them?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                // Delete draft and use original
+                _draftManager.deleteDraft(_editableWorkout.id);
+                Navigator.pop(context, false);
+              },
+              child: const Text('Discard'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Restore'),
+            ),
+          ],
+        ),
+      );
+
+      if (shouldRestore == true && mounted) {
+        setState(() {
+          _currentDraft = draft;
+          _editableWorkout = draft.workout;
+          _editableExercises = List.from(draft.exercises);
+          _nameController.text = draft.workout.name;
+          _editableStartTime = draft.workout.startTime;
+          _editableEndTime = draft.workout.endTime;
+        });
+        debugPrint('✅ Draft restored');
+      }
+    } catch (e) {
+      debugPrint('❌ Error loading draft: $e');
     }
   }
 
-  void _trackExerciseAdded(String exerciseId) {
-    _newExerciseIds.add(exerciseId);
+  /// Update draft and schedule autosave
+  void _updateDraft() {
+    setState(() {
+      _currentDraft = WorkoutDraftState(
+        workout: _editableWorkout,
+        exercises: _editableExercises,
+        setStatuses: Map.from(_currentDraft.setStatuses),
+      );
+    });
+
+    // Schedule debounced save
+    _draftManager.scheduleDraftSave(_editableWorkout.id, _currentDraft);
   }
 
-  void _trackExerciseDeleted(String exerciseId) {
-    _newExerciseIds.remove(exerciseId);
-    _modifiedExerciseIds.remove(exerciseId);
-    if (!exerciseId.startsWith('temp_')) {
-      _deletedExerciseIds.add(exerciseId);
-    }
+  /// Check if there are unsaved changes
+  bool get _isDirty => _currentDraft.isDirtyComparedTo(_originalSnapshot);
+
+  // Status management
+  void _toggleSetStatus(int exerciseIndex, int setIndex) {
+    final set = _editableExercises[exerciseIndex].sets[setIndex];
+    final currentStatus = _setStatuses[set.id] ?? SetStatus.notStarted;
+
+    // Simple toggle: incomplete/in-progress → complete, complete → incomplete
+    final newStatus = (currentStatus == SetStatus.completed)
+        ? SetStatus.notStarted
+        : SetStatus.completed;
+
+    setState(() {
+      final updatedStatuses = Map<String, SetStatus>.from(_currentDraft.setStatuses);
+      updatedStatuses[set.id] = newStatus;
+
+      // Update the set's completed field
+      final updatedSet = WorkoutSetsTableData(
+        id: set.id,
+        exerciseEntryId: set.exerciseEntryId,
+        type: set.type,
+        weight: set.weight,
+        reps: set.reps,
+        duration: set.duration,
+        distance: set.distance,
+        workTime: set.workTime,
+        restTime: set.restTime,
+        perceivedExertion: set.perceivedExertion,
+        completed: newStatus.toBool(),
+        order: set.order,
+        timestamp: set.timestamp,
+        notes: set.notes,
+        createdAt: set.createdAt,
+        updatedAt: DateTime.now(),
+      );
+
+      _editableExercises[exerciseIndex].sets[setIndex] = updatedSet;
+
+      // If completing a set, mark next incomplete set in same exercise as in-progress
+      if (newStatus == SetStatus.completed) {
+        final sets = _editableExercises[exerciseIndex].sets;
+        for (int i = setIndex + 1; i < sets.length; i++) {
+          final nextSetStatus = updatedStatuses[sets[i].id] ?? SetStatus.notStarted;
+          if (nextSetStatus == SetStatus.notStarted) {
+            updatedStatuses[sets[i].id] = SetStatus.inProgress;
+            _startPumpAnimation(sets[i].id);
+            break; // Only mark the next incomplete set
+          }
+        }
+      }
+
+      // Stop animation for the current set if it was in-progress
+      if (currentStatus == SetStatus.inProgress) {
+        _stopPumpAnimation(set.id);
+      }
+
+      // Update draft with new state
+      _currentDraft = WorkoutDraftState(
+        workout: _editableWorkout,
+        exercises: _editableExercises,
+        setStatuses: updatedStatuses,
+      );
+    });
+
+    // Save draft (debounced)
+    _draftManager.scheduleDraftSave(_editableWorkout.id, _currentDraft);
+  }
+
+  void _startPumpAnimation(String setId) {
+    if (_pumpAnimations.containsKey(setId)) return;
+
+    final controller = AnimationController(
+      duration: const Duration(milliseconds: 1000),
+      vsync: this,
+    );
+
+    controller.addListener(() {
+      if (mounted) setState(() {});
+    });
+
+    controller.repeat(reverse: true);
+    _pumpAnimations[setId] = controller;
+  }
+
+  void _stopPumpAnimation(String setId) {
+    final controller = _pumpAnimations.remove(setId);
+    controller?.dispose();
   }
 
   // Validation methods
@@ -136,30 +298,121 @@ class _WorkoutSessionDetailScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _editableWorkout.name,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+    return WillPopScope(
+      onWillPop: () async {
+        if (!_isDirty) return true;
+
+        final shouldLeave = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Unsaved Changes'),
+            content: const Text('You have unsaved changes. Do you want to leave without saving?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Stay'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: TextButton.styleFrom(foregroundColor: Colors.red),
+                child: const Text('Leave'),
+              ),
+            ],
+          ),
+        );
+
+        return shouldLeave ?? false;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          titleSpacing: 0,
+          toolbarHeight: 70,
+          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+          automaticallyImplyLeading: false,
+          title: Row(
+            children: [
+              // Back button column - narrow width
+              SizedBox(
+                width: 48,
+                child: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.of(context).pop(),
+                  tooltip: 'Back',
+                ),
+              ),
+              // Title column - takes remaining space
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: TextField(
+                    controller: _nameController,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                    decoration: const InputDecoration(
+                      hintText: 'Workout Name',
+                      border: InputBorder.none,
+                      isDense: false,
+                      contentPadding: EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onChanged: (value) {
+                      // Update workout name in editable state
+                      setState(() {
+                        _editableWorkout = WorkoutsTableData(
+                          id: _editableWorkout.id,
+                          userId: _editableWorkout.userId,
+                          name: value.trim(),
+                          startTime: _editableWorkout.startTime,
+                          endTime: _editableWorkout.endTime,
+                          status: _editableWorkout.status,
+                          notes: _editableWorkout.notes,
+                          totalVolume: _editableWorkout.totalVolume,
+                          totalExercises: _editableWorkout.totalExercises,
+                          totalSets: _editableWorkout.totalSets,
+                          duration: _editableWorkout.duration,
+                          createdAt: _editableWorkout.createdAt,
+                          updatedAt: DateTime.now(),
+                        );
+                      });
+                      _updateDraft();
+                    },
+                    onSubmitted: (value) {
+                      FocusScope.of(context).unfocus();
+                    },
+                    onTapOutside: (event) {
+                      FocusScope.of(context).unfocus();
+                    },
+                  ),
+                ),
+              ),
+              // Save button column - narrow width
+              if (_isDirty)
+                SizedBox(
+                  width: 48,
+                  child: IconButton(
+                    icon: const Icon(Icons.save),
+                    onPressed: _saveWorkout,
+                    tooltip: 'Save Changes',
+                  ),
+                ),
+              // Discard button column - narrow width
+              if (_isDirty)
+                SizedBox(
+                  width: 48,
+                  child: IconButton(
+                    icon: const Icon(Icons.cancel),
+                    onPressed: _handleCancel,
+                    tooltip: 'Discard Changes',
+                  ),
+                ),
+              // Spacer for consistency when buttons are hidden
+              if (!_isDirty)
+                const SizedBox(width: 96), // 48 + 48 for button widths
+            ],
           ),
         ),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        actions: [
-          if (!_isEditMode)
-            IconButton(
-              icon: const Icon(Icons.edit),
-              onPressed: () {
-                setState(() {
-                  _isEditMode = true;
-                  _clearChangeTracking();
-                });
-              },
-              tooltip: 'Edit Workout',
-            ),
-        ],
-      ),
       body: Column(
         children: [
           // Workout Header
@@ -186,19 +439,17 @@ class _WorkoutSessionDetailScreenState
                               fontWeight: FontWeight.bold,
                             ),
                       ),
-                      if (_isEditMode) ...[
-                        const Spacer(),
-                        IconButton.filled(
-                          icon: const Icon(Icons.add, size: 20),
-                          onPressed: _addExercise,
-                          style: IconButton.styleFrom(
-                            backgroundColor: Colors.green.shade600,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(36, 36),
-                          ),
-                          tooltip: 'Add Exercise',
+                      const Spacer(),
+                      IconButton.filled(
+                        icon: const Icon(Icons.add, size: 20),
+                        onPressed: _addExercise,
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.green.shade600,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(36, 36),
                         ),
-                      ],
+                        tooltip: 'Add Exercise',
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -211,51 +462,8 @@ class _WorkoutSessionDetailScreenState
               ),
             ),
           ),
-
-          // Edit Mode Actions
-          if (_isEditMode)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
-              ),
-              child: SafeArea(
-                top: false,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: _handleCancel,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.grey,
-                          minimumSize: const Size.fromHeight(48),
-                        ),
-                        child: const Text('Cancel'),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: _saveChanges,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.green.shade600,
-                          minimumSize: const Size.fromHeight(48),
-                        ),
-                        child: const Text('Save Changes'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
         ],
+      ),
       ),
     );
   }
@@ -281,52 +489,12 @@ class _WorkoutSessionDetailScreenState
           ),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          if (_isEditMode)
-            TextField(
-              controller: _nameController,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-              decoration: const InputDecoration(
-                labelText: 'Session',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (value) {
-                // Track modification without calling setState
-                _workoutModified = true;
-              },
-              onTapOutside: (event) {
-                // Auto-save when clicking outside
-                FocusScope.of(context).unfocus();
-                if (_workoutModified && _nameController.text.trim().isNotEmpty) {
-                  _autoSaveWorkoutName();
-                }
-              },
-              onEditingComplete: () {
-                // Auto-save when pressing enter/done
-                FocusScope.of(context).unfocus();
-                if (_workoutModified && _nameController.text.trim().isNotEmpty) {
-                  _autoSaveWorkoutName();
-                }
-              },
-            )
-          else
-            Text(
-              _editableWorkout.name,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Date (left, aligned left)
-              Expanded(
-                child: _isEditMode
+          // Date (left, aligned left)
+          Expanded(
+                child: true
                     ? InkWell(
                         onTap: () => _pickDate(),
                         child: Container(
@@ -374,7 +542,7 @@ class _WorkoutSessionDetailScreenState
               ),
               const SizedBox(width: 16),
               // Duration (right, aligned right)
-              _isEditMode
+              true
                   ? InkWell(
                       onTap: () => _pickDuration(durationMinutes),
                       child: Container(
@@ -419,8 +587,6 @@ class _WorkoutSessionDetailScreenState
                         ),
                       ],
                     ),
-            ],
-          ),
         ],
       ),
     );
@@ -436,98 +602,128 @@ class _WorkoutSessionDetailScreenState
         final typeColor = exerciseType.color;
         final typeIcon = exerciseType.icon;
 
-        return Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: typeColor.withOpacity(0.3),
-              width: 2,
+        return Dismissible(
+          key: Key(exerciseWithSets.entry.id),
+          direction: DismissDirection.endToStart,
+          background: Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: Colors.red,
+              borderRadius: BorderRadius.circular(12),
             ),
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 20),
+            child: const Icon(Icons.delete, color: Colors.white, size: 32),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Exercise Header
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      typeColor.withOpacity(0.15),
-                      typeColor.withOpacity(0.05),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+          confirmDismiss: (direction) async {
+            return await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('Remove Exercise'),
+                content: Text('Remove $exerciseName from workout?'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const Text('Cancel'),
                   ),
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(10),
-                    topRight: Radius.circular(10),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    style: TextButton.styleFrom(foregroundColor: Colors.red),
+                    child: const Text('Remove'),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: typeColor.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Icon(
-                        typeIcon,
-                        size: 18,
-                        color: typeColor.withOpacity(0.8),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            exerciseName,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                          Text(
-                            exerciseType.displayName,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: typeColor.withOpacity(0.8),
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (_isEditMode)
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.red),
-                        onPressed: () => _removeExercise(index),
-                        tooltip: 'Remove Exercise',
-                      ),
-                  ],
-                ),
+                ],
               ),
-              // Sets Table
-              _buildSetsTable(index, exerciseWithSets, exerciseType),
-              // Add Set Button (Edit Mode)
-              if (_isEditMode)
-                Padding(
+            );
+          },
+          onDismissed: (direction) => _removeExercise(index),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: typeColor.withOpacity(0.3),
+                width: 2,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Exercise Header - KEPT EXISTING ROW WITH EXERCISE NAME AND ICON
+                Container(
                   padding: const EdgeInsets.all(8),
-                  child: OutlinedButton.icon(
-                    onPressed: () => _addSet(index),
-                    icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Add Set', style: TextStyle(fontSize: 13)),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: typeColor,
-                      side: BorderSide(color: typeColor.withOpacity(0.5)),
-                      minimumSize: const Size.fromHeight(36),
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        typeColor.withOpacity(0.15),
+                        typeColor.withOpacity(0.05),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(10),
+                      topRight: Radius.circular(10),
                     ),
                   ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: typeColor.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Icon(
+                          typeIcon,
+                          size: 18,
+                          color: typeColor.withOpacity(0.8),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              exerciseName,
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                            Text(
+                              exerciseType.displayName,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: typeColor.withOpacity(0.8),
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-            ],
+                // Sets Table - STANDARDIZED 5-COLUMN LAYOUT
+                _buildSetsTable(index, exerciseWithSets, exerciseType),
+                // Add Set Button (Edit Mode)
+                if (true)
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: OutlinedButton.icon(
+                      onPressed: () => _addSet(index),
+                      icon: const Icon(Icons.add, size: 16),
+                      label: const Text('Add Set', style: TextStyle(fontSize: 13)),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: typeColor,
+                        side: BorderSide(color: typeColor.withOpacity(0.5)),
+                        minimumSize: const Size.fromHeight(36),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -550,7 +746,7 @@ class _WorkoutSessionDetailScreenState
 
     return Column(
       children: [
-        // Table Header
+        // Table Header - STANDARDIZED 5-COLUMN HEADER
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
           decoration: BoxDecoration(
@@ -563,8 +759,46 @@ class _WorkoutSessionDetailScreenState
           ),
           child: Row(
             children: [
-              const SizedBox(width: 40), // Set number
-              ..._buildTableHeaders(exerciseType),
+              // Sets column
+              const SizedBox(width: 40),
+              // Weights column
+              Expanded(
+                flex: 2,
+                child: Text(
+                  'Weights',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 10,
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              // Reps column
+              Expanded(
+                flex: 2,
+                child: Text(
+                  'Reps',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 10,
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              // Volume column
+              Expanded(
+                flex: 2,
+                child: Text(
+                  'Volume',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 10,
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              // Status column
+              const SizedBox(width: 50),
             ],
           ),
         ),
@@ -577,44 +811,6 @@ class _WorkoutSessionDetailScreenState
         }),
       ],
     );
-  }
-
-  List<Widget> _buildTableHeaders(exercise_model.ExerciseType exerciseType) {
-    final headerStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-          fontWeight: FontWeight.bold,
-          fontSize: 10,
-        );
-
-    switch (exerciseType) {
-      case exercise_model.ExerciseType.cardio:
-        return [
-          Expanded(
-            flex: 2,
-            child: Text('Data', style: headerStyle, textAlign: TextAlign.left),
-          ),
-          Expanded(
-            child: Text('Duration', style: headerStyle, textAlign: TextAlign.right),
-          ),
-        ];
-      case exercise_model.ExerciseType.bodyweight:
-        return [
-          Expanded(
-            flex: 2,
-            child: Text('Reps', style: headerStyle, textAlign: TextAlign.left),
-          ),
-        ];
-      case exercise_model.ExerciseType.strength:
-      default:
-        return [
-          Expanded(
-            flex: 2,
-            child: Text('Weight x Reps', style: headerStyle, textAlign: TextAlign.left),
-          ),
-          Expanded(
-            child: Text('Volume', style: headerStyle, textAlign: TextAlign.right),
-          ),
-        ];
-    }
   }
 
   Widget _buildSetRow(int exerciseIndex, int setIndex, WorkoutSet set, exercise_model.ExerciseType exerciseType, bool isLast) {
@@ -631,7 +827,7 @@ class _WorkoutSessionDetailScreenState
       ),
       child: Row(
         children: [
-          // Set Number
+          // Set Number column
           SizedBox(
             width: 40,
             child: Text(
@@ -642,13 +838,30 @@ class _WorkoutSessionDetailScreenState
               textAlign: TextAlign.center,
             ),
           ),
-          ..._buildSetFields(exerciseIndex, setIndex, set, exerciseType),
+          // Weights column - CENTERED
+          Expanded(
+            flex: 2,
+            child: _buildWeightColumn(exerciseIndex, setIndex, set, exerciseType),
+          ),
+          // Reps column - CENTERED
+          Expanded(
+            flex: 2,
+            child: _buildRepsColumn(exerciseIndex, setIndex, set, exerciseType),
+          ),
+          // Volume column - CENTERED
+          Expanded(
+            flex: 2,
+            child: _buildVolumeColumn(exerciseIndex, setIndex, set, exerciseType),
+          ),
+          const SizedBox(width: 8),
+          // Status Icon column - CENTERED
+          _buildStatusIcon(exerciseIndex, setIndex, set),
         ],
       ),
     );
 
     // Wrap in Dismissible only in edit mode
-    if (_isEditMode) {
+    if (true) {
       return Dismissible(
         key: ValueKey('set_${set.id}_${exerciseIndex}_$setIndex'),
         direction: DismissDirection.endToStart,
@@ -690,90 +903,177 @@ class _WorkoutSessionDetailScreenState
     return rowContent;
   }
 
-  List<Widget> _buildSetFields(int exerciseIndex, int setIndex, WorkoutSet set, exercise_model.ExerciseType exerciseType) {
+  Widget _buildWeightColumn(int exerciseIndex, int setIndex, WorkoutSet set, exercise_model.ExerciseType exerciseType) {
     final cellStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 12);
 
     switch (exerciseType) {
       case exercise_model.ExerciseType.cardio:
-        // Convert seconds to minutes for display
-        final durationMinutes = ((set.duration ?? 0) / 60).round();
-        return [
-          Expanded(
-            flex: 2,
-            child: _isEditMode
-                ? _buildDistanceControl(exerciseIndex, setIndex, set.distance ?? 0.0)
-                : Text(
-                    '${set.distance?.toStringAsFixed(1) ?? 0} km',
-                    style: cellStyle,
-                    textAlign: TextAlign.left,
-                  ),
+        // Cardio exercises don't use weight, show "--"
+        return Center(
+          child: Text(
+            '--',
+            style: cellStyle?.copyWith(color: Colors.grey),
+            textAlign: TextAlign.center,
           ),
-          Expanded(
-            child: _isEditMode
-                ? _buildDurationControl(exerciseIndex, setIndex, durationMinutes)
-                : Text(
-                    '$durationMinutes min',
-                    style: cellStyle,
-                    textAlign: TextAlign.right,
-                  ),
-          ),
-        ];
+        );
       case exercise_model.ExerciseType.bodyweight:
-        return [
-          Expanded(
-            flex: 2,
-            child: _isEditMode
-                ? _buildRepsControl(exerciseIndex, setIndex, set.reps ?? 0)
-                : Text(
-                    '${set.reps ?? 0} reps',
-                    style: cellStyle,
-                    textAlign: TextAlign.left,
-                  ),
+        // Bodyweight exercises don't use weight, show "BW"
+        return Center(
+          child: Text(
+            'BW',
+            style: cellStyle?.copyWith(
+              color: Colors.orange.shade700,
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
           ),
-        ];
+        );
       case exercise_model.ExerciseType.strength:
       default:
-        final volume = (set.weight ?? 0) * (set.reps ?? 0);
-        return [
-          Expanded(
-            flex: 2,
-            child: _isEditMode
-                ? Row(
-                    children: [
-                      Expanded(
-                        child: _buildWeightControl(exerciseIndex, setIndex, set.weight ?? 0),
-                      ),
-                      const SizedBox(width: 4),
-                      const Text('x', style: TextStyle(fontSize: 12)),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: _buildRepsControl(exerciseIndex, setIndex, set.reps ?? 0),
-                      ),
-                    ],
-                  )
-                : Text(
-                    '${set.weight?.toStringAsFixed(1) ?? 0} kg x ${set.reps ?? 0}',
-                    style: cellStyle,
-                    textAlign: TextAlign.left,
-                  ),
-          ),
-          Expanded(
-            child: Text(
-              '${volume.toStringAsFixed(0)} kg',
-              style: cellStyle?.copyWith(
-                color: Colors.blue.shade700,
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.right,
-            ),
-          ),
-        ];
+        // Strength exercises show weight with controls
+        return Center(
+          child: true
+              ? _buildWeightControl(exerciseIndex, setIndex, set.weight ?? 0)
+              : Text(
+                  '${set.weight?.toStringAsFixed(1) ?? 0} kg',
+                  style: cellStyle,
+                  textAlign: TextAlign.center,
+                ),
+        );
     }
+  }
+
+  Widget _buildRepsColumn(int exerciseIndex, int setIndex, WorkoutSet set, exercise_model.ExerciseType exerciseType) {
+    final cellStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 12);
+
+    switch (exerciseType) {
+      case exercise_model.ExerciseType.cardio:
+        // Cardio exercises don't use reps, show "--"
+        return Center(
+          child: Text(
+            '--',
+            style: cellStyle?.copyWith(color: Colors.grey),
+            textAlign: TextAlign.center,
+          ),
+        );
+      case exercise_model.ExerciseType.bodyweight:
+      case exercise_model.ExerciseType.strength:
+      default:
+        // Strength and bodyweight exercises show reps with controls
+        return Center(
+          child: true
+              ? _buildRepsControl(exerciseIndex, setIndex, set.reps ?? 0)
+              : Text(
+                  '${set.reps ?? 0}',
+                  style: cellStyle,
+                  textAlign: TextAlign.center,
+                ),
+        );
+    }
+  }
+
+  Widget _buildVolumeColumn(int exerciseIndex, int setIndex, WorkoutSet set, exercise_model.ExerciseType exerciseType) {
+    final cellStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 12);
+
+    switch (exerciseType) {
+      case exercise_model.ExerciseType.cardio:
+        // For cardio, show distance or duration as "volume"
+        final distance = set.distance ?? 0;
+        final durationMinutes = ((set.duration ?? 0) / 60).round();
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (distance > 0)
+                Text(
+                  '${distance.toStringAsFixed(1)} km',
+                  style: cellStyle?.copyWith(
+                    color: Colors.green.shade700,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              if (durationMinutes > 0)
+                Text(
+                  '$durationMinutes min',
+                  style: cellStyle?.copyWith(
+                    color: Colors.blue.shade700,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+            ],
+          ),
+        );
+      case exercise_model.ExerciseType.bodyweight:
+        // For bodyweight, volume is just reps × 1
+        final volume = (set.reps ?? 0);
+        return Center(
+          child: Text(
+            '$volume',
+            style: cellStyle?.copyWith(
+              color: Colors.orange.shade700,
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        );
+      case exercise_model.ExerciseType.strength:
+      default:
+        // For strength, calculate volume as weight × reps
+        final volume = (set.weight ?? 0) * (set.reps ?? 0);
+        return Center(
+          child: Text(
+            '${volume.toStringAsFixed(0)} kg',
+            style: cellStyle?.copyWith(
+              color: Colors.blue.shade700,
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        );
+    }
+  }
+
+  Widget _buildStatusIcon(int exerciseIndex, int setIndex, WorkoutSet set) {
+    final status = _setStatuses[set.id] ?? SetStatus.notStarted;
+    final controller = _pumpAnimations[set.id];
+
+    // Calculate scale for pump animation
+    double scale = 1.0;
+    if (status == SetStatus.inProgress && controller != null) {
+      scale = 1.0 + (controller.value * 0.15); // Scales from 1.0 to 1.15
+    }
+
+    return GestureDetector(
+      onTap: () => _toggleSetStatus(exerciseIndex, setIndex),
+      child: Transform.scale(
+        scale: scale,
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: status.backgroundColor,
+            border: Border.all(
+              color: status.borderColor,
+              width: 2,
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            Icons.fitness_center,
+            size: 20,
+            color: status.iconColor,
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildRepsControl(int exerciseIndex, int setIndex, int currentReps) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         InkWell(
           onTap: () {
@@ -816,6 +1116,7 @@ class _WorkoutSessionDetailScreenState
   Widget _buildWeightControl(int exerciseIndex, int setIndex, double currentWeight) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         InkWell(
           onTap: () {
@@ -858,6 +1159,7 @@ class _WorkoutSessionDetailScreenState
   Widget _buildDistanceControl(int exerciseIndex, int setIndex, double currentDistance) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         InkWell(
           onTap: () {
@@ -900,6 +1202,7 @@ class _WorkoutSessionDetailScreenState
   Widget _buildDurationControl(int exerciseIndex, int setIndex, int currentMinutes) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         InkWell(
           onTap: () {
@@ -984,11 +1287,27 @@ class _WorkoutSessionDetailScreenState
           _editableEndTime = _editableStartTime!.add(duration);
         }
 
-        _workoutModified = true;
+        // Update workout with new times
+        _editableWorkout = WorkoutsTableData(
+          id: _editableWorkout.id,
+          userId: _editableWorkout.userId,
+          name: _editableWorkout.name,
+          startTime: _editableStartTime!,
+          endTime: _editableEndTime,
+          status: _editableWorkout.status,
+          notes: _editableWorkout.notes,
+          totalVolume: _editableWorkout.totalVolume,
+          totalExercises: _editableWorkout.totalExercises,
+          totalSets: _editableWorkout.totalSets,
+          duration: _editableEndTime != null && _editableStartTime != null
+              ? _editableEndTime!.difference(_editableStartTime!).inMinutes
+              : null,
+          createdAt: _editableWorkout.createdAt,
+          updatedAt: DateTime.now(),
+        );
       });
 
-      // Auto-save the date change
-      _autoSaveDateAndDuration();
+      _updateDraft();
     }
   }
 
@@ -1001,121 +1320,78 @@ class _WorkoutSessionDetailScreenState
     if (result != null && _editableStartTime != null) {
       setState(() {
         _editableEndTime = _editableStartTime!.add(Duration(minutes: result));
-        _workoutModified = true;
+
+        // Update workout with new end time
+        _editableWorkout = WorkoutsTableData(
+          id: _editableWorkout.id,
+          userId: _editableWorkout.userId,
+          name: _editableWorkout.name,
+          startTime: _editableWorkout.startTime,
+          endTime: _editableEndTime,
+          status: _editableWorkout.status,
+          notes: _editableWorkout.notes,
+          totalVolume: _editableWorkout.totalVolume,
+          totalExercises: _editableWorkout.totalExercises,
+          totalSets: _editableWorkout.totalSets,
+          duration: result,
+          createdAt: _editableWorkout.createdAt,
+          updatedAt: DateTime.now(),
+        );
       });
 
-      // Auto-save the duration change
-      _autoSaveDateAndDuration();
+      _updateDraft();
     }
   }
 
-  Future<void> _autoSaveDateAndDuration() async {
-    if (_editableStartTime == null) return;
-
-    try {
-      final database = ref.read(databaseProvider);
-      await database.workoutDao.updateWorkout(
-        _editableWorkout.id,
-        WorkoutsTableCompanion(
-          startTime: _editableStartTime != null ? Value(_editableStartTime!) : const Value.absent(),
-          endTime: _editableEndTime != null ? Value(_editableEndTime!) : const Value.absent(),
-          duration: Value(_editableEndTime != null && _editableStartTime != null
-              ? _editableEndTime!.difference(_editableStartTime!).inMinutes
-              : null),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
-
-      // Update local state
-      _editableWorkout = WorkoutsTableData(
-        id: _editableWorkout.id,
-        userId: _editableWorkout.userId,
-        name: _editableWorkout.name,
-        startTime: _editableStartTime!,  // Safe because we check for null at start of method
-        endTime: _editableEndTime,
-        status: _editableWorkout.status,
-        notes: _editableWorkout.notes,
-        totalVolume: _editableWorkout.totalVolume,
-        totalExercises: _editableWorkout.totalExercises,
-        totalSets: _editableWorkout.totalSets,
-        duration: _editableEndTime != null && _editableStartTime != null
-            ? _editableEndTime!.difference(_editableStartTime!).inMinutes
-            : null,
-        createdAt: _editableWorkout.createdAt,
-        updatedAt: DateTime.now(),
-      );
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Date/Duration saved'),
-            duration: Duration(seconds: 1),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to save date/duration: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    }
-  }
-
-  void _handleCancel() {
-    // Check if any changes were made
-    final hasChanges = _newExerciseIds.isNotEmpty ||
-                       _modifiedExerciseIds.isNotEmpty ||
-                       _deletedExerciseIds.isNotEmpty ||
-                       _newSetIds.isNotEmpty ||
-                       _modifiedSetIds.isNotEmpty ||
-                       _deletedSetIds.isNotEmpty ||
-                       _workoutModified;
-
-    if (!hasChanges) {
-      // No changes, just exit edit mode
-      setState(() {
-        _isEditMode = false;
-        _editableWorkout = widget.workoutDetails.workout;
-        _editableExercises = List.from(widget.workoutDetails.exerciseEntries);
-        _nameController.text = _editableWorkout.name;
-        _clearChangeTracking();
-      });
+  Future<void> _handleCancel() async {
+    if (!_isDirty) {
+      // No changes to discard
       return;
     }
 
     // Show confirmation dialog
-    showDialog(
+    final shouldDiscard = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Discard Changes?'),
         content: const Text('You have unsaved changes. Are you sure you want to discard them?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(context, false),
             child: const Text('Continue Editing'),
           ),
           TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              setState(() {
-                _isEditMode = false;
-                _editableWorkout = widget.workoutDetails.workout;
-                _editableExercises = List.from(widget.workoutDetails.exerciseEntries);
-                _nameController.text = _editableWorkout.name;
-                _clearChangeTracking();
-              });
-            },
+            onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('Discard'),
           ),
         ],
       ),
     );
+
+    if (shouldDiscard == true) {
+      // Cancel pending draft saves
+      _draftManager.cancelDebounce();
+
+      // Delete draft
+      await _draftManager.deleteDraft(_editableWorkout.id);
+
+      // Restore original state
+      setState(() {
+        _currentDraft = _originalSnapshot;
+        _editableWorkout = _originalSnapshot.workout;
+        _editableExercises = List.from(_originalSnapshot.exercises);
+        _nameController.text = _originalSnapshot.workout.name;
+        _editableStartTime = _originalSnapshot.workout.startTime;
+        _editableEndTime = _originalSnapshot.workout.endTime;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Changes discarded')),
+        );
+      }
+    }
   }
 
   void _addExercise() async {
@@ -1169,10 +1445,6 @@ class _WorkoutSessionDetailScreenState
       updatedAt: DateTime.now(),
     );
 
-    // Track as new
-    _trackExerciseAdded(exerciseEntryId);
-    _trackSetAdded(firstSetId);
-
     // Add to editable exercises list
     setState(() {
       _editableExercises.add(ExerciseEntryWithSets(
@@ -1180,22 +1452,18 @@ class _WorkoutSessionDetailScreenState
         sets: [defaultSet],
       ));
     });
+
+    // Update draft
+    _updateDraft();
   }
 
   void _removeExercise(int index) {
     setState(() {
-      final removedExercise = _editableExercises[index];
-
-      // Track the deleted exercise
-      _trackExerciseDeleted(removedExercise.entry.id);
-
-      // Also track all its sets as deleted
-      for (final set in removedExercise.sets) {
-        _trackSetDeleted(set.id);
-      }
-
       _editableExercises.removeAt(index);
     });
+
+    // Update draft
+    _updateDraft();
   }
 
   void _addSet(int exerciseIndex) {
@@ -1226,44 +1494,38 @@ class _WorkoutSessionDetailScreenState
       updatedAt: DateTime.now(),
     );
 
-    // Track the new set
-    _trackSetAdded(newSetId);
-
     setState(() {
       _editableExercises[exerciseIndex] = ExerciseEntryWithSets(
         entry: exerciseWithSets.entry,
         sets: [...sets, newSet],
       );
     });
+
+    // Update draft
+    _updateDraft();
   }
 
   void _removeSetAt(int exerciseIndex, int setIndex) {
     setState(() {
       final exerciseWithSets = _editableExercises[exerciseIndex];
       final newSets = List<WorkoutSet>.from(exerciseWithSets.sets);
-      final removedSet = newSets[setIndex];
-
-      // Track the deletion
-      _trackSetDeleted(removedSet.id);
-
       newSets.removeAt(setIndex);
       _editableExercises[exerciseIndex] = ExerciseEntryWithSets(
         entry: exerciseWithSets.entry,
         sets: newSets,
       );
     });
+
+    // Update draft
+    _updateDraft();
   }
 
   void _updateSetReps(int exerciseIndex, int setIndex, int newReps) {
     final exerciseWithSets = _editableExercises[exerciseIndex];
     final oldSet = exerciseWithSets.sets[setIndex];
-    final setId = oldSet.id;
 
     setState(() {
       final newSets = List<WorkoutSet>.from(exerciseWithSets.sets);
-
-      // Track the modification
-      _trackSetModified(oldSet.id);
 
       newSets[setIndex] = WorkoutSetsTableData(
         id: oldSet.id,
@@ -1289,20 +1551,15 @@ class _WorkoutSessionDetailScreenState
       );
     });
 
-    // Auto-save the set change
-    _autoSaveSet(setId, newReps: newReps);
+    _updateDraft();
   }
 
   void _updateSetWeight(int exerciseIndex, int setIndex, double newWeight) {
     final exerciseWithSets = _editableExercises[exerciseIndex];
     final oldSet = exerciseWithSets.sets[setIndex];
-    final setId = oldSet.id;
 
     setState(() {
       final newSets = List<WorkoutSet>.from(exerciseWithSets.sets);
-
-      // Track the modification
-      _trackSetModified(oldSet.id);
 
       newSets[setIndex] = WorkoutSetsTableData(
         id: oldSet.id,
@@ -1328,20 +1585,15 @@ class _WorkoutSessionDetailScreenState
       );
     });
 
-    // Auto-save the set change
-    _autoSaveSet(setId, newWeight: newWeight);
+    _updateDraft();
   }
 
   void _updateSetDistance(int exerciseIndex, int setIndex, double newDistance) {
     final exerciseWithSets = _editableExercises[exerciseIndex];
     final oldSet = exerciseWithSets.sets[setIndex];
-    final setId = oldSet.id;
 
     setState(() {
       final newSets = List<WorkoutSet>.from(exerciseWithSets.sets);
-
-      // Track the modification
-      _trackSetModified(oldSet.id);
 
       newSets[setIndex] = WorkoutSetsTableData(
         id: oldSet.id,
@@ -1367,23 +1619,18 @@ class _WorkoutSessionDetailScreenState
       );
     });
 
-    // Auto-save the set change
-    _autoSaveSet(setId, newDistance: newDistance);
+    _updateDraft();
   }
 
   void _updateSetDuration(int exerciseIndex, int setIndex, int newMinutes) {
     final exerciseWithSets = _editableExercises[exerciseIndex];
     final oldSet = exerciseWithSets.sets[setIndex];
-    final setId = oldSet.id;
 
     // Convert minutes to seconds for storage
     final newDurationSeconds = newMinutes * 60;
 
     setState(() {
       final newSets = List<WorkoutSet>.from(exerciseWithSets.sets);
-
-      // Track the modification
-      _trackSetModified(oldSet.id);
 
       newSets[setIndex] = WorkoutSetsTableData(
         id: oldSet.id,
@@ -1409,105 +1656,14 @@ class _WorkoutSessionDetailScreenState
       );
     });
 
-    // Auto-save the set change
-    _autoSaveSet(setId, newDuration: newDurationSeconds);
+    _updateDraft();
   }
 
-  Future<void> _autoSaveSet(String setId, {int? newReps, double? newWeight, double? newDistance, int? newDuration}) async {
-    // Skip temp IDs (newly added sets that haven't been saved yet)
-    if (setId.startsWith('temp_')) return;
+  /// Save workout changes with optimized diff-based writes
+  Future<void> _saveWorkout() async {
+    debugPrint('💾 Saving workout...');
 
-    try {
-      final database = ref.read(databaseProvider);
-
-      // Find the set to get current values
-      WorkoutSet? set;
-      for (final exercise in _editableExercises) {
-        try {
-          set = exercise.sets.firstWhere((s) => s.id == setId);
-          break;
-        } catch (_) {
-          // Continue searching
-        }
-      }
-
-      if (set == null) return;
-
-      // Update the set in the database
-      await database.workoutSetDao.updateWorkoutSet(
-        setId,
-        WorkoutSetsTableCompanion(
-          weight: Value(newWeight ?? set.weight),
-          reps: Value(newReps ?? set.reps),
-          distance: Value(newDistance ?? set.distance),
-          duration: Value(newDuration ?? set.duration),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
-
-      debugPrint('Auto-saved set $setId: weight=${newWeight ?? set.weight}, reps=${newReps ?? set.reps}, distance=${newDistance ?? set.distance}, duration=${newDuration ?? set.duration}');
-    } catch (e) {
-      debugPrint('Failed to auto-save set: $e');
-      // Silently fail - the user can still use "Save Changes" button
-    }
-  }
-
-  Future<void> _autoSaveWorkoutName() async {
-    if (_nameController.text.trim().isEmpty) return;
-
-    try {
-      final database = ref.read(databaseProvider);
-      await database.workoutDao.updateWorkout(
-        _editableWorkout.id,
-        WorkoutsTableCompanion(
-          name: Value(_nameController.text.trim()),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
-
-      // Update local state
-      _editableWorkout = WorkoutsTableData(
-        id: _editableWorkout.id,
-        userId: _editableWorkout.userId,
-        name: _nameController.text.trim(),
-        startTime: _editableWorkout.startTime,
-        endTime: _editableWorkout.endTime,
-        status: _editableWorkout.status,
-        notes: _editableWorkout.notes,
-        totalVolume: _editableWorkout.totalVolume,
-        totalExercises: _editableWorkout.totalExercises,
-        totalSets: _editableWorkout.totalSets,
-        duration: _editableWorkout.duration,
-        createdAt: _editableWorkout.createdAt,
-        updatedAt: DateTime.now(),
-      );
-
-      // Reset workout modified flag since we just saved
-      _workoutModified = false;
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Session name saved'),
-            duration: Duration(seconds: 1),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to save session name: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _saveChanges() async {
-    // Validate before saving
+    // Validate
     final validationError = _validateWorkoutData();
     if (validationError != null) {
       if (mounted) {
@@ -1515,270 +1671,56 @@ class _WorkoutSessionDetailScreenState
           SnackBar(
             content: Text(validationError),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
           ),
         );
       }
       return;
     }
 
-    // Show loading indicator
-    if (mounted) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => const Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
+    // Cancel debounce to prevent race condition
+    _draftManager.cancelDebounce();
 
     try {
-      final database = ref.read(databaseProvider);
+      // Save with optimized saver
+      final result = await _saver.saveWorkoutChanges(
+        workoutId: _editableWorkout.id,
+        original: _originalSnapshot,
+        draft: _currentDraft,
+      );
 
-      // Execute all operations in a transaction for atomicity
-      await database.transaction(() async {
-        // 1. Update workout if modified
-        if (_workoutModified) {
-          await database.workoutDao.updateWorkout(
-            _editableWorkout.id,
-            WorkoutsTableCompanion(
-              name: Value(_nameController.text.trim()),
-              updatedAt: Value(DateTime.now()),
-            ),
-          );
-        }
-
-        // 2. Delete removed exercises and their sets
-        for (final exerciseId in _deletedExerciseIds) {
-          // Delete sets first (foreign key constraint)
-          final sets = await database.workoutSetDao.getExerciseEntrySets(exerciseId);
-          for (final set in sets) {
-            await database.workoutSetDao.deleteWorkoutSet(set.id);
-          }
-          // Then delete exercise entry
-          await database.exerciseEntryDao.deleteExerciseEntry(exerciseId);
-        }
-
-        // 3. Delete removed sets
-        for (final setId in _deletedSetIds) {
-          if (!setId.startsWith('temp_')) {
-            await database.workoutSetDao.deleteWorkoutSet(setId);
-          }
-        }
-
-        // 4. Create new exercises
-        for (final exerciseId in _newExerciseIds) {
-          final exercise = _editableExercises.firstWhere(
-            (e) => e.entry.id == exerciseId,
-          );
-
-          // Generate a proper ID for the exercise entry
-          final newExerciseId = exerciseId.startsWith('temp_')
-              ? 'ex_${DateTime.now().millisecondsSinceEpoch}_${exercise.entry.exerciseId}'
-              : exerciseId;
-
-          await database.exerciseEntryDao.createExerciseEntry(
-            ExerciseEntriesTableCompanion.insert(
-              id: newExerciseId,
-              workoutId: _editableWorkout.id,
-              exerciseId: exercise.entry.exerciseId,
-              notes: Value(exercise.entry.notes),
-              completed: Value(exercise.entry.completed),
-              order: exercise.entry.order,
-              createdAt: DateTime.now(),
-              updatedAt: DateTime.now(),
-            ),
-          );
-
-          // Update sets to reference the new exercise ID
-          if (exerciseId.startsWith('temp_')) {
-            for (int i = 0; i < _editableExercises.length; i++) {
-              if (_editableExercises[i].entry.id == exerciseId) {
-                final updatedSets = _editableExercises[i].sets.map((set) {
-                  return WorkoutSetsTableData(
-                    id: set.id,
-                    exerciseEntryId: newExerciseId,
-                    type: set.type,
-                    weight: set.weight,
-                    reps: set.reps,
-                    duration: set.duration,
-                    distance: set.distance,
-                    workTime: set.workTime,
-                    restTime: set.restTime,
-                    perceivedExertion: set.perceivedExertion,
-                    completed: set.completed,
-                    order: set.order,
-                    timestamp: set.timestamp,
-                    notes: set.notes,
-                    createdAt: set.createdAt,
-                    updatedAt: set.updatedAt,
-                  );
-                }).toList();
-
-                _editableExercises[i] = ExerciseEntryWithSets(
-                  entry: ExerciseEntriesTableData(
-                    id: newExerciseId,
-                    workoutId: exercise.entry.workoutId,
-                    exerciseId: exercise.entry.exerciseId,
-                    notes: exercise.entry.notes,
-                    completed: exercise.entry.completed,
-                    order: exercise.entry.order,
-                    totalVolume: exercise.entry.totalVolume,
-                    totalSets: exercise.entry.totalSets,
-                    createdAt: exercise.entry.createdAt,
-                    updatedAt: exercise.entry.updatedAt,
-                  ),
-                  sets: updatedSets,
-                );
-                break;
-              }
-            }
-          }
-        }
-
-        // 5. Create new sets
-        for (final setId in _newSetIds) {
-          WorkoutSet? set;
-          for (final exercise in _editableExercises) {
-            try {
-              set = exercise.sets.firstWhere((s) => s.id == setId);
-              break;
-            } catch (_) {
-              // Continue searching
-            }
-          }
-
-          if (set != null) {
-            final newId = setId.startsWith('temp_')
-                ? 'set_${DateTime.now().millisecondsSinceEpoch}_${set.order}'
-                : setId;
-
-            await database.workoutSetDao.createWorkoutSet(
-              WorkoutSetsTableCompanion.insert(
-                id: newId,
-                exerciseEntryId: set.exerciseEntryId,
-                type: set.type,
-                weight: Value(set.weight),
-                reps: Value(set.reps),
-                duration: Value(set.duration),
-                distance: Value(set.distance),
-                workTime: Value(set.workTime),
-                restTime: Value(set.restTime),
-                perceivedExertion: Value(set.perceivedExertion),
-                completed: Value(set.completed),
-                order: set.order,
-                timestamp: DateTime.now(),
-                notes: Value(set.notes),
-                createdAt: DateTime.now(),
-                updatedAt: DateTime.now(),
-              ),
-            );
-          }
-        }
-
-        // 6. Update modified sets
-        for (final setId in _modifiedSetIds) {
-          if (setId.startsWith('temp_')) continue; // Skip temp IDs
-
-          WorkoutSet? set;
-          for (final exercise in _editableExercises) {
-            try {
-              set = exercise.sets.firstWhere((s) => s.id == setId);
-              break;
-            } catch (_) {
-              // Continue searching
-            }
-          }
-
-          if (set != null) {
-            await database.workoutSetDao.updateWorkoutSet(
-              set.id,
-              WorkoutSetsTableCompanion(
-                weight: Value(set.weight),
-                reps: Value(set.reps),
-                duration: Value(set.duration),
-                distance: Value(set.distance),
-                completed: Value(set.completed),
-                updatedAt: Value(DateTime.now()),
-              ),
-            );
-          }
-        }
-
-        // 7. Update exercise entry metadata (total volume, sets count)
-        for (final exercise in _editableExercises) {
-          if (_modifiedExerciseIds.contains(exercise.entry.id) ||
-              _newExerciseIds.contains(exercise.entry.id) ||
-              exercise.sets.any((s) => _modifiedSetIds.contains(s.id)) ||
-              exercise.sets.any((s) => _newSetIds.contains(s.id))) {
-            final completedSets = exercise.sets.where((s) => s.completed).length;
-            double totalVolume = 0;
-            for (final set in exercise.sets.where((s) => s.completed)) {
-              totalVolume += (set.weight ?? 0) * (set.reps ?? 0);
-            }
-
-            await database.exerciseEntryDao.updateExerciseEntry(
-              exercise.entry.id,
-              ExerciseEntriesTableCompanion(
-                totalSets: Value(completedSets),
-                totalVolume: Value(totalVolume),
-                updatedAt: Value(DateTime.now()),
-              ),
-            );
-          }
-        }
-      });
-
-      // Close loading dialog
-      if (mounted) Navigator.of(context).pop();
-
-      // Update the editable workout with the new name
-      if (_workoutModified) {
-        _editableWorkout = WorkoutsTableData(
-          id: _editableWorkout.id,
-          userId: _editableWorkout.userId,
-          name: _nameController.text.trim(),
-          startTime: _editableWorkout.startTime,
-          endTime: _editableWorkout.endTime,
-          status: _editableWorkout.status,
-          notes: _editableWorkout.notes,
-          totalVolume: _editableWorkout.totalVolume,
-          totalExercises: _editableWorkout.totalExercises,
-          totalSets: _editableWorkout.totalSets,
-          duration: _editableWorkout.duration,
-          createdAt: _editableWorkout.createdAt,
-          updatedAt: DateTime.now(),
-        );
+      if (!result.success) {
+        throw Exception(result.error);
       }
 
-      // Exit edit mode and clear tracking
+      debugPrint('✅ Saved: ${result.rowsAffected} rows in ${result.duration?.inMilliseconds}ms');
+
+      // Update original snapshot to current state
       setState(() {
-        _isEditMode = false;
-        _clearChangeTracking();
+        _originalSnapshot = _currentDraft;
       });
 
-      // Show success message
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Workout updated successfully'),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 2),
-          ),
-        );
-      }
-    } catch (error) {
-      // Close loading dialog
-      if (mounted) Navigator.of(context).pop();
+      // Delete draft from database
+      await _draftManager.deleteDraft(_editableWorkout.id);
 
-      // Show error message
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to save changes: ${error.toString()}'),
+            content: Text(
+              'Saved ${result.rowsAffected} changes in ${result.duration?.inMilliseconds}ms'
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e, stack) {
+      debugPrint('❌ Save failed: $e');
+      debugPrint('Stack: $stack');
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Save failed: $e'),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
           ),
         );
       }
@@ -1799,12 +1741,20 @@ class _DurationPickerDialog extends StatefulWidget {
 class _DurationPickerDialogState extends State<_DurationPickerDialog> {
   late int _hours;
   late int _minutes;
+  late TextEditingController _minutesController;
 
   @override
   void initState() {
     super.initState();
     _hours = widget.initialMinutes ~/ 60;
     _minutes = widget.initialMinutes % 60;
+    _minutesController = TextEditingController(text: _minutes.toString());
+  }
+
+  @override
+  void dispose() {
+    _minutesController.dispose();
+    super.dispose();
   }
 
   @override
@@ -1858,17 +1808,32 @@ class _DurationPickerDialogState extends State<_DurationPickerDialog> {
                         _minutes = 0;
                         _hours++;
                       }
+                      _minutesController.text = _minutes.toString();
                     }),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    width: 80,
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       border: Border.all(color: Colors.grey),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(
-                      _minutes.toString().padLeft(2, '0'),
+                    child: TextField(
+                      controller: _minutesController,
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                      decoration: const InputDecoration(
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      onChanged: (value) {
+                        final newValue = int.tryParse(value);
+                        if (newValue != null && newValue >= 0 && newValue < 60) {
+                          setState(() => _minutes = newValue);
+                        }
+                      },
                     ),
                   ),
                   IconButton(
@@ -1883,6 +1848,7 @@ class _DurationPickerDialogState extends State<_DurationPickerDialog> {
                           _minutes = 0;
                         }
                       }
+                      _minutesController.text = _minutes.toString();
                     }),
                   ),
                   const Text('minutes'),

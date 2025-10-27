@@ -331,23 +331,6 @@ class _WorkoutHistoryCalendarState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.fitness_center,
-                size: 20,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Workouts on ${_formatDate(_selectedDate!)}',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
           ..._selectedDateWorkouts.map((workout) => _buildWorkoutItem(workout)),
         ],
       ),
@@ -356,14 +339,22 @@ class _WorkoutHistoryCalendarState
 
   Widget _buildWorkoutItem(WorkoutWithDetails workout) {
     return InkWell(
-      onTap: () {
-        Navigator.of(context).push(
+      onTap: () async {
+        await Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => WorkoutSessionDetailScreen(
               workoutDetails: workout,
             ),
           ),
         );
+        // Refresh the screen after coming back
+        if (mounted) {
+          // Invalidate the workout history provider to force a refresh
+          ref.invalidate(workoutHistoryProvider);
+          setState(() {
+            // This will trigger a rebuild with fresh data
+          });
+        }
       },
       borderRadius: BorderRadius.circular(8),
       child: Container(
@@ -381,47 +372,67 @@ class _WorkoutHistoryCalendarState
           // Workout Header
           Padding(
             padding: const EdgeInsets.all(12),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.circle,
-                  size: 8,
-                  color: workout.workout.status == 'completed'
-                      ? Colors.green
-                      : workout.workout.status == 'active'
-                          ? Colors.orange
-                          : Colors.grey,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    workout.workout.name,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                ),
-                RichText(
-                  text: TextSpan(
-                    style: Theme.of(context).textTheme.bodySmall,
-                    children: [
-                      TextSpan(
-                        text: 'Duration ',
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: 11,
-                        ),
+                // Workout Name Row
+                Row(
+                  children: [
+                    Icon(
+                      Icons.circle,
+                      size: 8,
+                      color: workout.workout.status == 'completed'
+                          ? Colors.green
+                          : workout.workout.status == 'active'
+                              ? Colors.orange
+                              : Colors.grey,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        workout.workout.name,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
-                      TextSpan(
-                        text: _formatWorkoutTime(workout.workout),
-                        style: TextStyle(
-                          color: Colors.grey.shade700,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 11,
-                        ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                // Date and Duration Row
+                Row(
+                  children: [
+                    Text(
+                      _formatDate(workout.workout.startTime ?? DateTime.now()),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Colors.grey.shade600,
+                            fontSize: 11,
+                          ),
+                    ),
+                    const Spacer(),
+                    RichText(
+                      text: TextSpan(
+                        style: Theme.of(context).textTheme.bodySmall,
+                        children: [
+                          TextSpan(
+                            text: 'Duration ',
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontSize: 11,
+                            ),
+                          ),
+                          TextSpan(
+                            text: _formatWorkoutTime(workout.workout),
+                            style: TextStyle(
+                              color: Colors.grey.shade700,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -444,7 +455,7 @@ class _WorkoutHistoryCalendarState
                 children: [
                   const SizedBox(width: 30), // Icon column
                   Expanded(
-                    flex: 1,
+                    flex: 3,
                     child: Text(
                       'Exercise',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -454,14 +465,14 @@ class _WorkoutHistoryCalendarState
                     ),
                   ),
                   Expanded(
-                    flex: 2,
+                    flex: 7,
                     child: Text(
-                      'Details',
+                      'Sets x Weight x Reps = Volume',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.bold,
                             fontSize: 11,
                           ),
-                      textAlign: TextAlign.center,
+                      textAlign: TextAlign.right,
                     ),
                   ),
                 ],
@@ -475,6 +486,7 @@ class _WorkoutHistoryCalendarState
             }),
           ],
         ],
+        ),
       ),
     );
   }
@@ -523,9 +535,9 @@ class _WorkoutHistoryCalendarState
                       ),
                     ),
                     const SizedBox(width: 8),
-                    // Exercise name (1/3 of space)
+                    // Exercise name (50% of space)
                     Expanded(
-                      flex: 1,
+                      flex: 5,
                       child: Text(
                         exerciseName,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -536,14 +548,14 @@ class _WorkoutHistoryCalendarState
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    // Details (2/3 of space)
+                    // Details (50% of space)
                     Expanded(
-                      flex: 2,
+                      flex: 5,
                       child: Text(
                         _formatExerciseDetails(exerciseSets, exerciseType),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Colors.grey.shade600,
-                              fontSize: 10,
+                              fontSize: 12,
                             ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

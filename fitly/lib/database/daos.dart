@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
 import 'package:fitly/database/app_database.dart';
 import 'package:fitly/models/user.dart';
@@ -8,6 +9,7 @@ import 'package:fitly/models/workout.dart';
 import 'package:fitly/models/exercise_entry.dart';
 import 'package:fitly/models/workout_set.dart';
 import 'package:fitly/models/feedback.dart';
+import 'package:fitly/models/workout_draft.dart';
 
 part 'daos.g.dart';
 
@@ -578,6 +580,56 @@ class FeedbackDao extends DatabaseAccessor<AppDatabase> with _$FeedbackDaoMixin 
   /// Delete feedback
   Future<void> deleteFeedback(String feedbackId) {
     return (delete(feedbackTable)..where((tbl) => tbl.id.equals(feedbackId))).go();
+  }
+}
+
+/// Workout Draft Data Access Object
+/// Handles temporary storage of unsaved workout edits
+@DriftAccessor(tables: [WorkoutDraftsTable])
+class WorkoutDraftDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDraftDaoMixin {
+  WorkoutDraftDao(AppDatabase db) : super(db);
+
+  /// Get draft for a specific workout
+  Future<WorkoutDraft?> getDraft(String workoutId) {
+    return (select(workoutDraftsTable)..where((tbl) => tbl.workoutId.equals(workoutId)))
+        .getSingleOrNull();
+  }
+
+  /// Save or update draft with size validation
+  Future<void> saveDraft(String workoutId, String draftJson) {
+    // Size cap check: warn if draft is unexpectedly large
+    const maxSizeBytes = 128 * 1024; // 128 KB
+    if (draftJson.length > maxSizeBytes) {
+      debugPrint('⚠️ WARNING: Draft JSON exceeds 128KB (${draftJson.length} bytes)');
+      // Could throw or compress here, but for now just warn
+    }
+
+    final now = DateTime.now();
+
+    return into(workoutDraftsTable).insertOnConflictUpdate(
+      WorkoutDraftsTableCompanion.insert(
+        workoutId: workoutId,
+        draftJson: draftJson,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+  }
+
+  /// Delete draft after successful save or cancel
+  Future<void> deleteDraft(String workoutId) {
+    return (delete(workoutDraftsTable)..where((tbl) => tbl.workoutId.equals(workoutId))).go();
+  }
+
+  /// Get all drafts (for crash recovery listing)
+  Future<List<WorkoutDraft>> getAllDrafts() {
+    return select(workoutDraftsTable).get();
+  }
+
+  /// Clean up old drafts (older than 7 days)
+  Future<void> cleanupOldDrafts() {
+    final cutoffDate = DateTime.now().subtract(const Duration(days: 7));
+    return (delete(workoutDraftsTable)..where((tbl) => tbl.updatedAt.isSmallerThanValue(cutoffDate))).go();
   }
 }
 

@@ -30,3 +30,7 @@ mixin _$WorkoutSetDaoMixin on DatabaseAccessor<AppDatabase> {
 mixin _$FeedbackDaoMixin on DatabaseAccessor<AppDatabase> {
   $FeedbackTableTable get feedbackTable => attachedDatabase.feedbackTable;
 }
+mixin _$WorkoutDraftDaoMixin on DatabaseAccessor<AppDatabase> {
+  $WorkoutDraftsTableTable get workoutDraftsTable =>
+      attachedDatabase.workoutDraftsTable;
+}

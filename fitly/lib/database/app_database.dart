@@ -13,6 +13,7 @@ import '../models/workout.dart';
 import '../models/exercise_entry.dart';
 import '../models/workout_set.dart';
 import '../models/feedback.dart';
+import '../models/workout_draft.dart';
 
 // Import DAOs
 import 'daos.dart';
@@ -35,6 +36,7 @@ part 'app_database.g.dart';
     ExerciseEntriesTable,
     WorkoutSetsTable,
     FeedbackTable,
+    WorkoutDraftsTable,
   ],
   daos: [
     UserDao,
@@ -44,13 +46,14 @@ part 'app_database.g.dart';
     ExerciseEntryDao,
     WorkoutSetDao,
     FeedbackDao,
+    WorkoutDraftDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -77,6 +80,25 @@ class AppDatabase extends _$AppDatabase {
           // Migration from version 2 to 3 - Add 21 new exercises
           debugPrint('🔄 Running migration from v2 to v3');
           await _addNewExercisesV3();
+        }
+
+        if (from <= 3 && to >= 4) {
+          // Migration from version 3 to 4 - Add workout drafts table and performance indexes
+          debugPrint('🔄 Running migration from v3 to v4');
+          await m.createTable(workoutDraftsTable);
+          await _addPerformanceIndexes();
+        }
+
+        if (from <= 4 && to >= 5) {
+          // Migration from version 4 to 5 - Add createdAt to workout_drafts
+          debugPrint('🔄 Running migration from v4 to v5');
+          await customStatement(
+            'ALTER TABLE workout_drafts_table ADD COLUMN created_at INTEGER'
+          );
+          // Backfill with updated_at for existing drafts
+          await customStatement(
+            'UPDATE workout_drafts_table SET created_at = updated_at WHERE created_at IS NULL'
+          );
         }
       },
       beforeOpen: (OpeningDetails details) async {
@@ -1384,7 +1406,37 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
-  /// Clean up database connection
+  /// Add performance indexes for v4 migration
+  Future<void> _addPerformanceIndexes() async {
+    debugPrint('🔍 Creating performance indexes for workout operations...');
+
+    try {
+      // Index for efficient exercise entry lookups by workout and order
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_exercise_entries_workout_order '
+        'ON exercise_entries_table(workout_id, "order")'
+      );
+
+      // Index for efficient workout set lookups by exercise entry
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_workout_sets_entry_order '
+        'ON workout_sets_table(exercise_entry_id, "order")'
+      );
+
+      // Index for workout set lookups by timestamp (for chronological queries)
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_workout_sets_timestamp '
+        'ON workout_sets_table(timestamp)'
+      );
+
+      debugPrint('✅ Performance indexes created successfully');
+    } catch (e) {
+      debugPrint('❌ Error creating performance indexes: $e');
+      rethrow;
+    }
+  }
+
+/// Clean up database connection
   @override
   Future<void> close() async {
     await executor.close();
@@ -1434,3 +1486,6 @@ typedef UserPreferences = UserPreferencesTableData;
 
 /// Shorter alias for FeedbackTableData
 typedef Feedback = FeedbackTableData;
+
+/// Shorter alias for WorkoutDraftsTableData
+typedef WorkoutDraft = WorkoutDraftsTableData;
