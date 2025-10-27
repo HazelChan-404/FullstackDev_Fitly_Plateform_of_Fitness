@@ -320,7 +320,7 @@ class _WorkoutHistoryCalendarState
 
   Widget _buildCompactExerciseView() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.only(top: 16, bottom: 16),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
         borderRadius: const BorderRadius.only(
@@ -371,7 +371,7 @@ class _WorkoutHistoryCalendarState
         children: [
           // Workout Header
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -441,7 +441,7 @@ class _WorkoutHistoryCalendarState
           if (workout.exerciseEntries.isNotEmpty) ...[
             // Table Header
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
                 border: Border(
@@ -510,7 +510,7 @@ class _WorkoutHistoryCalendarState
             final typeIcon = exerciseType.icon;
 
             return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 decoration: BoxDecoration(
                   border: isLast ? null : Border(
                     bottom: BorderSide(
@@ -651,10 +651,10 @@ class _WorkoutHistoryCalendarState
     // Calculate average reps across all completed sets
     final avgReps = completedSets.isNotEmpty ? totalReps ~/ completedSets.length : 0;
 
-    // Format: 5 x 50kg x 4 = 1000kg
+    // Format: 5 x 50 x 4 = 1000
     if (weightCount > 0 && totalVolume > 0) {
       avgWeight = totalWeight / weightCount;
-      return '${completedSets.length} x ${avgWeight.toStringAsFixed(0)}kg x $avgReps = ${totalVolume.toStringAsFixed(0)}kg';
+      return '${completedSets.length} x ${avgWeight.toStringAsFixed(0)} x $avgReps = ${totalVolume.toStringAsFixed(0)}';
     }
 
     // For bodyweight exercises (no weight)

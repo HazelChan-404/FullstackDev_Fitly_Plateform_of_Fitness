@@ -41,6 +41,9 @@ class _WorkoutSessionDetailScreenState
   DateTime? _editableStartTime;
   DateTime? _editableEndTime;
 
+  // Track title field focus state
+  bool _isTitleFocused = false;
+
   // Animation controllers for pump effect
   final Map<String, AnimationController> _pumpAnimations = {};
 
@@ -331,19 +334,21 @@ class _WorkoutSessionDetailScreenState
           automaticallyImplyLeading: false,
           title: Row(
             children: [
-              // Back button column - narrow width
-              SizedBox(
-                width: 48,
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: () => Navigator.of(context).pop(),
-                  tooltip: 'Back',
-                ),
+              // Back button
+              IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => Navigator.of(context).pop(),
+                tooltip: 'Back',
               ),
-              // Title column - takes remaining space
+              // Title - takes all remaining space
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: _isTitleFocused
+                        ? Colors.grey.shade300.withOpacity(0.5)
+                        : Colors.transparent,
+                  ),
                   child: TextField(
                     controller: _nameController,
                     style: const TextStyle(
@@ -354,8 +359,14 @@ class _WorkoutSessionDetailScreenState
                     decoration: const InputDecoration(
                       hintText: 'Workout Name',
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
                       isDense: false,
-                      contentPadding: EdgeInsets.symmetric(vertical: 12),
+                      contentPadding: EdgeInsets.zero,
+                      filled: false,
+                      fillColor: Colors.transparent,
                     ),
                     onChanged: (value) {
                       // Update workout name in editable state
@@ -378,38 +389,26 @@ class _WorkoutSessionDetailScreenState
                       });
                       _updateDraft();
                     },
+                    onTap: () {
+                      setState(() {
+                        _isTitleFocused = true;
+                      });
+                    },
                     onSubmitted: (value) {
                       FocusScope.of(context).unfocus();
+                      setState(() {
+                        _isTitleFocused = false;
+                      });
                     },
                     onTapOutside: (event) {
                       FocusScope.of(context).unfocus();
+                      setState(() {
+                        _isTitleFocused = false;
+                      });
                     },
                   ),
                 ),
               ),
-              // Save button column - narrow width
-              if (_isDirty)
-                SizedBox(
-                  width: 48,
-                  child: IconButton(
-                    icon: const Icon(Icons.save),
-                    onPressed: _saveWorkout,
-                    tooltip: 'Save Changes',
-                  ),
-                ),
-              // Discard button column - narrow width
-              if (_isDirty)
-                SizedBox(
-                  width: 48,
-                  child: IconButton(
-                    icon: const Icon(Icons.cancel),
-                    onPressed: _handleCancel,
-                    tooltip: 'Discard Changes',
-                  ),
-                ),
-              // Spacer for consistency when buttons are hidden
-              if (!_isDirty)
-                const SizedBox(width: 96), // 48 + 48 for button widths
             ],
           ),
         ),
@@ -421,47 +420,80 @@ class _WorkoutSessionDetailScreenState
           // Exercises List
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.fitness_center,
-                        size: 20,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Exercises (${_editableExercises.length})',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      const Spacer(),
-                      IconButton.filled(
-                        icon: const Icon(Icons.add, size: 20),
-                        onPressed: _addExercise,
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.green.shade600,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(36, 36),
-                        ),
-                        tooltip: 'Add Exercise',
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
+                  // Exercise cards
                   ..._editableExercises.asMap().entries.map((entry) {
                     final index = entry.key;
                     final exerciseWithSets = entry.value;
                     return _buildExerciseCard(index, exerciseWithSets);
                   }),
+                  // Add Exercise button at bottom
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _addExercise,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Add Exercise'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.green.shade700,
+                      side: BorderSide(color: Colors.green.shade700.withOpacity(0.5)),
+                      minimumSize: const Size.fromHeight(48),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
+
+          // Save/Discard buttons at bottom (only show when dirty)
+          if (_isDirty)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 4,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _handleCancel,
+                        icon: const Icon(Icons.cancel),
+                        label: const Text('Discard'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.red.shade700,
+                          side: BorderSide(color: Colors.red.shade700),
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _saveWorkout,
+                        icon: const Icon(Icons.save),
+                        label: const Text('Save'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.green.shade700,
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
       ),
@@ -476,10 +508,11 @@ class _WorkoutSessionDetailScreenState
     final durationStr = duration.inHours > 0
         ? '${duration.inHours}h ${duration.inMinutes.remainder(60)}m'
         : '${duration.inMinutes}m';
+    final exerciseCount = _editableExercises.length;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
         border: Border(
@@ -492,101 +525,80 @@ class _WorkoutSessionDetailScreenState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Date (left, aligned left)
+          // Date column
           Expanded(
-                child: true
-                    ? InkWell(
-                        onTap: () => _pickDate(),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade400),
-                            borderRadius: BorderRadius.circular(8),
+            child: InkWell(
+              onTap: () => _pickDate(),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.calendar_today,
+                    size: 14,
+                    color: Colors.grey.shade600,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      _formatDate(_editableStartTime ?? DateTime.now()),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Colors.grey.shade700,
+                            fontSize: 13,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.calendar_today,
-                                size: 16,
-                                color: Colors.grey.shade600,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                _formatDate(_editableStartTime ?? DateTime.now()),
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                      color: Colors.grey.shade700,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.calendar_today,
-                            size: 16,
-                            color: Colors.grey.shade600,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            _formatDate(_editableStartTime ?? DateTime.now()),
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Colors.grey.shade700,
-                                ),
-                          ),
-                        ],
-                      ),
-              ),
-              const SizedBox(width: 16),
-              // Duration (right, aligned right)
-              true
-                  ? InkWell(
-                      onTap: () => _pickDuration(durationMinutes),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade400),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.access_time,
-                              size: 16,
-                              color: Colors.grey.shade600,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              durationStr,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: Colors.grey.shade700,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.access_time,
-                          size: 16,
-                          color: Colors.grey.shade600,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          durationStr,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Colors.grey.shade700,
-                              ),
-                        ),
-                      ],
+                      overflow: TextOverflow.ellipsis,
                     ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Duration column
+          Expanded(
+            child: InkWell(
+              onTap: () => _pickDuration(durationMinutes),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.access_time,
+                    size: 14,
+                    color: Colors.grey.shade600,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    durationStr,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.grey.shade700,
+                          fontSize: 13,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Exercise count column
+          Expanded(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Icon(
+                  Icons.fitness_center,
+                  size: 14,
+                  color: Colors.grey.shade600,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '$exerciseCount ${exerciseCount == 1 ? 'Exercise' : 'Exercises'}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Colors.grey.shade700,
+                        fontSize: 13,
+                      ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -650,9 +662,9 @@ class _WorkoutSessionDetailScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Exercise Header - KEPT EXISTING ROW WITH EXERCISE NAME AND ICON
+                // Exercise Header - Compact row with type on right
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
@@ -677,29 +689,28 @@ class _WorkoutSessionDetailScreenState
                         ),
                         child: Icon(
                           typeIcon,
-                          size: 18,
+                          size: 16,
                           color: typeColor.withOpacity(0.8),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              exerciseName,
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                            ),
-                            Text(
-                              exerciseType.displayName,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: typeColor.withOpacity(0.8),
-                                  ),
-                            ),
-                          ],
+                        child: Text(
+                          exerciseName,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
                         ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        exerciseType.displayName,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: typeColor.withOpacity(0.8),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
                       ),
                     ],
                   ),
@@ -1045,6 +1056,20 @@ class _WorkoutSessionDetailScreenState
       scale = 1.0 + (controller.value * 0.15); // Scales from 1.0 to 1.15
     }
 
+    // Select icon based on status
+    IconData iconData;
+    switch (status) {
+      case SetStatus.notStarted:
+        iconData = Icons.circle_outlined;
+        break;
+      case SetStatus.inProgress:
+        iconData = Icons.play_circle_outline;
+        break;
+      case SetStatus.completed:
+        iconData = Icons.check_circle;
+        break;
+    }
+
     return GestureDetector(
       onTap: () => _toggleSetStatus(exerciseIndex, setIndex),
       child: Transform.scale(
@@ -1061,8 +1086,8 @@ class _WorkoutSessionDetailScreenState
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
-            Icons.fitness_center,
-            size: 20,
+            iconData,
+            size: 22,
             color: status.iconColor,
           ),
         ),
@@ -1312,28 +1337,60 @@ class _WorkoutSessionDetailScreenState
   }
 
   Future<void> _pickDuration(int currentMinutes) async {
-    final result = await showDialog<int>(
+    final result = await showDialog<Map<String, TimeOfDay>>(
       context: context,
-      builder: (context) => _DurationPickerDialog(initialMinutes: currentMinutes),
+      builder: (context) => _TimePickerDialog(
+        initialStartTime: TimeOfDay.fromDateTime(_editableStartTime ?? DateTime.now()),
+        initialEndTime: _editableEndTime != null
+            ? TimeOfDay.fromDateTime(_editableEndTime!)
+            : null,
+      ),
     );
 
     if (result != null && _editableStartTime != null) {
-      setState(() {
-        _editableEndTime = _editableStartTime!.add(Duration(minutes: result));
+      final startTime = result['start']!;
+      final endTime = result['end']!;
 
-        // Update workout with new end time
+      setState(() {
+        // Update start time while keeping the date
+        _editableStartTime = DateTime(
+          _editableStartTime!.year,
+          _editableStartTime!.month,
+          _editableStartTime!.day,
+          startTime.hour,
+          startTime.minute,
+        );
+
+        // Update end time
+        _editableEndTime = DateTime(
+          _editableStartTime!.year,
+          _editableStartTime!.month,
+          _editableStartTime!.day,
+          endTime.hour,
+          endTime.minute,
+        );
+
+        // If end time is before start time, assume it's next day
+        if (_editableEndTime!.isBefore(_editableStartTime!)) {
+          _editableEndTime = _editableEndTime!.add(const Duration(days: 1));
+        }
+
+        // Calculate duration in minutes
+        final durationMinutes = _editableEndTime!.difference(_editableStartTime!).inMinutes;
+
+        // Update workout with new times
         _editableWorkout = WorkoutsTableData(
           id: _editableWorkout.id,
           userId: _editableWorkout.userId,
           name: _editableWorkout.name,
-          startTime: _editableWorkout.startTime,
+          startTime: _editableStartTime!,
           endTime: _editableEndTime,
           status: _editableWorkout.status,
           notes: _editableWorkout.notes,
           totalVolume: _editableWorkout.totalVolume,
           totalExercises: _editableWorkout.totalExercises,
           totalSets: _editableWorkout.totalSets,
-          duration: result,
+          duration: durationMinutes,
           createdAt: _editableWorkout.createdAt,
           updatedAt: DateTime.now(),
         );
@@ -1728,133 +1785,212 @@ class _WorkoutSessionDetailScreenState
   }
 }
 
-// Duration Picker Dialog
-class _DurationPickerDialog extends StatefulWidget {
-  final int initialMinutes;
+// Time Picker Dialog for Start and End Times
+class _TimePickerDialog extends StatefulWidget {
+  final TimeOfDay initialStartTime;
+  final TimeOfDay? initialEndTime;
 
-  const _DurationPickerDialog({required this.initialMinutes});
+  const _TimePickerDialog({
+    required this.initialStartTime,
+    this.initialEndTime,
+  });
 
   @override
-  State<_DurationPickerDialog> createState() => _DurationPickerDialogState();
+  State<_TimePickerDialog> createState() => _TimePickerDialogState();
 }
 
-class _DurationPickerDialogState extends State<_DurationPickerDialog> {
-  late int _hours;
-  late int _minutes;
-  late TextEditingController _minutesController;
+class _TimePickerDialogState extends State<_TimePickerDialog> {
+  late TextEditingController _startHourController;
+  late TextEditingController _startMinuteController;
+  late TextEditingController _endHourController;
+  late TextEditingController _endMinuteController;
 
   @override
   void initState() {
     super.initState();
-    _hours = widget.initialMinutes ~/ 60;
-    _minutes = widget.initialMinutes % 60;
-    _minutesController = TextEditingController(text: _minutes.toString());
+    final endTime = widget.initialEndTime ??
+        TimeOfDay(
+          hour: (widget.initialStartTime.hour + 1) % 24,
+          minute: widget.initialStartTime.minute,
+        );
+
+    _startHourController = TextEditingController(
+      text: widget.initialStartTime.hour.toString().padLeft(2, '0'),
+    );
+    _startMinuteController = TextEditingController(
+      text: widget.initialStartTime.minute.toString().padLeft(2, '0'),
+    );
+    _endHourController = TextEditingController(
+      text: endTime.hour.toString().padLeft(2, '0'),
+    );
+    _endMinuteController = TextEditingController(
+      text: endTime.minute.toString().padLeft(2, '0'),
+    );
   }
 
   @override
   void dispose() {
-    _minutesController.dispose();
+    _startHourController.dispose();
+    _startMinuteController.dispose();
+    _endHourController.dispose();
+    _endMinuteController.dispose();
     super.dispose();
+  }
+
+  int _calculateDurationMinutes() {
+    final startHour = int.tryParse(_startHourController.text) ?? 0;
+    final startMin = int.tryParse(_startMinuteController.text) ?? 0;
+    final endHour = int.tryParse(_endHourController.text) ?? 0;
+    final endMin = int.tryParse(_endMinuteController.text) ?? 0;
+
+    final startMinutes = startHour * 60 + startMin;
+    var endMinutes = endHour * 60 + endMin;
+
+    // If end is before start, assume it's next day
+    if (endMinutes <= startMinutes) {
+      endMinutes += 24 * 60;
+    }
+
+    return endMinutes - startMinutes;
+  }
+
+  String _formatDuration(int minutes) {
+    final hours = minutes ~/ 60;
+    final mins = minutes % 60;
+    if (hours > 0) {
+      return '${hours}h ${mins}m';
+    }
+    return '${mins}m';
+  }
+
+  Widget _buildTimeInput(TextEditingController controller, String hint, int maxValue) {
+    return SizedBox(
+      width: 50,
+      child: TextField(
+        controller: controller,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        decoration: InputDecoration(
+          hintText: hint,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          filled: false,
+          fillColor: Colors.transparent,
+        ),
+        onChanged: (value) {
+          final num = int.tryParse(value);
+          if (num != null && num > maxValue) {
+            controller.text = maxValue.toString().padLeft(2, '0');
+            controller.selection = TextSelection.fromPosition(
+              TextPosition(offset: controller.text.length),
+            );
+          }
+          setState(() {}); // Update duration
+        },
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final durationMinutes = _calculateDurationMinutes();
+
     return AlertDialog(
-      title: const Text('Set Duration'),
+      title: const Text('Set Session Times'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              // Hours
-              Column(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_drop_up),
-                    onPressed: () => setState(() => _hours++),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(8),
+              // Start Time Column
+              Expanded(
+                child: Column(
+                  children: [
+                    // Time input fields
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildTimeInput(_startHourController, 'HH', 23),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 4),
+                          child: Text(':', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                        ),
+                        _buildTimeInput(_startMinuteController, 'MM', 59),
+                      ],
                     ),
-                    child: Text(
-                      _hours.toString().padLeft(2, '0'),
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    const SizedBox(height: 8),
+                    // Label
+                    const Text(
+                      'Start Time',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.arrow_drop_down),
-                    onPressed: () => setState(() {
-                      if (_hours > 0) _hours--;
-                    }),
-                  ),
-                  const Text('hours'),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(width: 16),
-              const Text(':', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-              const SizedBox(width: 16),
-              // Minutes
-              Column(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_drop_up),
-                    onPressed: () => setState(() {
-                      _minutes += 5;
-                      if (_minutes >= 60) {
-                        _minutes = 0;
-                        _hours++;
-                      }
-                      _minutesController.text = _minutes.toString();
-                    }),
-                  ),
-                  Container(
-                    width: 80,
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(8),
+              // End Time Column
+              Expanded(
+                child: Column(
+                  children: [
+                    // Time input fields
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildTimeInput(_endHourController, 'HH', 23),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 4),
+                          child: Text(':', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                        ),
+                        _buildTimeInput(_endMinuteController, 'MM', 59),
+                      ],
                     ),
-                    child: TextField(
-                      controller: _minutesController,
-                      keyboardType: TextInputType.number,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                      decoration: const InputDecoration(
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: EdgeInsets.zero,
+                    const SizedBox(height: 8),
+                    // Label
+                    const Text(
+                      'End Time',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
                       ),
-                      onChanged: (value) {
-                        final newValue = int.tryParse(value);
-                        if (newValue != null && newValue >= 0 && newValue < 60) {
-                          setState(() => _minutes = newValue);
-                        }
-                      },
                     ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.arrow_drop_down),
-                    onPressed: () => setState(() {
-                      _minutes -= 5;
-                      if (_minutes < 0) {
-                        if (_hours > 0) {
-                          _minutes = 55;
-                          _hours--;
-                        } else {
-                          _minutes = 0;
-                        }
-                      }
-                      _minutesController.text = _minutes.toString();
-                    }),
-                  ),
-                  const Text('minutes'),
-                ],
+                  ],
+                ),
               ),
             ],
+          ),
+          const SizedBox(height: 20),
+          // Duration Display
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.timer_outlined, color: Colors.blue),
+                const SizedBox(width: 8),
+                Text(
+                  'Duration: ${_formatDuration(durationMinutes)}',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1865,8 +2001,15 @@ class _DurationPickerDialogState extends State<_DurationPickerDialog> {
         ),
         FilledButton(
           onPressed: () {
-            final totalMinutes = (_hours * 60) + _minutes;
-            Navigator.pop(context, totalMinutes);
+            final startHour = int.tryParse(_startHourController.text) ?? 0;
+            final startMin = int.tryParse(_startMinuteController.text) ?? 0;
+            final endHour = int.tryParse(_endHourController.text) ?? 0;
+            final endMin = int.tryParse(_endMinuteController.text) ?? 0;
+
+            Navigator.pop(context, {
+              'start': TimeOfDay(hour: startHour, minute: startMin),
+              'end': TimeOfDay(hour: endHour, minute: endMin),
+            });
           },
           child: const Text('Set'),
         ),
