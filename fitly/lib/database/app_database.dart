@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration {
@@ -99,6 +99,27 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             'UPDATE workout_drafts_table SET created_at = updated_at WHERE created_at IS NULL'
           );
+        }
+
+        if (from <= 5 && to >= 6) {
+          // Migration from version 5 to 6 - Add metric registry fields for cardio, HIIT, stretch
+          debugPrint('🔄 Running migration from v5 to v6 - Adding metric registry fields');
+
+          // Cardio-specific fields
+          await m.addColumn(workoutSetsTable, workoutSetsTable.distanceMeters);
+          await m.addColumn(workoutSetsTable, workoutSetsTable.heartRate);
+          await m.addColumn(workoutSetsTable, workoutSetsTable.powerWatts);
+          await m.addColumn(workoutSetsTable, workoutSetsTable.cadence);
+
+          // HIIT-specific fields
+          await m.addColumn(workoutSetsTable, workoutSetsTable.workSec);
+          await m.addColumn(workoutSetsTable, workoutSetsTable.restSec);
+          await m.addColumn(workoutSetsTable, workoutSetsTable.rounds);
+
+          // Stretch-specific field
+          await m.addColumn(workoutSetsTable, workoutSetsTable.holdType);
+
+          debugPrint('✅ Migration v5→v6 complete: Added 8 new nullable columns for enhanced workout tracking');
         }
       },
       beforeOpen: (OpeningDetails details) async {

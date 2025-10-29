@@ -17,6 +17,9 @@ Leverage Flutter's cross-platform capabilities while optimizing for iOS and Andr
 ### V. Simplicity & YAGNI
 Start simple, implement only what's needed for the current user story. Avoid over-engineering features that may never be used. Focus on core fitness tracking functionality.
 
+### VI. Documentation Organization (NON-NEGOTIABLE)
+All feature development documents must remain within the feature directory. No research, planning, or implementation documents should be created outside `specs/[feature-number]-[feature-name]/`. Every feature must maintain a progress tracking document showing task completion status.
+
 ## Technology Constraints
 
 ### Flutter Framework
@@ -39,11 +42,24 @@ Start simple, implement only what's needed for the current user story. Avoid ove
 ## Development Workflow
 
 ### Feature Development
-1. Create specification using /specify command
-2. Write widget tests for UI components
-3. Implement UI with local data handling
-4. Add integration tests for user flows
-5. Manual testing on target platforms
+1. Create specification using /specify command in `specs/[number]-[feature-name]/`
+2. Create progress tracking document (PROGRESS.md) listing all tasks
+3. Write widget tests for UI components
+4. Implement UI with local data handling
+5. Add integration tests for user flows
+6. Update progress document as tasks complete
+7. Manual testing on target platforms
+
+### Documentation Requirements (NON-NEGOTIABLE)
+Each feature directory must contain:
+- `spec.md` - Feature specification (created by /specify)
+- `plan.md` - Implementation plan (created by /plan)
+- `tasks.md` - Task breakdown (created by /tasks)
+- `PROGRESS.md` - Task completion tracker (updated during implementation)
+- All research documents related to the feature
+- Completion report when feature is done
+
+**Rule**: No feature-related documents outside the feature directory. All research, notes, summaries, and reports must be kept in `specs/[number]-[feature-name]/`.
 
 ### Code Quality
 - All code must pass flutter analyze
@@ -61,4 +77,12 @@ Start simple, implement only what's needed for the current user story. Avoid ove
 
 This constitution supersedes all other development practices. Amendments require documentation, team approval, and migration plan. All PRs and reviews must verify compliance with these principles.
 
-**Version**: 1.0.0 | **Ratified**: 2025-10-26 | **Last Amended**: 2025-10-26
+**Version**: 1.1.0 | **Ratified**: 2025-10-26 | **Last Amended**: 2025-10-28
+
+## Amendment History
+
+### v1.1.0 (2025-10-28)
+- Added Section VI: Documentation Organization (NON-NEGOTIABLE)
+- Added mandatory PROGRESS.md requirement
+- Enforced rule: All feature documents must stay in feature directory
+- Updated Feature Development workflow to include progress tracking

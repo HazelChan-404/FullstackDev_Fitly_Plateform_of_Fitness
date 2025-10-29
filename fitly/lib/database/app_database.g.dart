@@ -2880,6 +2880,53 @@ class $WorkoutSetsTableTable extends WorkoutSetsTable
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
       'updated_at', aliasedName, false,
       type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _distanceMetersMeta =
+      const VerificationMeta('distanceMeters');
+  @override
+  late final GeneratedColumn<double> distanceMeters = GeneratedColumn<double>(
+      'distance_meters', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _heartRateMeta =
+      const VerificationMeta('heartRate');
+  @override
+  late final GeneratedColumn<int> heartRate = GeneratedColumn<int>(
+      'heart_rate', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _powerWattsMeta =
+      const VerificationMeta('powerWatts');
+  @override
+  late final GeneratedColumn<double> powerWatts = GeneratedColumn<double>(
+      'power_watts', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _cadenceMeta =
+      const VerificationMeta('cadence');
+  @override
+  late final GeneratedColumn<int> cadence = GeneratedColumn<int>(
+      'cadence', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _workSecMeta =
+      const VerificationMeta('workSec');
+  @override
+  late final GeneratedColumn<int> workSec = GeneratedColumn<int>(
+      'work_sec', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _restSecMeta =
+      const VerificationMeta('restSec');
+  @override
+  late final GeneratedColumn<int> restSec = GeneratedColumn<int>(
+      'rest_sec', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _roundsMeta = const VerificationMeta('rounds');
+  @override
+  late final GeneratedColumn<int> rounds = GeneratedColumn<int>(
+      'rounds', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _holdTypeMeta =
+      const VerificationMeta('holdType');
+  @override
+  late final GeneratedColumn<String> holdType = GeneratedColumn<String>(
+      'hold_type', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -2897,7 +2944,15 @@ class $WorkoutSetsTableTable extends WorkoutSetsTable
         timestamp,
         notes,
         createdAt,
-        updatedAt
+        updatedAt,
+        distanceMeters,
+        heartRate,
+        powerWatts,
+        cadence,
+        workSec,
+        restSec,
+        rounds,
+        holdType
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2991,6 +3046,42 @@ class $WorkoutSetsTableTable extends WorkoutSetsTable
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('distance_meters')) {
+      context.handle(
+          _distanceMetersMeta,
+          distanceMeters.isAcceptableOrUnknown(
+              data['distance_meters']!, _distanceMetersMeta));
+    }
+    if (data.containsKey('heart_rate')) {
+      context.handle(_heartRateMeta,
+          heartRate.isAcceptableOrUnknown(data['heart_rate']!, _heartRateMeta));
+    }
+    if (data.containsKey('power_watts')) {
+      context.handle(
+          _powerWattsMeta,
+          powerWatts.isAcceptableOrUnknown(
+              data['power_watts']!, _powerWattsMeta));
+    }
+    if (data.containsKey('cadence')) {
+      context.handle(_cadenceMeta,
+          cadence.isAcceptableOrUnknown(data['cadence']!, _cadenceMeta));
+    }
+    if (data.containsKey('work_sec')) {
+      context.handle(_workSecMeta,
+          workSec.isAcceptableOrUnknown(data['work_sec']!, _workSecMeta));
+    }
+    if (data.containsKey('rest_sec')) {
+      context.handle(_restSecMeta,
+          restSec.isAcceptableOrUnknown(data['rest_sec']!, _restSecMeta));
+    }
+    if (data.containsKey('rounds')) {
+      context.handle(_roundsMeta,
+          rounds.isAcceptableOrUnknown(data['rounds']!, _roundsMeta));
+    }
+    if (data.containsKey('hold_type')) {
+      context.handle(_holdTypeMeta,
+          holdType.isAcceptableOrUnknown(data['hold_type']!, _holdTypeMeta));
+    }
     return context;
   }
 
@@ -3032,6 +3123,22 @@ class $WorkoutSetsTableTable extends WorkoutSetsTable
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      distanceMeters: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}distance_meters']),
+      heartRate: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}heart_rate']),
+      powerWatts: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}power_watts']),
+      cadence: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}cadence']),
+      workSec: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}work_sec']),
+      restSec: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}rest_sec']),
+      rounds: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}rounds']),
+      holdType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}hold_type']),
     );
   }
 
@@ -3090,6 +3197,30 @@ class WorkoutSetsTableData extends DataClass
 
   /// When this set record was last updated
   final DateTime updatedAt;
+
+  /// Cardio-specific: Distance in base unit (meters internally, displayed as km/mi)
+  final double? distanceMeters;
+
+  /// Cardio-specific: Heart rate in BPM (valid range: 40-220)
+  final int? heartRate;
+
+  /// Cardio-specific: Power output in watts
+  final double? powerWatts;
+
+  /// Cardio-specific: Cadence in RPM (cycling) or SPM (running/rowing)
+  final int? cadence;
+
+  /// HIIT-specific: Work interval duration in seconds
+  final int? workSec;
+
+  /// HIIT-specific: Rest interval duration in seconds
+  final int? restSec;
+
+  /// HIIT-specific: Number of rounds/repetitions
+  final int? rounds;
+
+  /// Stretch-specific: Hold type ('static' or 'dynamic')
+  final String? holdType;
   const WorkoutSetsTableData(
       {required this.id,
       required this.exerciseEntryId,
@@ -3106,7 +3237,15 @@ class WorkoutSetsTableData extends DataClass
       required this.timestamp,
       this.notes,
       required this.createdAt,
-      required this.updatedAt});
+      required this.updatedAt,
+      this.distanceMeters,
+      this.heartRate,
+      this.powerWatts,
+      this.cadence,
+      this.workSec,
+      this.restSec,
+      this.rounds,
+      this.holdType});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3142,6 +3281,30 @@ class WorkoutSetsTableData extends DataClass
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || distanceMeters != null) {
+      map['distance_meters'] = Variable<double>(distanceMeters);
+    }
+    if (!nullToAbsent || heartRate != null) {
+      map['heart_rate'] = Variable<int>(heartRate);
+    }
+    if (!nullToAbsent || powerWatts != null) {
+      map['power_watts'] = Variable<double>(powerWatts);
+    }
+    if (!nullToAbsent || cadence != null) {
+      map['cadence'] = Variable<int>(cadence);
+    }
+    if (!nullToAbsent || workSec != null) {
+      map['work_sec'] = Variable<int>(workSec);
+    }
+    if (!nullToAbsent || restSec != null) {
+      map['rest_sec'] = Variable<int>(restSec);
+    }
+    if (!nullToAbsent || rounds != null) {
+      map['rounds'] = Variable<int>(rounds);
+    }
+    if (!nullToAbsent || holdType != null) {
+      map['hold_type'] = Variable<String>(holdType);
+    }
     return map;
   }
 
@@ -3175,6 +3338,29 @@ class WorkoutSetsTableData extends DataClass
           notes == null && nullToAbsent ? const Value.absent() : Value(notes),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      distanceMeters: distanceMeters == null && nullToAbsent
+          ? const Value.absent()
+          : Value(distanceMeters),
+      heartRate: heartRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(heartRate),
+      powerWatts: powerWatts == null && nullToAbsent
+          ? const Value.absent()
+          : Value(powerWatts),
+      cadence: cadence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cadence),
+      workSec: workSec == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workSec),
+      restSec: restSec == null && nullToAbsent
+          ? const Value.absent()
+          : Value(restSec),
+      rounds:
+          rounds == null && nullToAbsent ? const Value.absent() : Value(rounds),
+      holdType: holdType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(holdType),
     );
   }
 
@@ -3199,6 +3385,14 @@ class WorkoutSetsTableData extends DataClass
       notes: serializer.fromJson<String?>(json['notes']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      distanceMeters: serializer.fromJson<double?>(json['distanceMeters']),
+      heartRate: serializer.fromJson<int?>(json['heartRate']),
+      powerWatts: serializer.fromJson<double?>(json['powerWatts']),
+      cadence: serializer.fromJson<int?>(json['cadence']),
+      workSec: serializer.fromJson<int?>(json['workSec']),
+      restSec: serializer.fromJson<int?>(json['restSec']),
+      rounds: serializer.fromJson<int?>(json['rounds']),
+      holdType: serializer.fromJson<String?>(json['holdType']),
     );
   }
   @override
@@ -3221,6 +3415,14 @@ class WorkoutSetsTableData extends DataClass
       'notes': serializer.toJson<String?>(notes),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'distanceMeters': serializer.toJson<double?>(distanceMeters),
+      'heartRate': serializer.toJson<int?>(heartRate),
+      'powerWatts': serializer.toJson<double?>(powerWatts),
+      'cadence': serializer.toJson<int?>(cadence),
+      'workSec': serializer.toJson<int?>(workSec),
+      'restSec': serializer.toJson<int?>(restSec),
+      'rounds': serializer.toJson<int?>(rounds),
+      'holdType': serializer.toJson<String?>(holdType),
     };
   }
 
@@ -3240,7 +3442,15 @@ class WorkoutSetsTableData extends DataClass
           DateTime? timestamp,
           Value<String?> notes = const Value.absent(),
           DateTime? createdAt,
-          DateTime? updatedAt}) =>
+          DateTime? updatedAt,
+          Value<double?> distanceMeters = const Value.absent(),
+          Value<int?> heartRate = const Value.absent(),
+          Value<double?> powerWatts = const Value.absent(),
+          Value<int?> cadence = const Value.absent(),
+          Value<int?> workSec = const Value.absent(),
+          Value<int?> restSec = const Value.absent(),
+          Value<int?> rounds = const Value.absent(),
+          Value<String?> holdType = const Value.absent()}) =>
       WorkoutSetsTableData(
         id: id ?? this.id,
         exerciseEntryId: exerciseEntryId ?? this.exerciseEntryId,
@@ -3260,6 +3470,15 @@ class WorkoutSetsTableData extends DataClass
         notes: notes.present ? notes.value : this.notes,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
+        distanceMeters:
+            distanceMeters.present ? distanceMeters.value : this.distanceMeters,
+        heartRate: heartRate.present ? heartRate.value : this.heartRate,
+        powerWatts: powerWatts.present ? powerWatts.value : this.powerWatts,
+        cadence: cadence.present ? cadence.value : this.cadence,
+        workSec: workSec.present ? workSec.value : this.workSec,
+        restSec: restSec.present ? restSec.value : this.restSec,
+        rounds: rounds.present ? rounds.value : this.rounds,
+        holdType: holdType.present ? holdType.value : this.holdType,
       );
   WorkoutSetsTableData copyWithCompanion(WorkoutSetsTableCompanion data) {
     return WorkoutSetsTableData(
@@ -3283,6 +3502,17 @@ class WorkoutSetsTableData extends DataClass
       notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      distanceMeters: data.distanceMeters.present
+          ? data.distanceMeters.value
+          : this.distanceMeters,
+      heartRate: data.heartRate.present ? data.heartRate.value : this.heartRate,
+      powerWatts:
+          data.powerWatts.present ? data.powerWatts.value : this.powerWatts,
+      cadence: data.cadence.present ? data.cadence.value : this.cadence,
+      workSec: data.workSec.present ? data.workSec.value : this.workSec,
+      restSec: data.restSec.present ? data.restSec.value : this.restSec,
+      rounds: data.rounds.present ? data.rounds.value : this.rounds,
+      holdType: data.holdType.present ? data.holdType.value : this.holdType,
     );
   }
 
@@ -3304,29 +3534,46 @@ class WorkoutSetsTableData extends DataClass
           ..write('timestamp: $timestamp, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('distanceMeters: $distanceMeters, ')
+          ..write('heartRate: $heartRate, ')
+          ..write('powerWatts: $powerWatts, ')
+          ..write('cadence: $cadence, ')
+          ..write('workSec: $workSec, ')
+          ..write('restSec: $restSec, ')
+          ..write('rounds: $rounds, ')
+          ..write('holdType: $holdType')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-      id,
-      exerciseEntryId,
-      type,
-      weight,
-      reps,
-      duration,
-      distance,
-      workTime,
-      restTime,
-      perceivedExertion,
-      completed,
-      order,
-      timestamp,
-      notes,
-      createdAt,
-      updatedAt);
+  int get hashCode => Object.hashAll([
+        id,
+        exerciseEntryId,
+        type,
+        weight,
+        reps,
+        duration,
+        distance,
+        workTime,
+        restTime,
+        perceivedExertion,
+        completed,
+        order,
+        timestamp,
+        notes,
+        createdAt,
+        updatedAt,
+        distanceMeters,
+        heartRate,
+        powerWatts,
+        cadence,
+        workSec,
+        restSec,
+        rounds,
+        holdType
+      ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3346,7 +3593,15 @@ class WorkoutSetsTableData extends DataClass
           other.timestamp == this.timestamp &&
           other.notes == this.notes &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.distanceMeters == this.distanceMeters &&
+          other.heartRate == this.heartRate &&
+          other.powerWatts == this.powerWatts &&
+          other.cadence == this.cadence &&
+          other.workSec == this.workSec &&
+          other.restSec == this.restSec &&
+          other.rounds == this.rounds &&
+          other.holdType == this.holdType);
 }
 
 class WorkoutSetsTableCompanion extends UpdateCompanion<WorkoutSetsTableData> {
@@ -3366,6 +3621,14 @@ class WorkoutSetsTableCompanion extends UpdateCompanion<WorkoutSetsTableData> {
   final Value<String?> notes;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<double?> distanceMeters;
+  final Value<int?> heartRate;
+  final Value<double?> powerWatts;
+  final Value<int?> cadence;
+  final Value<int?> workSec;
+  final Value<int?> restSec;
+  final Value<int?> rounds;
+  final Value<String?> holdType;
   final Value<int> rowid;
   const WorkoutSetsTableCompanion({
     this.id = const Value.absent(),
@@ -3384,6 +3647,14 @@ class WorkoutSetsTableCompanion extends UpdateCompanion<WorkoutSetsTableData> {
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.distanceMeters = const Value.absent(),
+    this.heartRate = const Value.absent(),
+    this.powerWatts = const Value.absent(),
+    this.cadence = const Value.absent(),
+    this.workSec = const Value.absent(),
+    this.restSec = const Value.absent(),
+    this.rounds = const Value.absent(),
+    this.holdType = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WorkoutSetsTableCompanion.insert({
@@ -3403,6 +3674,14 @@ class WorkoutSetsTableCompanion extends UpdateCompanion<WorkoutSetsTableData> {
     this.notes = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
+    this.distanceMeters = const Value.absent(),
+    this.heartRate = const Value.absent(),
+    this.powerWatts = const Value.absent(),
+    this.cadence = const Value.absent(),
+    this.workSec = const Value.absent(),
+    this.restSec = const Value.absent(),
+    this.rounds = const Value.absent(),
+    this.holdType = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         exerciseEntryId = Value(exerciseEntryId),
@@ -3428,6 +3707,14 @@ class WorkoutSetsTableCompanion extends UpdateCompanion<WorkoutSetsTableData> {
     Expression<String>? notes,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<double>? distanceMeters,
+    Expression<int>? heartRate,
+    Expression<double>? powerWatts,
+    Expression<int>? cadence,
+    Expression<int>? workSec,
+    Expression<int>? restSec,
+    Expression<int>? rounds,
+    Expression<String>? holdType,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3447,6 +3734,14 @@ class WorkoutSetsTableCompanion extends UpdateCompanion<WorkoutSetsTableData> {
       if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (distanceMeters != null) 'distance_meters': distanceMeters,
+      if (heartRate != null) 'heart_rate': heartRate,
+      if (powerWatts != null) 'power_watts': powerWatts,
+      if (cadence != null) 'cadence': cadence,
+      if (workSec != null) 'work_sec': workSec,
+      if (restSec != null) 'rest_sec': restSec,
+      if (rounds != null) 'rounds': rounds,
+      if (holdType != null) 'hold_type': holdType,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3468,6 +3763,14 @@ class WorkoutSetsTableCompanion extends UpdateCompanion<WorkoutSetsTableData> {
       Value<String?>? notes,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt,
+      Value<double?>? distanceMeters,
+      Value<int?>? heartRate,
+      Value<double?>? powerWatts,
+      Value<int?>? cadence,
+      Value<int?>? workSec,
+      Value<int?>? restSec,
+      Value<int?>? rounds,
+      Value<String?>? holdType,
       Value<int>? rowid}) {
     return WorkoutSetsTableCompanion(
       id: id ?? this.id,
@@ -3486,6 +3789,14 @@ class WorkoutSetsTableCompanion extends UpdateCompanion<WorkoutSetsTableData> {
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      distanceMeters: distanceMeters ?? this.distanceMeters,
+      heartRate: heartRate ?? this.heartRate,
+      powerWatts: powerWatts ?? this.powerWatts,
+      cadence: cadence ?? this.cadence,
+      workSec: workSec ?? this.workSec,
+      restSec: restSec ?? this.restSec,
+      rounds: rounds ?? this.rounds,
+      holdType: holdType ?? this.holdType,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3541,6 +3852,30 @@ class WorkoutSetsTableCompanion extends UpdateCompanion<WorkoutSetsTableData> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (distanceMeters.present) {
+      map['distance_meters'] = Variable<double>(distanceMeters.value);
+    }
+    if (heartRate.present) {
+      map['heart_rate'] = Variable<int>(heartRate.value);
+    }
+    if (powerWatts.present) {
+      map['power_watts'] = Variable<double>(powerWatts.value);
+    }
+    if (cadence.present) {
+      map['cadence'] = Variable<int>(cadence.value);
+    }
+    if (workSec.present) {
+      map['work_sec'] = Variable<int>(workSec.value);
+    }
+    if (restSec.present) {
+      map['rest_sec'] = Variable<int>(restSec.value);
+    }
+    if (rounds.present) {
+      map['rounds'] = Variable<int>(rounds.value);
+    }
+    if (holdType.present) {
+      map['hold_type'] = Variable<String>(holdType.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3566,6 +3901,14 @@ class WorkoutSetsTableCompanion extends UpdateCompanion<WorkoutSetsTableData> {
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('distanceMeters: $distanceMeters, ')
+          ..write('heartRate: $heartRate, ')
+          ..write('powerWatts: $powerWatts, ')
+          ..write('cadence: $cadence, ')
+          ..write('workSec: $workSec, ')
+          ..write('restSec: $restSec, ')
+          ..write('rounds: $rounds, ')
+          ..write('holdType: $holdType, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6070,6 +6413,14 @@ typedef $$WorkoutSetsTableTableCreateCompanionBuilder
   Value<String?> notes,
   required DateTime createdAt,
   required DateTime updatedAt,
+  Value<double?> distanceMeters,
+  Value<int?> heartRate,
+  Value<double?> powerWatts,
+  Value<int?> cadence,
+  Value<int?> workSec,
+  Value<int?> restSec,
+  Value<int?> rounds,
+  Value<String?> holdType,
   Value<int> rowid,
 });
 typedef $$WorkoutSetsTableTableUpdateCompanionBuilder
@@ -6090,6 +6441,14 @@ typedef $$WorkoutSetsTableTableUpdateCompanionBuilder
   Value<String?> notes,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
+  Value<double?> distanceMeters,
+  Value<int?> heartRate,
+  Value<double?> powerWatts,
+  Value<int?> cadence,
+  Value<int?> workSec,
+  Value<int?> restSec,
+  Value<int?> rounds,
+  Value<String?> holdType,
   Value<int> rowid,
 });
 
@@ -6151,6 +6510,31 @@ class $$WorkoutSetsTableTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get distanceMeters => $composableBuilder(
+      column: $table.distanceMeters,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get heartRate => $composableBuilder(
+      column: $table.heartRate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get powerWatts => $composableBuilder(
+      column: $table.powerWatts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get cadence => $composableBuilder(
+      column: $table.cadence, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get workSec => $composableBuilder(
+      column: $table.workSec, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get restSec => $composableBuilder(
+      column: $table.restSec, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get rounds => $composableBuilder(
+      column: $table.rounds, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get holdType => $composableBuilder(
+      column: $table.holdType, builder: (column) => ColumnFilters(column));
 }
 
 class $$WorkoutSetsTableTableOrderingComposer
@@ -6211,6 +6595,31 @@ class $$WorkoutSetsTableTableOrderingComposer
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get distanceMeters => $composableBuilder(
+      column: $table.distanceMeters,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get heartRate => $composableBuilder(
+      column: $table.heartRate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get powerWatts => $composableBuilder(
+      column: $table.powerWatts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get cadence => $composableBuilder(
+      column: $table.cadence, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get workSec => $composableBuilder(
+      column: $table.workSec, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get restSec => $composableBuilder(
+      column: $table.restSec, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get rounds => $composableBuilder(
+      column: $table.rounds, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get holdType => $composableBuilder(
+      column: $table.holdType, builder: (column) => ColumnOrderings(column));
 }
 
 class $$WorkoutSetsTableTableAnnotationComposer
@@ -6269,6 +6678,30 @@ class $$WorkoutSetsTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<double> get distanceMeters => $composableBuilder(
+      column: $table.distanceMeters, builder: (column) => column);
+
+  GeneratedColumn<int> get heartRate =>
+      $composableBuilder(column: $table.heartRate, builder: (column) => column);
+
+  GeneratedColumn<double> get powerWatts => $composableBuilder(
+      column: $table.powerWatts, builder: (column) => column);
+
+  GeneratedColumn<int> get cadence =>
+      $composableBuilder(column: $table.cadence, builder: (column) => column);
+
+  GeneratedColumn<int> get workSec =>
+      $composableBuilder(column: $table.workSec, builder: (column) => column);
+
+  GeneratedColumn<int> get restSec =>
+      $composableBuilder(column: $table.restSec, builder: (column) => column);
+
+  GeneratedColumn<int> get rounds =>
+      $composableBuilder(column: $table.rounds, builder: (column) => column);
+
+  GeneratedColumn<String> get holdType =>
+      $composableBuilder(column: $table.holdType, builder: (column) => column);
 }
 
 class $$WorkoutSetsTableTableTableManager extends RootTableManager<
@@ -6315,6 +6748,14 @@ class $$WorkoutSetsTableTableTableManager extends RootTableManager<
             Value<String?> notes = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
+            Value<double?> distanceMeters = const Value.absent(),
+            Value<int?> heartRate = const Value.absent(),
+            Value<double?> powerWatts = const Value.absent(),
+            Value<int?> cadence = const Value.absent(),
+            Value<int?> workSec = const Value.absent(),
+            Value<int?> restSec = const Value.absent(),
+            Value<int?> rounds = const Value.absent(),
+            Value<String?> holdType = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               WorkoutSetsTableCompanion(
@@ -6334,6 +6775,14 @@ class $$WorkoutSetsTableTableTableManager extends RootTableManager<
             notes: notes,
             createdAt: createdAt,
             updatedAt: updatedAt,
+            distanceMeters: distanceMeters,
+            heartRate: heartRate,
+            powerWatts: powerWatts,
+            cadence: cadence,
+            workSec: workSec,
+            restSec: restSec,
+            rounds: rounds,
+            holdType: holdType,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -6353,6 +6802,14 @@ class $$WorkoutSetsTableTableTableManager extends RootTableManager<
             Value<String?> notes = const Value.absent(),
             required DateTime createdAt,
             required DateTime updatedAt,
+            Value<double?> distanceMeters = const Value.absent(),
+            Value<int?> heartRate = const Value.absent(),
+            Value<double?> powerWatts = const Value.absent(),
+            Value<int?> cadence = const Value.absent(),
+            Value<int?> workSec = const Value.absent(),
+            Value<int?> restSec = const Value.absent(),
+            Value<int?> rounds = const Value.absent(),
+            Value<String?> holdType = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               WorkoutSetsTableCompanion.insert(
@@ -6372,6 +6829,14 @@ class $$WorkoutSetsTableTableTableManager extends RootTableManager<
             notes: notes,
             createdAt: createdAt,
             updatedAt: updatedAt,
+            distanceMeters: distanceMeters,
+            heartRate: heartRate,
+            powerWatts: powerWatts,
+            cadence: cadence,
+            workSec: workSec,
+            restSec: restSec,
+            rounds: rounds,
+            holdType: holdType,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

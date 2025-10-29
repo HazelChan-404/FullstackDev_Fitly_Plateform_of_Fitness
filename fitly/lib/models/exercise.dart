@@ -83,8 +83,10 @@ enum ExerciseCategory {
 enum ExerciseType {
   strength,      // Uses reps + weight
   bodyweight,    // Uses reps only
-  cardio,        // Uses duration + calories
-  hiit;          // Uses rounds + work/rest intervals
+  cardio,        // Uses duration + distance + heart rate + power + cadence
+  hiit,          // Uses rounds + work/rest intervals
+  stretch,       // Uses duration + hold type
+  timeOnly;      // Uses duration only
   
   String get displayName {
     switch (this) {
@@ -96,6 +98,10 @@ enum ExerciseType {
         return 'Cardio';
       case ExerciseType.hiit:
         return 'HIIT';
+      case ExerciseType.stretch:
+        return 'Stretch / Mobility';
+      case ExerciseType.timeOnly:
+        return 'Time-based';
     }
   }
   
@@ -106,9 +112,13 @@ enum ExerciseType {
       case ExerciseType.bodyweight:
         return 'Track reps and sets for bodyweight movements';
       case ExerciseType.cardio:
-        return 'Track duration, distance, and calories';
+        return 'Track duration, distance, heart rate, power, and cadence';
       case ExerciseType.hiit:
         return 'Track intervals, work/rest periods, and rounds';
+      case ExerciseType.stretch:
+        return 'Track duration and hold type (static/dynamic)';
+      case ExerciseType.timeOnly:
+        return 'Track duration only';
     }
   }
   
@@ -122,6 +132,10 @@ enum ExerciseType {
         return 'cardio';
       case ExerciseType.hiit:
         return 'hiit';
+      case ExerciseType.stretch:
+        return 'stretch';
+      case ExerciseType.timeOnly:
+        return 'timeOnly';
     }
   }
   
@@ -135,6 +149,10 @@ enum ExerciseType {
         return ExerciseType.cardio;
       case 'hiit':
         return ExerciseType.hiit;
+      case 'stretch':
+        return ExerciseType.stretch;
+      case 'timeOnly':
+        return ExerciseType.timeOnly;
       default:
         return ExerciseType.strength;
     }
@@ -143,10 +161,17 @@ enum ExerciseType {
   // Determine which UI components to show
   bool get usesWeight => this == ExerciseType.strength;
   bool get usesReps => this == ExerciseType.strength || this == ExerciseType.bodyweight;
-  bool get usesDuration => this == ExerciseType.cardio;
+  bool get usesDuration => this == ExerciseType.cardio || this == ExerciseType.hiit || this == ExerciseType.stretch || this == ExerciseType.timeOnly;
   bool get usesCalories => this == ExerciseType.cardio;
   bool get usesRounds => this == ExerciseType.hiit;
   bool get usesWorkRest => this == ExerciseType.hiit;
+
+  // New getters for 012-measurement-metric-registry feature
+  bool get usesDistance => this == ExerciseType.cardio;
+  bool get usesHeartRate => this == ExerciseType.cardio;
+  bool get usesPower => this == ExerciseType.cardio;
+  bool get usesCadence => this == ExerciseType.cardio;
+  bool get usesHoldType => this == ExerciseType.stretch;
   
   // Icon for UI
   IconData get icon {
@@ -159,6 +184,10 @@ enum ExerciseType {
         return Icons.directions_run;
       case ExerciseType.hiit:
         return Icons.electric_bolt;
+      case ExerciseType.stretch:
+        return Icons.self_improvement;
+      case ExerciseType.timeOnly:
+        return Icons.timer;
     }
   }
   
@@ -173,6 +202,10 @@ enum ExerciseType {
         return Colors.pink;
       case ExerciseType.hiit:
         return Colors.orange;
+      case ExerciseType.stretch:
+        return Colors.teal;
+      case ExerciseType.timeOnly:
+        return Colors.grey;
     }
   }
 }

@@ -84,6 +84,33 @@ class WorkoutSetsTable extends Table {
   /// When this set record was last updated
   DateTimeColumn get updatedAt => dateTime()();
 
+  // ===== NEW FIELDS (v6 schema) =====
+  // Added for 012-measurement-metric-registry feature
+
+  /// Cardio-specific: Distance in base unit (meters internally, displayed as km/mi)
+  RealColumn get distanceMeters => real().nullable()();
+
+  /// Cardio-specific: Heart rate in BPM (valid range: 40-220)
+  IntColumn get heartRate => integer().nullable()();
+
+  /// Cardio-specific: Power output in watts
+  RealColumn get powerWatts => real().nullable()();
+
+  /// Cardio-specific: Cadence in RPM (cycling) or SPM (running/rowing)
+  IntColumn get cadence => integer().nullable()();
+
+  /// HIIT-specific: Work interval duration in seconds
+  IntColumn get workSec => integer().nullable()();
+
+  /// HIIT-specific: Rest interval duration in seconds
+  IntColumn get restSec => integer().nullable()();
+
+  /// HIIT-specific: Number of rounds/repetitions
+  IntColumn get rounds => integer().nullable()();
+
+  /// Stretch-specific: Hold type ('static' or 'dynamic')
+  TextColumn get holdType => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

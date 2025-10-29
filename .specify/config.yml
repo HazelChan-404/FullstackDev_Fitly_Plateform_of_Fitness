@@ -16,6 +16,26 @@ paths:
   scripts: ".specify/scripts"
   features: "specs"
 
+documentation:
+  required_files:
+    - "spec.md"
+    - "plan.md"
+    - "tasks.md"
+    - "PROGRESS.md"
+
+  optional_files:
+    - "research/*.md"
+    - "completion-report.md"
+    - "README.md"
+
+  rules:
+    # All feature documents must stay within feature directory
+    feature_directory_isolation: true
+    # Progress tracking is mandatory
+    require_progress_tracking: true
+    # Update progress as tasks complete
+    update_progress_on_task_completion: true
+
 workflows:
   specify:
     enabled: true
@@ -51,6 +71,8 @@ quality_gates:
   require_tests: true
   require_documentation: true
   check_constitution_compliance: true
+  require_progress_tracking: true
+  enforce_feature_directory_isolation: true
 
 agent:
   context_files:

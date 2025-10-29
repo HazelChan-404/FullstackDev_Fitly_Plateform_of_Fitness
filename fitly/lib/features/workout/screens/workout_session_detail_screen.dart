@@ -186,7 +186,7 @@ class _WorkoutSessionDetailScreenState
       final updatedStatuses = Map<String, SetStatus>.from(_currentDraft.setStatuses);
       updatedStatuses[set.id] = newStatus;
 
-      // Update the set's completed field
+      // Update set's completed field
       final updatedSet = WorkoutSetsTableData(
         id: set.id,
         exerciseEntryId: set.exerciseEntryId,
@@ -221,7 +221,7 @@ class _WorkoutSessionDetailScreenState
         }
       }
 
-      // Stop animation for the current set if it was in-progress
+      // Stop animation for current set if it was in-progress
       if (currentStatus == SetStatus.inProgress) {
         _stopPumpAnimation(set.id);
       }
@@ -299,11 +299,13 @@ class _WorkoutSessionDetailScreenState
     return null;
   }
 
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
         if (!_isDirty) return true;
+
 
         final shouldLeave = await showDialog<bool>(
           context: context,
@@ -412,8 +414,8 @@ class _WorkoutSessionDetailScreenState
             ],
           ),
         ),
-      body: Column(
-        children: [
+        body: Column(
+          children: [
           // Workout Header
           _buildWorkoutHeader(),
 
@@ -584,14 +586,14 @@ class _WorkoutSessionDetailScreenState
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Icon(
-                  Icons.fitness_center,
-                  size: 14,
-                  color: Colors.grey.shade600,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  '$exerciseCount ${exerciseCount == 1 ? 'Exercise' : 'Exercises'}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    Icons.fitness_center,
+                    size: 14,
+                    color: Colors.grey.shade600,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '$exerciseCount ${exerciseCount == 1 ? 'Exercise' : 'Exercises'}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Colors.grey.shade700,
                         fontSize: 13,
                       ),
@@ -1282,7 +1284,7 @@ class _WorkoutSessionDetailScreenState
 
   String _formatDate(DateTime date) {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+        return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 
   Future<void> _pickDate() async {

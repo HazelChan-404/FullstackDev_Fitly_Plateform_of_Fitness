@@ -1,0 +1,165 @@
+# Fitly Development Rules for Cline/Claude Code
+
+This file contains project-specific rules and standards. Read and follow these guidelines for all development work.
+
+## Core Principles (NON-NEGOTIABLE)
+
+### I. UI-First Development
+Focus on user interface and local app functionality first. All features must be designed around the user experience with local data storage. No cloud services or authentication required for initial development.
+
+### II. Local-First Architecture
+All data storage and processing happens locally on the device. The app must function fully without network connectivity. Database operations, state management, and business logic reside entirely within the Flutter application.
+
+### III. Test-First (NON-NEGOTIABLE)
+TDD mandatory: Widget tests written → UI approved → Tests fail → Then implement. Red-Green-Refactor cycle strictly enforced. Integration tests for critical user flows.
+
+### IV. Platform-Specific Optimization
+Leverage Flutter's cross-platform capabilities while optimizing for iOS and Android native behaviors. Use platform channels when necessary for native functionality.
+
+### V. Simplicity & YAGNI
+Start simple, implement only what's needed for the current user story. Avoid over-engineering features that may never be used. Focus on core fitness tracking functionality.
+
+### VI. Documentation Organization (NON-NEGOTIABLE)
+**CRITICAL RULES:**
+1. **All feature development documents must remain within the feature directory**
+   - Path: `specs/[feature-number]-[feature-name]/`
+   - No research, planning, or implementation documents should be created outside this directory
+   - Examples: Research docs, summaries, guides, completion reports - ALL go in the feature directory
+
+2. **Every feature must maintain a progress tracking document**
+   - File: `specs/[feature-number]-[feature-name]/PROGRESS.md`
+   - Shows all tasks with completion status
+   - Updated as tasks are completed during implementation
+
+## Technology Stack
+
+### Flutter Framework
+- Use Flutter 3.x with Dart 3.x
+- Follow Flutter best practices for widget composition
+- Use Provider or Riverpod for state management
+- Implement responsive design for multiple screen sizes
+
+### Local Storage
+- Use SQLite for local database via drift/sembast
+- SharedPreferences for app settings
+- File system for workout data export/import
+
+### No Cloud Services
+- No AWS, Firebase, or other cloud providers (local Firebase only)
+- No authentication systems
+- No remote APIs or backend services
+- All functionality must work offline
+
+## Feature Development Workflow
+
+1. Create specification in `specs/[number]-[feature-name]/spec.md`
+2. **Create PROGRESS.md listing all tasks** (REQUIRED)
+3. Write widget tests for UI components (TDD)
+4. Implement UI with local data handling
+5. Add integration tests for user flows
+6. **Update PROGRESS.md as tasks complete** (REQUIRED)
+7. Manual testing on target platforms
+
+## Required Documentation Per Feature
+
+Each feature directory (`specs/[number]-[feature-name]/`) must contain:
+
+- `spec.md` - Feature specification
+- `plan.md` - Implementation plan
+- `tasks.md` - Task breakdown
+- **`PROGRESS.md`** - Task completion tracker (MANDATORY)
+- All research documents related to the feature
+- Completion report when feature is done (e.g., `FEATURE_[NUMBER]_COMPLETION_REPORT.md`)
+
+**RULE**: No feature-related documents outside the feature directory. All research, notes, summaries, and reports must be kept in `specs/[number]-[feature-name]/`.
+
+## Code Quality Standards
+
+### Quality Gates
+- `flutter analyze` must pass without issues
+- All tests must pass on both debug and release builds
+- Manual testing on at least one target platform
+- Performance profiling for smooth 60fps UI
+
+### Test Coverage
+- Minimum 80% test coverage for UI components
+- Integration tests for all critical user journeys
+- Widget tests for all custom widgets
+- Unit tests for business logic
+
+### Code Review
+- All code must pass flutter analyze
+- Code review required for all changes
+- Verify compliance with constitution principles
+
+## Project Structure
+
+```
+fitness_app/
+├── .specify/                    # Spec-Kit configuration (Claude Code only)
+│   ├── config.yml
+│   ├── memory/
+│   │   └── constitution.md     # Full constitution document
+│   └── templates/
+├── specs/                       # Feature specifications
+│   └── [number]-[feature-name]/ # Feature directory (all docs stay here!)
+│       ├── spec.md
+│       ├── plan.md
+│       ├── tasks.md
+│       ├── PROGRESS.md         # REQUIRED
+│       ├── research/           # All research docs
+│       └── completion-report.md
+├── fitly/                      # Main Flutter app
+│   ├── lib/
+│   ├── test/
+│   └── pubspec.yaml
+└── .clinerules                 # This file (for Cline/VSCode)
+```
+
+## Common Mistakes to Avoid
+
+❌ **DON'T** create feature documents in project root (e.g., `/RESEARCH_SUMMARY.md`)
+❌ **DON'T** create feature documents in fitly root (e.g., `/fitly/COMPLETION_REPORT.md`)
+❌ **DON'T** skip creating PROGRESS.md
+❌ **DON'T** skip updating PROGRESS.md as tasks complete
+❌ **DON'T** implement before writing tests (TDD is mandatory)
+❌ **DON'T** add cloud services or authentication
+
+✅ **DO** keep all feature docs in `specs/[number]-[feature-name]/`
+✅ **DO** create and maintain PROGRESS.md for every feature
+✅ **DO** write tests first (TDD)
+✅ **DO** focus on local-first architecture
+✅ **DO** keep it simple (YAGNI)
+
+## Example: Correct Document Placement
+
+For Feature 012 (Measurement & Metric Registry):
+
+✅ Correct:
+```
+specs/012-measurement-metric-registry/
+├── spec.md
+├── plan.md
+├── tasks.md
+├── PROGRESS.md                                    ← REQUIRED
+├── FEATURE_012_COMPLETION_REPORT.md              ← Feature directory
+├── research-drift-migration.md                   ← Feature directory
+└── research-validation-architecture.md           ← Feature directory
+```
+
+❌ Wrong:
+```
+/DRIFT_MIGRATION_SUMMARY.md                        ← Should be in feature dir
+/fitly/FEATURE_012_COMPLETION_REPORT.md           ← Should be in feature dir
+/RESEARCH_DELIVERABLES.md                         ← Should be in feature dir
+```
+
+## Constitution Version
+
+These rules are derived from `.specify/memory/constitution.md` v1.1.0 (2025-10-28).
+
+For the complete constitution, see: `.specify/memory/constitution.md`
+
+---
+
+**Important**: These rules apply to all AI assistants working on this project (Claude Code, Cline, Cursor, etc.).
